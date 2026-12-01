@@ -37,7 +37,7 @@ Use `pip` to install importable libraries into the user site, and `uv` to instal
 docker run \
   -e WS_PIP_ADDITIONAL_PACKAGES="httpx==0.27.0 rich" \
   -e WS_UV_ADDITIONAL_TOOLS="poetry==1.8.0 cookiecutter" \
-  ghcr.io/kloudkit/workspace:v0.6.0
+  ghcr.io/kloudkit/workspace:v0.6.2
 ```
 
 ## Package Management with `uv`

@@ -32,7 +32,7 @@ ws-cli feature install cloudflared
 # Or at boot time
 docker run \
   -e WS_FEATURES_ADDITIONAL_FEATURES="cloudflared" \
-  ghcr.io/kloudkit/workspace:v0.6.0
+  ghcr.io/kloudkit/workspace:v0.6.2
 ```
 
 ## Running a Tunnel
@@ -55,7 +55,7 @@ Provide the token and the tunnel starts automatically on boot:
 docker run \
   -e WS_CLOUDFLARED_TUNNEL_TOKEN="<token>" \
   -e WS_FEATURES_ADDITIONAL_FEATURES="cloudflared" \
-  ghcr.io/kloudkit/workspace:v0.6.0
+  ghcr.io/kloudkit/workspace:v0.6.2
 ```
 
 The tunnel is supervised: if it exits, it is restarted automatically.

@@ -26,7 +26,7 @@ ws-cli feature install rust
 # Or at boot time
 docker run \
   -e WS_FEATURES_ADDITIONAL_FEATURES="rust" \
-  ghcr.io/kloudkit/workspace:v0.6.0
+  ghcr.io/kloudkit/workspace:v0.6.2
 ```
 
 The toolchain uses rustup's `minimal` profile, without `clippy` or `rustfmt`.

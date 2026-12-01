@@ -50,7 +50,7 @@ Once Sysbox is installed on the host, run the workspace with its runtime:
 docker run \
   --runtime=sysbox-runc \
   -e WS_DOCKER_ENABLE_CLIENT=1 \
-  ghcr.io/kloudkit/workspace:v0.6.0
+  ghcr.io/kloudkit/workspace:v0.6.2
 ```
 
 To create [kind](/tools/kind) clusters inside, also add `--cap-add SYS_ADMIN`.
@@ -62,7 +62,7 @@ docker run \
   --runtime=sysbox-runc \
   --device /dev/net/tun \
   -v /var/lib/containers \
-  ghcr.io/kloudkit/workspace:v0.6.0
+  ghcr.io/kloudkit/workspace:v0.6.2
 ```
 
 Only rootful Podman *(`sudo podman`)* works under Sysbox.
@@ -77,7 +77,7 @@ podman run \
   --userns=auto:size=65536 \
   --cap-add AUDIT_WRITE \
   -e WS_DOCKER_ENABLE_CLIENT=1 \
-  ghcr.io/kloudkit/workspace:v0.6.0
+  ghcr.io/kloudkit/workspace:v0.6.2
 ```
 
 The host's `/etc/subuid` and `/etc/subgid` need an entry for the `containers` user, which
@@ -93,7 +93,7 @@ docker run \
   --privileged \
   -v /var/lib/docker \
   -e WS_DOCKER_ENABLE_CLIENT=1 \
-  ghcr.io/kloudkit/workspace:v0.6.0
+  ghcr.io/kloudkit/workspace:v0.6.2
 ```
 
 Without the volume, Docker's storage sits on the container's own overlay filesystem, the daemon
@@ -123,7 +123,7 @@ docker run \
   --security-opt seccomp=unconfined \
   --security-opt apparmor=unconfined \
   --security-opt systempaths=unconfined \
-  ghcr.io/kloudkit/workspace:v0.6.0
+  ghcr.io/kloudkit/workspace:v0.6.2
 ```
 
 With `podman run`, use `--security-opt unmask=ALL` in place of `systempaths=unconfined`.
@@ -162,7 +162,7 @@ docker run \
   --privileged -v /var/lib/docker \
   -e WS_DOCKER_ENABLE_CLIENT=1 \
   -e WS_DOCKER_DAEMON_CONFIG='{"mtu": 1400}' \
-  ghcr.io/kloudkit/workspace:v0.6.0
+  ghcr.io/kloudkit/workspace:v0.6.2
 ```
 
 The workspace checks the options with `dockerd --validate` before it starts the daemon.
@@ -186,7 +186,7 @@ docker run \
   --group-add=8888 \
   -v /var/run/docker.sock:/var/run/docker.sock:ro \
   -e WS_DOCKER_ENABLE_CLIENT=1 \
-  ghcr.io/kloudkit/workspace:v0.6.0
+  ghcr.io/kloudkit/workspace:v0.6.2
 ```
 
 Replace `8888` with the group ID of `docker.sock` on your host.
@@ -228,7 +228,7 @@ docker run \
   --group-add=8888 \
   -v /var/run/docker.sock:/var/run/docker.sock:ro \
   -e WS_DOCKER_ENABLE_CLIENT=1 \
-  ghcr.io/kloudkit/workspace:v0.6.0
+  ghcr.io/kloudkit/workspace:v0.6.2
 ```
 
 A Podman socket works the same way:
@@ -247,7 +247,7 @@ Set `DOCKER_HOST` to a host that runs Docker *(replace `<remote>` with its IP)*:
 ```sh{2}
 docker run \
   -e DOCKER_HOST=tcp://<remote>:2375 \
-  ghcr.io/kloudkit/workspace:v0.6.0
+  ghcr.io/kloudkit/workspace:v0.6.2
 ```
 
 To connect [securely][protect-tls] instead, use port `2376` with pregenerated key pairs.
@@ -262,7 +262,7 @@ With SSH access to a [remote host that runs Docker][protect-ssh], set `DOCKER_HO
 ```sh{2}
 docker run \
   -e DOCKER_HOST=ssh://<user>@<remote> \
-  ghcr.io/kloudkit/workspace:v0.6.0
+  ghcr.io/kloudkit/workspace:v0.6.2
 ```
 
 The workspace's SSH client reuses each connection for 10 minutes *(`ControlPersist 10m`)*,
@@ -300,7 +300,7 @@ Run the [`docker:dind`][dind] image next to the workspace:
       -e DOCKER_HOST=tcp://dind:2375 \
       -v workspace:/workspace \
       --net dind \
-      ghcr.io/kloudkit/workspace:v0.6.0
+      ghcr.io/kloudkit/workspace:v0.6.2
     ```
 
 ## Podman

@@ -87,14 +87,14 @@ preserving any defaults not explicitly specified:
 ```sh{2} [Inline]
 docker run \
   -e WS_EDITOR_SETTINGS_MERGE='{"editor.fontSize": 16, "[python]": {"editor.tabSize": 4}}' \
-  ghcr.io/kloudkit/workspace:v0.6.0
+  ghcr.io/kloudkit/workspace:v0.6.2
 ```
 
 ```sh{2,3} [File]
 docker run \
   -e WS_EDITOR_SETTINGS_MERGE_FILE=/workspace/.settings-merge.json \
   -v /path/to/my-settings.json:/workspace/.settings-merge.json \
-  ghcr.io/kloudkit/workspace:v0.6.0
+  ghcr.io/kloudkit/workspace:v0.6.2
 ```
 
 :::
@@ -112,14 +112,14 @@ Use merge for partial updates.
 ```sh{2} [Inline]
 docker run \
   -e WS_EDITOR_SETTINGS_OVERRIDE='{"editor.fontSize": 16}' \
-  ghcr.io/kloudkit/workspace:v0.6.0
+  ghcr.io/kloudkit/workspace:v0.6.2
 ```
 
 ```sh{2,3} [File]
 docker run \
   -e WS_EDITOR_SETTINGS_OVERRIDE_FILE=/workspace/.settings.json \
   -v /path/to/my-settings.json:/workspace/.settings.json \
-  ghcr.io/kloudkit/workspace:v0.6.0
+  ghcr.io/kloudkit/workspace:v0.6.2
 ```
 
 :::
