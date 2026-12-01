@@ -23,6 +23,7 @@ notification in the bottom-right corner links to each published service.
 Both access methods sit behind the workspace login: a forwarded port requires the same sign-in as
 the editor, and the workspace's own session cookies are removed before a request reaches
 your app.
+Your app cannot set them either: the workspace drops any session cookie it sends back.
 The one exception is a port you [make public](#public-ports) on its subdomain.
 
 ## Subpath Access
@@ -132,8 +133,8 @@ In the editor, right-click a port in the **Ports** view and pick **Port Visibili
 **Public**.
 A port you make public there stays public until you set it back to **Private**, close the port
 or run `ws-cli port unshare`.
-Closing the editor window does not end it at once: the port stays public for up to 3 hours, or
-about 5 minutes after you open the editor again.
+It also goes private about a minute after its editor window disconnects, for example when you
+close it, unless the window reconnects first.
 The **Ports** view and `ws-cli` share one list: each shows every public port and can make any
 of them private.
 
@@ -145,6 +146,17 @@ Every port is private again when the workspace restarts.
 The workspace never shares its own port, and public ports log each change in the workspace
 logs.
 If sign-in is off, every port is already open, and `ws-cli port share` says so.
+
+A public page shares a site with the editor and your other ports, so the workspace guards them
+from it:
+
+- The editor and the workspace's own pages refuse to load inside a frame on any other page.
+- A request that arrives signed in from a public port's page is refused with `403`, and so is
+  any request other than `GET` or `HEAD` whose `Origin` is `null`.
+  A public page cannot write to the editor or a private port as you.
+- A page can still load a URL on another port with `GET` and no `Origin`, for example as an
+  image or a link, though it cannot read the answer.
+  Don't run an app that changes something on a plain `GET` while other ports are public.
 
 ::: warning Only Subdomains Can Be Public
 `/proxy/<port>/` and `/absproxy/<port>/` always need the sign-in.

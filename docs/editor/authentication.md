@@ -121,7 +121,8 @@ docker run \
 ::: tip
 Serve the workspace over HTTPS.
 Behind a TLS terminator, forward `X-Forwarded-Proto: https` so the session cookie is marked
-`Secure` and the callback URL uses `https`.
+`Secure`, the editor gets its own [`__Host-` cookie](#forwarded-ports) and the callback URL
+uses `https`.
 :::
 
 ### Registering the Workspace
@@ -161,10 +162,21 @@ advertises an `end_session_endpoint`.
 When [subdomain access](/editor/port-forwarding#subdomain-access) is configured, the session
 cookie is scoped to the domain in `WS_SERVER_PROXY_DOMAIN` *(`ws.example.com` for
 `*.ws.example.com`)*.
-Serve the editor on that domain or a subdomain of it, and one sign-in covers the editor and every
-forwarded port.
+Serve the editor on that domain or a subdomain of it, and a sign-in at the editor covers every
+forwarded port too.
 With several proxy domains, the most specific one that matches the host wins, and each domain
 signs in on its own.
+The same holds for password sign-in.
+
+Over HTTPS, a sign-in at the editor also sets a `__Host-ws-server-session` cookie, which only
+the editor's own host can set, and the editor accepts only that one.
+A page on a forwarded port therefore cannot sign the editor in or out, and a sign-in at a
+forwarded port does not sign in the editor.
+Behind a TLS terminator the workspace knows the connection is HTTPS only from
+`X-Forwarded-Proto: https`; without it, the editor works as over plain HTTP, where one sign-in
+anywhere covers the editor and every port.
+Editor sessions from before the `__Host-` cookie do not carry it, so an editor served over HTTPS
+asks you to sign in once more after the upgrade.
 
 :::: warning
 ::: v-pre
