@@ -169,8 +169,11 @@ from it:
   *(see [Requests Between Ports](#requests-between-ports))*.
 - Its requests to a private port's subdomain are refused with `403` too.
   A request to another public port reaches that port, as any visitor's would.
-- Sign-out answers only the workspace's own pages and a URL you type or bookmark, so a public
-  page cannot sign you out with an image, a script or a link.
+- Sign-out answers only the workspace's own pages and a URL opened directly, such as typed,
+  bookmarked or from another app, so a public page cannot sign you out with an image, a script
+  or a link.
+  A sign-out link on another site or port is refused, see
+  [Signing Out](/editor/authentication#signing-out).
   Over plain HTTP the browser does not say where a request comes from, so this guard needs
   HTTPS.
 - A page can still load a URL on another port with `GET` and no `Origin`, for example as an
