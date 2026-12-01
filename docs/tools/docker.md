@@ -1,67 +1,50 @@
 ---
-description: "Build and run containers from Kloud Workspace: turn on Docker, then reach a daemon with Sysbox, dockerd, the host socket, or a remote host."
+description: "Build and run containers in Kloud Workspace with Docker or Podman: the run flags each setup needs, both tools inside, and daemons elsewhere."
 see:
   - name: Kind
     link: /tools/kind
   - name: SSH
     link: /tools/ssh
-  - name: Docker in Docker
-    link: https://hub.docker.com/_/docker
+  - name: Sysbox
+    link: https://github.com/nestybox/sysbox
+    target: _blank
+  - name: Rootless Podman Tutorial
+    link: https://github.com/containers/podman/blob/main/docs/tutorials/rootless_tutorial.md
     target: _blank
   - name: Docker Engine Security
     link: https://docs.docker.com/engine/security/
     target: _blank
 ---
 
-# Docker
+# Docker & Podman
 
 ![Docker logo](/icons/docker.svg){.doc-image}
 
-The workspace comes with everything Docker needs preinstalled, so you can build and run containers from its terminal.
+The workspace comes with Docker and Podman, so you can build and run containers from its terminal.
 
-## Enable Docker
+## Run the Workspace
 
-Set this variable when you start the workspace:
+To run containers inside the workspace, the engine that runs the workspace has to allow it.
+Pick the setup that matches your host:
 
-- <EnvVar group="docker" name="enable_client" />
+| Setup | Docker inside | Rootful Podman inside | Rootless Podman inside |
+| --- | --- | --- | --- |
+| [Sysbox](#with-sysbox) | yes, kind with `SYS_ADMIN` | yes | no |
+| [Privileged](#privileged) | yes, kind included | yes | yes |
+| [No privileges](#without-privileges) | no | no | yes |
 
-```sh{2}
-docker run \
-  -e WS_DOCKER_ENABLE_CLIENT=1 \
-  ghcr.io/kloudkit/workspace:v0.6.0
-```
-
-Methods 1 and 2 below need `WS_DOCKER_ENABLE_CLIENT`: without it, the Docker daemon never starts.
-With method 3, the daemon stays off, and the variable only checks that the socket's group matches the `docker` group.
-Methods 4 to 6 connect through `DOCKER_HOST` instead.
-
-## Docker in Docker
-
-Docker in Docker *(dind)* runs containers inside the workspace container, to create sandboxed container environments.
-Docker does not support this natively, so pick one of the six methods below, each with its own risks and trade-offs.
+![Workspace nesting](/tools/docker/nesting.png)
 
 ::: warning
-These methods are written for a Linux host.
+These setups are written for a Linux host with cgroup v2.
 On a Windows host, they may not work as described.
 :::
 
-The diagram below shows the basic Docker architecture, and each method shows the part of it that applies.
+### With Sysbox
 
-![Docker architecture](/tools/docker/architecture.png)
-
-::: warning
-Methods 3, 4, 5, and 6 connect, each in its own way, to the Docker daemon running on the **remote host**.
-All *paths* and *ports* then refer to the **remote host**, not to the workspace.
-
-If you only use Docker to build images, you can skip this warning.
-:::
-
-### 1. Use Sysbox *(Suggested)*
-
-[Sysbox](https://github.com/nestybox/sysbox) is the recommended method for running Docker in Docker securely.
-It lets containers act as virtual machines, with stronger isolation and no privileged mode.
-
-Once Sysbox is installed, run the workspace with the `sysbox-runc` runtime:
+[Sysbox](https://github.com/nestybox/sysbox) runs the workspace like a virtual machine, without
+privileged mode.
+Once Sysbox is installed on the host, run the workspace with its runtime:
 
 ```sh{2,3}
 docker run \
@@ -70,103 +53,127 @@ docker run \
   ghcr.io/kloudkit/workspace:v0.6.0
 ```
 
-### 2. Run `dockerd` in the Container
+To create [kind](/tools/kind) clusters inside, also add `--cap-add SYS_ADMIN`.
 
-This method starts the Docker daemon *(`dockerd`)* directly inside the container.
-The container must run in **privileged** mode:
+For Podman inside, add the TUN device and a volume for its storage:
+
+```sh{3,4}
+docker run \
+  --runtime=sysbox-runc \
+  --device /dev/net/tun \
+  -v /var/lib/containers \
+  ghcr.io/kloudkit/workspace:v0.6.0
+```
+
+Only rootful Podman *(`sudo podman`)* works under Sysbox.
+Rootless Podman fails with `error mounting "proc" to rootfs at "/proc"`, a Sysbox limit.
+
+To run the workspace with Podman and Sysbox, give it its own range of user IDs and the
+`AUDIT_WRITE` capability, which `sudo` needs:
+
+```sh{2-4}
+podman run \
+  --runtime /usr/bin/sysbox-runc \
+  --userns=auto:size=65536 \
+  --cap-add AUDIT_WRITE \
+  -e WS_DOCKER_ENABLE_CLIENT=1 \
+  ghcr.io/kloudkit/workspace:v0.6.0
+```
+
+The host's `/etc/subuid` and `/etc/subgid` need an entry for the `containers` user, which
+`--userns=auto` takes its IDs from.
+
+### Privileged
+
+In privileged mode, everything works inside, including kind and rootless Podman.
+Mount a volume on `/var/lib/docker`:
 
 ```sh{2,3}
 docker run \
   --privileged \
+  -v /var/lib/docker \
   -e WS_DOCKER_ENABLE_CLIENT=1 \
   ghcr.io/kloudkit/workspace:v0.6.0
 ```
 
-### 3. Mount the Docker Socket From the Host
+Without the volume, Docker's storage sits on the container's own overlay filesystem, the daemon
+starts, but every container it runs fails.
+The workspace log then warns:
 
-![Host mount](/tools/docker/host-mount.png)
-
-Mount the host's Docker socket into the workspace:
-
-```sh{2,3}
-docker run \
-  -v /var/run/docker.sock:/var/run/docker.sock:ro \
-  -e WS_DOCKER_ENABLE_CLIENT=1 \
-  ghcr.io/kloudkit/workspace:v0.6.0
+```text
+/var/lib/docker is on overlayfs, so inner containers cannot start: mount a volume at /var/lib/docker
 ```
 
-To give the workspace access to the socket, match its group as [Docker Group](#docker-group) shows.
+A named volume, a bind mount or `--tmpfs /var/lib/docker` all work.
+The same flags work with `podman run`, rootful or rootless.
 
-### 4. Connect to a Remote Host *(TCP)*
-
-![TCP](/tools/docker/tcp.png)
-
-With access to a remote host that runs Docker, set `DOCKER_HOST` *(replace `<remote>` with your node's IP)*:
-
-```sh{2}
-docker run \
-  -e DOCKER_HOST=tcp://<remote>:2375 \
-  ghcr.io/kloudkit/workspace:v0.6.0
-```
-
-To connect [securely][protect-tls] instead, use port `2376` with pregenerated key pairs.
-
-### 5. Connect to a Remote Host *(SSH)*
-
-![SSH](/tools/docker/ssh.png)
-
-With SSH access to a [remote host that runs Docker][protect-ssh], set `DOCKER_HOST`
-*(replace `<remote>` and `<user>` with your node's IP and username)*:
-
-```sh{2}
-docker run \
-  -e DOCKER_HOST=ssh://<user>@<remote> \
-  ghcr.io/kloudkit/workspace:v0.6.0
-```
-
-The workspace's SSH client reuses each connection for 10 minutes *(`ControlPersist 10m`)*,
-so repeated Docker commands over SSH connect quickly.
-
-### 6. Use `docker:dind` on a Remote Host
-
-![DIND](/tools/docker/dind.png)
-
-Run the [`docker:dind`][dind] image in three steps:
-
-1. Create a shared network for both containers *(workspace and dind)*:
-
-    ```sh
-    docker network create dind
-    ```
-
-2. Run the *dind* container without TLS *(`DOCKER_TLS_CERTDIR=""`)*.
-    To use TLS, follow these [instructions][protect-tls] instead.
-
-    ```sh
-    docker run \
-      --privileged \
-      --name dind \
-      --net dind \
-      -v workspace:/workspace:ro \
-      -e DOCKER_TLS_CERTDIR="" \
-      docker:dind
-    ```
-
-3. Run the workspace container on the same network:
-
-    ```sh
-    docker run \
-      -e DOCKER_HOST=tcp://dind:2375 \
-      -v workspace:/workspace \
-      --net dind \
-      ghcr.io/kloudkit/workspace:v0.6.0
-    ```
-
-::: info
-From a running workspace, you can use the `docker context` command instead of the `DOCKER_HOST` environment variable.
+::: danger
+A privileged container has full access to the host.
+Prefer Sysbox where you can install it.
 :::
 
-## Docker Group
+### Without Privileges
+
+Rootless Podman runs in an unprivileged workspace with these devices and security options:
+
+```sh{2-6}
+docker run \
+  --device /dev/fuse \
+  --device /dev/net/tun \
+  --security-opt seccomp=unconfined \
+  --security-opt apparmor=unconfined \
+  --security-opt systempaths=unconfined \
+  ghcr.io/kloudkit/workspace:v0.6.0
+```
+
+With `podman run`, use `--security-opt unmask=ALL` in place of `systempaths=unconfined`.
+Docker does not start in this setup: its daemon needs the `NET_ADMIN` capability, and the
+workspace log says so.
+
+### Storage Volumes
+
+Each anonymous volume above stays on the host after the workspace stops.
+Remove the container with `docker rm -v` *(or `podman rm -v`)* to remove its volumes too.
+
+A volume mounted on `/home/kloud/.local/share/containers`, where rootless Podman keeps its
+images, is handed to `kloud` at startup.
+
+## Docker
+
+### Enable Docker
+
+The Docker daemon inside the workspace starts only when this variable is set:
+
+- <EnvVar group="docker" name="enable_client" />
+
+It stays off when the host's socket is mounted *(see [Mount the Host Socket](#mount-the-host-socket))*.
+It also stays off, with a warning in the workspace log, when `sudo` is disabled or the workspace
+lacks the `NET_ADMIN` capability.
+
+### Daemon Options
+
+Pass extra options to the daemon with either of these:
+
+- <EnvVar group="docker" name="daemon_args" />
+- <EnvVar group="docker" name="daemon_config" />
+
+```sh{3,4}
+docker run \
+  --privileged -v /var/lib/docker \
+  -e WS_DOCKER_ENABLE_CLIENT=1 \
+  -e WS_DOCKER_DAEMON_CONFIG='{"mtu": 1400}' \
+  ghcr.io/kloudkit/workspace:v0.6.0
+```
+
+The workspace checks the options with `dockerd --validate` before it starts the daemon.
+An unknown option, or one set in both variables, leaves the daemon down with one error in the
+log:
+
+```text
+Docker daemon not started: <dockerd's first error line>
+```
+
+### Docker Group
 
 By default, the `docker` group in the workspace has the ID `990`.
 With a mounted host socket, the workspace needs access to the host's `docker.sock`.
@@ -197,6 +204,142 @@ securityContext:
   supplementalGroups:
     - 8888
 # ...
+```
+
+### Reach a Daemon Elsewhere
+
+Instead of running a daemon inside, the workspace can use one on the host or on another machine.
+Paths and ports then refer to that machine, not to the workspace.
+
+::: info
+From a running workspace, you can use the `docker context` command instead of the `DOCKER_HOST`
+environment variable.
+:::
+
+#### Mount the Host Socket
+
+![Host mount](/tools/docker/host-mount.png)
+
+Mount the host's Docker socket into the workspace and match its group as
+[Docker Group](#docker-group) shows:
+
+```sh{2,3}
+docker run \
+  --group-add=8888 \
+  -v /var/run/docker.sock:/var/run/docker.sock:ro \
+  -e WS_DOCKER_ENABLE_CLIENT=1 \
+  ghcr.io/kloudkit/workspace:v0.6.0
+```
+
+A Podman socket works the same way:
+
+- Rootful, `/run/podman/podman.sock` belongs to `root`, so add `--group-add 0`.
+  `docker build` then needs `DOCKER_BUILDKIT=0`.
+- Rootless, the socket belongs to your user, so run the workspace with `--userns=keep-id`.
+  `docker build` with BuildKit fails.
+
+#### Connect Over TCP
+
+![TCP](/tools/docker/tcp.png)
+
+Set `DOCKER_HOST` to a host that runs Docker *(replace `<remote>` with its IP)*:
+
+```sh{2}
+docker run \
+  -e DOCKER_HOST=tcp://<remote>:2375 \
+  ghcr.io/kloudkit/workspace:v0.6.0
+```
+
+To connect [securely][protect-tls] instead, use port `2376` with pregenerated key pairs.
+
+#### Connect Over SSH
+
+![SSH](/tools/docker/ssh.png)
+
+With SSH access to a [remote host that runs Docker][protect-ssh], set `DOCKER_HOST`
+*(replace `<remote>` and `<user>` with its IP and your username)*:
+
+```sh{2}
+docker run \
+  -e DOCKER_HOST=ssh://<user>@<remote> \
+  ghcr.io/kloudkit/workspace:v0.6.0
+```
+
+The workspace's SSH client reuses each connection for 10 minutes *(`ControlPersist 10m`)*,
+so repeated Docker commands over SSH connect quickly.
+
+#### Use `docker:dind`
+
+![DIND](/tools/docker/dind.png)
+
+Run the [`docker:dind`][dind] image next to the workspace:
+
+1. Create a shared network for both containers:
+
+    ```sh
+    docker network create dind
+    ```
+
+2. Run the *dind* container without TLS *(`DOCKER_TLS_CERTDIR=""`)*.
+    To use TLS, follow these [instructions][protect-tls] instead.
+
+    ```sh
+    docker run \
+      --privileged \
+      --name dind \
+      --net dind \
+      -v workspace:/workspace:ro \
+      -e DOCKER_TLS_CERTDIR="" \
+      docker:dind
+    ```
+
+3. Run the workspace container on the same network:
+
+    ```sh
+    docker run \
+      -e DOCKER_HOST=tcp://dind:2375 \
+      -v workspace:/workspace \
+      --net dind \
+      ghcr.io/kloudkit/workspace:v0.6.0
+    ```
+
+## Podman
+
+Podman needs no daemon and no variable: run it from the terminal once the workspace has one of the
+setups in [Run the Workspace](#run-the-workspace).
+Run `sudo podman` for rootful Podman, or `podman` for rootless Podman as `kloud`.
+
+### Rootless Podman Without Sudo
+
+With `WS_AUTH_DISABLE_SUDO=1`, rootless Podman maps container IDs only onto the workspace IDs
+`1001` to `65535`, so a container cannot reach the workspace's system IDs.
+That leaves containers the IDs `0` to `64535`, and an image that needs ID `65534` *(`nobody`)*, for
+example a build that runs `chown 65534`, fails.
+
+### Network Subnet
+
+Podman's default network uses `10.87.0.0/16`, so it does not clash with a Podman on the host, which
+uses `10.88.0.0/16`.
+To use another subnet, add a drop-in file:
+
+```toml
+# /etc/containers/containers.conf.d/subnet.conf
+[network]
+default_subnet = "10.42.0.0/16"
+```
+
+For rootless Podman, put it in `~/.config/containers/containers.conf.d/` instead.
+
+### User ID Helpers
+
+Rootless Podman maps IDs with `newuidmap` and `newgidmap`, which the workspace runs through file
+capabilities instead of the setuid bit.
+After every `apt` install or upgrade, the workspace restores those capabilities.
+If you install `uidmap` with `dpkg -i` directly, restore them yourself:
+
+```sh
+sudo setcap cap_setuid+ep /usr/bin/newuidmap && sudo chmod u-s /usr/bin/newuidmap
+sudo setcap cap_setgid+ep /usr/bin/newgidmap && sudo chmod u-s /usr/bin/newgidmap
 ```
 
 [dind]: https://hub.docker.com/_/docker/tags?page=1&name=dind
