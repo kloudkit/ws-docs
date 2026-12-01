@@ -178,6 +178,12 @@ anywhere covers the editor and every port.
 Editor sessions from before the `__Host-` cookie do not carry it, so an editor served over HTTPS
 asks you to sign in once more after the upgrade.
 
+When `WS_AUTH_OIDC_REDIRECT_URL` puts the callback on another host of the same domain, such as
+`https://ws.example.com/oauth2/callback` for an editor on `code.ws.example.com`, the callback
+sends you back to the editor through `/__ws__/session` with a one-time link.
+The link works once, within a minute, and only in the browser that started the sign-in; any
+other use shows an error page with a *Try again* button.
+
 :::: warning
 ::: v-pre
 A templated domain widens that scope: `{{port}}-ws.example.com` shares the session with
@@ -212,6 +218,10 @@ Sign out when you are done working, as a password session stays open for up to
 
 Click the account entry at the right end of the status bar, or run
 `Sign out of Kloud Workspace` from the Command Palette.
+Sign-out answers only the workspace's own pages and a page you open directly, so another site
+cannot sign you out from an image or a script.
+Browsers send the details this check reads over HTTPS only, so over plain HTTP, and for clients
+such as `curl`, any request to `/logout` signs out.
 With OIDC the entry shows your email; with a password it reads `Sign out`.
 Either way you confirm before the session ends.
 

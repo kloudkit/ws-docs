@@ -23,7 +23,7 @@ notification in the bottom-right corner links to each published service.
 Both access methods sit behind the workspace login: a forwarded port requires the same sign-in as
 the editor, and the workspace's own session cookies are removed before a request reaches
 your app.
-Your app cannot set them either: the workspace drops any session cookie it sends back.
+The workspace also drops any session cookie your app sends back in a response.
 The one exception is a port you [make public](#public-ports) on its subdomain.
 
 ## Subpath Access
@@ -151,12 +151,21 @@ A public page shares a site with the editor and your other ports, so the workspa
 from it:
 
 - The editor and the workspace's own pages refuse to load inside a frame on any other page.
-- A request that arrives signed in from a public port's page is refused with `403`, and so is
-  any request other than `GET` or `HEAD` whose `Origin` is `null`.
-  A public page cannot write to the editor or a private port as you.
+- A request from any port's page to the editor, `/proxy/<port>/` or `/absproxy/<port>/` is
+  refused with `403`, and so is any request other than `GET` or `HEAD` whose `Origin` is `null`.
+- A request from a public port's page to another port's subdomain is refused with `403`.
+  Private ports can still call each other.
+- Sign-out works only from the workspace itself or a page you open directly, so a public page
+  cannot sign you out with an image or a script.
+  Over plain HTTP the browser does not say where a request comes from, so this guard needs
+  HTTPS.
 - A page can still load a URL on another port with `GET` and no `Origin`, for example as an
   image or a link, though it cannot read the answer.
   Don't run an app that changes something on a plain `GET` while other ports are public.
+- Script on a port's page can still set a session cookie for the shared domain.
+  Over HTTPS the editor ignores it, because it accepts only its own
+  [`__Host-` cookie](/editor/authentication#forwarded-ports); over plain HTTP and on the other
+  ports' subdomains it counts, so serve the workspace over HTTPS before you make ports public.
 
 ::: warning Only Subdomains Can Be Public
 `/proxy/<port>/` and `/absproxy/<port>/` always need the sign-in.
