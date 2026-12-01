@@ -64,6 +64,7 @@ By default the server lists only tools that read:
 | `info`     | `info_uptime`               | When the workspace session started and how long it has run         |
 | `info`     | `info_version`              | The workspace version, with `ws-cli` and VS Code on request        |
 | `logs`     | `logs`                      | A workspace log, filtered by level and limited to its last lines   |
+| `port`     | `port_list`                 | Listening ports, whether each is public, and their public URLs     |
 | `seed`     | `seed_ls`                   | Seed destinations, each with its operation                         |
 | `show`     | `show_env`                  | A setting by its dotted key *(`server.port`)*, with its source     |
 | `show`     | `show_ip_internal`          | The container's internal IP address                                |
