@@ -23,6 +23,12 @@ A fixed set of *oh-my-zsh plugins* is enabled by default: `1password`, `auto-ven
 `encode64`, `fzf-history`, `git`, `golang`, `helm`, `kubectl`, `npm`, `python`, `pip`,
 `ssh-agent` and `zsh-autosuggestions`.
 
+Two of them are the workspace's own:
+
+- **`auto-venv`:** when you change into a directory with a `.venv` or `venv` folder, activates
+  that virtual environment, and deactivates it when you move out of the folder that holds it.
+- **`fzf-history`:** binds the [history search](#history-search) below.
+
 To modify the default set of plugins, set these variables:
 
 - <EnvVar group="zsh" name="plugins" />
@@ -50,6 +56,11 @@ docker run \
 List every plugin you want to keep, or use `WS_ZSH_ADDITIONAL_PLUGINS` instead.
 A name that is not an *oh-my-zsh* plugin is skipped without an error.
 :::
+
+Plugin names may contain only letters, digits, `_` and `-`.
+Any other character rejects the whole list: the startup log shows
+`Rejected: invalid token in [WS_ZSH_PLUGINS]` *(or `[WS_ZSH_ADDITIONAL_PLUGINS]`)*, and the rest
+of the shell setup, the [prompt](#prompt) variables included, is skipped.
 
 ## Prompt
 
@@ -95,6 +106,36 @@ The following environment variables customize the behavior:
 - <EnvVar group="zsh" name="fzf_history_event_numbers" />
 - <EnvVar group="zsh" name="fzf_history_end_of_line" />
 - <EnvVar group="zsh" name="fzf_history_query_prefix" />
+
+The history is kept in `~/.ws/history/zsh_history`, up to 100,000 entries, next to the `less`,
+Node.js and Python REPL histories.
+Persist `~/.ws` to keep it when the container is recreated *(see [Storage](/editor/storage))*.
+
+::: tip
+Since v0.5.4, <kbd>Ctrl</kbd>+<kbd>G</kbd> reaches the terminal on Windows and Linux, instead of
+opening the editor's *Go to Recent Directory* picker.
+:::
+
+## Driving the Editor
+
+`ws-cli editor` reaches the editor in your browser from the terminal:
+
+```sh
+# Open a file in a centered overlay instead of a tab
+ws-cli editor open README.md --modal
+
+# Select a file or folder in the Explorer without opening it
+ws-cli editor reveal src/
+
+# Run a command in a new editor terminal
+ws-cli editor terminal --name tests -- go test ./...
+
+# Download a file, or a zipped folder, through the browser
+ws-cli editor download dist --zip
+```
+
+These commands are refused over SSH, where no browser editor is attached
+*(see [ws-cli editor](/tools/ws-cli#ws-cli-editor))*.
 
 ## Clipboard
 

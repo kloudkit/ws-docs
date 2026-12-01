@@ -56,10 +56,17 @@ For simplicity and consistency, use **named volumes** over bind mounts whenever 
 
 ### Persisting `~/.ws`
 
-Several workspace features store their configuration under `~/.ws` (`/home/kloud/.ws`),
-including [sideloaded extensions](/editor/extensions), [startup and session scripts](/settings/autoload-scripts),
-[drop-in CA certificates](/settings/tls#drop-in-directory-ws-ca-d),
-the [seed source](/settings/seed), and your shell and REPL history (`~/.ws/history`).
+Several workspace features store their configuration under `~/.ws` (`/home/kloud/.ws`):
+
+- [Sideloaded extensions](/editor/extensions) *(`extensions`)*.
+- [Startup and session scripts](/settings/autoload-scripts) *(`startup.d`, `session.d`)*.
+- [Drop-in CA certificates](/settings/tls#drop-in-directory-ws-ca-d) *(`ca.d`)*.
+- [Custom features](/tools/features#custom-features) *(`features.d`)*.
+- The [seed source](/settings/seed) *(`seed.d`)*.
+- Your shell and REPL history *(`history`)*.
+- The generated OIDC cookie secret that keeps [sessions](/editor/authentication#sessions) across
+  restarts *(`state`)*.
+
 Because this directory lives inside the container, its contents are lost when the container
 is recreated, unless you persist it separately as shown above.
 
@@ -71,7 +78,26 @@ contents)* are re-owned by `kloud`, even when the mounted volume starts out owne
 With Kubernetes, create a single `PersistentVolumeClaim` for the entire workspace and mount
 *sub-paths* of it, which keeps volume management simple.
 
-The following demonstrates this practice *(the paths and names are for illustration only)*:
+The Kloud Workspace Helm chart does this for you: it mounts `/workspace` on the `workspace`
+subpath of its claim, and each entry in `workspace.persistence.additionalPaths` on a subpath
+named after it.
+The chart's source also mounts `~/.ws` on `ws`, but the published chart, which is on hold, does
+not, so add it yourself:
+
+```yaml
+workspace:
+  persistence:
+    additionalPaths:
+      - name: ws
+        path: /home/kloud/.ws
+      - name: helm
+        path: /home/kloud/.config/helm
+```
+
+Drop the `ws` entry once a published chart mounts `~/.ws` itself.
+
+Without the chart, mount the subpaths in your own pod spec *(the paths and names are for
+illustration only)*:
 
 ```yaml{5,9,13}
 # Pod specs

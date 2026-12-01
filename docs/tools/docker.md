@@ -178,15 +178,32 @@ log:
 Docker daemon not started: <dockerd's first error line>
 ```
 
-### Docker Group
+### Daemon Logs
 
-By default, the `docker` group in the workspace has the ID `990`.
-With a mounted host socket, the workspace needs access to the host's `docker.sock`.
+The daemon's output goes to its own log, which [`ws-cli`](/tools/ws-cli) reads:
 
-Add the socket's group to the container with the `--group-add` flag,
-so the group on the host matches a group inside the container:
+```sh
+ws-cli logs --target docker
+```
 
-```sh{2}
+### Reach a Daemon Elsewhere
+
+Instead of running a daemon inside, the workspace can use one on the host or on another machine.
+Paths and ports then refer to that machine, not to the workspace.
+
+::: info
+From a running workspace, you can use the `docker context` command instead of the `DOCKER_HOST`
+environment variable.
+:::
+
+#### Mount the Host Socket
+
+![Host mount](/tools/docker/host-mount.png)
+
+Mount the host's Docker socket into the workspace and add the socket's group with `--group-add`, so the
+workspace can use it:
+
+```sh{2,3}
 docker run \
   --group-add=8888 \
   -v /var/run/docker.sock:/var/run/docker.sock:ro \
@@ -211,29 +228,13 @@ securityContext:
 # ...
 ```
 
-### Reach a Daemon Elsewhere
+With `WS_DOCKER_ENABLE_CLIENT` set, the workspace checks at startup that the socket's group ID is one of
+your user's groups, as it is after `--group-add`.
+When it is not, the workspace log warns and names the fix: restart with `--group-add`, or give the
+`docker` group the socket's ID:
 
-Instead of running a daemon inside, the workspace can use one on the host or on another machine.
-Paths and ports then refer to that machine, not to the workspace.
-
-::: info
-From a running workspace, you can use the `docker context` command instead of the `DOCKER_HOST`
-environment variable.
-:::
-
-#### Mount the Host Socket
-
-![Host mount](/tools/docker/host-mount.png)
-
-Mount the host's Docker socket into the workspace and match its group as
-[Docker Group](#docker-group) shows:
-
-```sh{2,3}
-docker run \
-  --group-add=8888 \
-  -v /var/run/docker.sock:/var/run/docker.sock:ro \
-  -e WS_DOCKER_ENABLE_CLIENT=1 \
-  ghcr.io/kloudkit/workspace:v0.6.2
+```sh
+sudo groupmod -g 8888 docker
 ```
 
 A Podman socket works the same way:

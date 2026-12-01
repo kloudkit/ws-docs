@@ -9,9 +9,11 @@ see:
 
 # Contributor Covenant Code of Conduct
 
-## Our Pledge
-
 ![Conduct](/icons/conduct.svg){.doc-image width=200px}
+
+These are the rules of conduct for everyone taking part in Kloud Workspace, and how they are enforced.
+
+## Our Pledge
 
 We as members, contributors, and leaders pledge to make participation in our community a
 harassment-free experience for everyone, regardless of age, body size, visible or invisible
@@ -41,7 +43,7 @@ Examples of unacceptable behavior include:
 - Public or private harassment.
 - Publishing others' private information, such as a physical or email address, without their
   explicit permission.
-- Other conduct which could reasonably be considered inappropriate in a professional setting
+- Other conduct which could reasonably be considered inappropriate in a professional setting.
 
 ## Enforcement Responsibilities
 
@@ -57,7 +59,7 @@ will communicate reasons for moderation decisions when appropriate.
 
 This Code of Conduct applies within all community spaces, and also applies when an individual is
 officially representing the community in public spaces.
-Examples of representing our community include using an official e-mail address, posting via an
+Examples of representing our community include using an official email address, posting via an
 official social media account, or acting as an appointed representative at an online or offline
 event.
 
@@ -109,7 +111,7 @@ Violating these terms may lead to a permanent ban.
 ### 4. Permanent Ban
 
 **Community Impact:** Demonstrating a pattern of violation of community standards, including
-sustained inappropriate behavior,  harassment of an individual, or aggression toward or
+sustained inappropriate behavior, harassment of an individual, or aggression toward or
 disparagement of classes of individuals.
 
 **Consequence:** A permanent ban from any sort of public interaction within the community.

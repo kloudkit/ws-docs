@@ -4,12 +4,14 @@ see:
   - name: MCP Server
     link: /ai/mcp
   - name: Claude Code
-    link: /tools/claude
+    link: /ai/claude-code
   - name: Features
-    link: /editor/features
+    link: /tools/features
 ---
 
 # AI Overview
+
+![AI](/icons/ai.svg){.doc-image width=160px}
 
 Kloud Workspace ships one AI coding agent, installs three more on demand, and serves its own tools to
 any of them.
@@ -17,14 +19,14 @@ any of them.
 ## Agents
 
 Claude Code is preinstalled.
-Codex, Continue and OpenCode are opt-in [features](/editor/features).
+Codex, Continue and OpenCode are opt-in [features](/tools/features).
 
-| Agent                              | Availability       | CLI                        | VS Code Extension       |
-| ---------------------------------- | ------------------ | -------------------------- | ----------------------- |
-| [**Claude Code →**](/tools/claude) | Preinstalled       | `claude`                   | `Anthropic.claude-code` |
-| Codex                              | `codex` feature    | `@openai/codex` *(npm)*    |                         |
-| Continue                           | `continue` feature | `@continuedev/cli` *(npm)* | `Continue.continue`     |
-| OpenCode                           | `opencode` feature | `opencode-ai` *(npm)*      | `sst-dev.opencode`      |
+| Agent                                | Availability       | CLI                        | VS Code Extension       |
+| ------------------------------------ | ------------------ | -------------------------- | ----------------------- |
+| [**Claude Code →**](/ai/claude-code) | Preinstalled       | `claude`                   | `Anthropic.claude-code` |
+| Codex                                | `codex` feature    | `@openai/codex` *(npm)*    |                         |
+| Continue                             | `continue` feature | `@continuedev/cli` *(npm)* | `Continue.continue`     |
+| OpenCode                             | `opencode` feature | `opencode-ai` *(npm)*      | `sst-dev.opencode`      |
 
 The `codex` feature also sets up `zsh` completion for the `codex` command.
 The `continue` feature's CLI is named `cn`.
@@ -38,7 +40,7 @@ To install an agent when a container first starts, list its feature in this vari
 ```sh{2}
 docker run \
   -e WS_FEATURES_ADDITIONAL_FEATURES="codex opencode" \
-  ghcr.io/kloudkit/workspace:v0.6.0
+  ghcr.io/kloudkit/workspace:v0.6.2
 ```
 
 To add one to a running workspace, run `ws-cli feature install`:
@@ -47,13 +49,33 @@ To add one to a running workspace, run `ws-cli feature install`:
 ws-cli feature install codex
 ```
 
+These features download their CLI from the npm registry, and Continue and OpenCode download their
+VS Code extension too.
+The [feature store](/tools/feature-store) does not carry them, so installing one needs
+network access.
+
 A feature configures no account or API key, so sign in the way the agent's own documentation describes.
+Agents keep their sign-in and settings under `/home/kloud` *(`~/.codex` for Codex)*, which is lost when
+the container is recreated, so sign in again after a recreate.
+
+## OpenCode Defaults
+
+The image ships an OpenCode config at `/etc/opencode/opencode.json`.
+Every `zsh` shell points `OPENCODE_CONFIG` at it, unless `OPENCODE_CONFIG` is already set.
+
+| Setting                                         | Value     |
+| ----------------------------------------------- | --------- |
+| File edits, shell commands and web fetches      | Ask first |
+| `ls`, `find`, `pwd`, `git status` and `git log` | Allowed   |
+| Files outside the project, repeated tool calls  | Ask first |
+| Auto-update                                     | Off       |
+| Theme                                           | `system`  |
+
+To use your own config, set `OPENCODE_CONFIG` on the container to a file you keep on a persisted
+volume.
 
 ## Workspace Tools
 
 Every agent runs inside the workspace container, so it can run the preinstalled CLI tools and `ws-cli`
 in a terminal, as you do.
-
-The workspace also serves a set of `ws-cli` commands as tools over the Model Context Protocol *(MCP)*.
-An agent that registers the [MCP server](/ai/mcp) can read editor diagnostics, settings and logs as
-tool calls.
+To give an agent the workspace's own tools as tool calls, register the [MCP server](/ai/mcp).

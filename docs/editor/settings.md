@@ -1,8 +1,10 @@
 ---
-description: "Change Kloud Workspace's VS Code settings for yourself, per project or when a container is created, apart from its environment variables."
+description: "Change Kloud Workspace's VS Code settings for yourself, per project or at container creation, and set the editor's own variables."
 see:
   - name: Configuration
     link: /settings/configuration
+  - name: ws-cli
+    link: /tools/ws-cli#ws-cli-editor
   - name: Theme & Fonts
     link: /editor/theme-and-fonts
 ---
@@ -11,6 +13,8 @@ see:
 
 The workspace's VS Code comes with default settings; change them for yourself, per project, or
 when a container is first created.
+A few [editor variables](#editor-variables) also turn off file transfers, trust link domains or
+resize the scrollbars.
 
 ::: tip
 For environment variable configuration *(non-editor settings)*,
@@ -36,7 +40,6 @@ This page always says Kloud Workspace when it means the workspace image.
 Kloud Workspace sets defaults for a wide range of use cases at the
 [*user settings*](#user-settings) level.
 To override them or add your own, use the [*workspace settings*](#workspace-settings).
-This may affect certain tools, as the [Important Notes](#important-notes) below explain.
 
 ### User Settings
 
@@ -135,11 +138,70 @@ The result is written into the user settings once, when the container is first c
 [Workspace settings](#workspace-settings) *(`.vscode/settings.json`)* still take precedence
 over it.
 
-## Important Notes
+### Invalid Values
 
-- Take care when you modify a `settings.json` file, as incorrect changes may impact the
-    functionality of Kloud Workspace.
-- Some settings may require a window refresh before taking effect.
-- Certain settings may come with additional tool-based configuration that affects how the
-    tool interacts with Kloud Workspace.
-- To propose more default settings, open a [pull request](/contribute/).
+A value that is not valid JSON is skipped with a warning in the startup log, and the user
+settings stay as they were.
+A `*_FILE` variable that points at a missing file logs a warning and changes nothing.
+
+## Editor Variables
+
+These variables change the editor itself rather than its `settings.json`.
+
+### File Transfers
+
+To stop files moving between the editor and your computer, set either variable to `1` or
+`true`:
+
+- <EnvVar group="editor" name="disable_file_downloads" />
+- <EnvVar group="editor" name="disable_file_uploads" />
+
+```sh{2-3}
+docker run \
+  -e WS_EDITOR_DISABLE_FILE_DOWNLOADS=true \
+  -e WS_EDITOR_DISABLE_FILE_UPLOADS=true \
+  ghcr.io/kloudkit/workspace:v0.6.2
+```
+
+Downloads off hides the Explorer's `Download...` action and refuses `ws-cli editor download`.
+Uploads off hides the Explorer's `Upload...` action and ignores files dragged in from your
+computer.
+Neither is a data-loss control: the editor still serves workspace files to the browser.
+
+While downloads are on, `ws-cli editor download` sends a file to your computer from the terminal:
+
+```sh
+ws-cli editor download build.log
+ws-cli editor download dist --zip
+```
+
+The editor asks before each download, and `--zip` zips a folder without asking
+*(see [ws-cli editor download](/tools/ws-cli#ws-cli-editor-download))*.
+
+### Trusted Link Domains
+
+A link you click in the editor asks for confirmation before it opens, unless its domain is
+trusted:
+
+- <EnvVar group="editor" name="trusted_domains" />
+
+```sh{2}
+docker run \
+  -e WS_EDITOR_TRUSTED_DOMAINS="https://github.com,https://stackoverflow.com" \
+  ghcr.io/kloudkit/workspace:v0.6.2
+```
+
+`https://open-vsx.org` is always trusted; the variable adds to it.
+
+### Scrollbar Size
+
+The editor's scrollbars are `2px` wide by default.
+Pass a number *(`6`)* or a CSS value *(`6px`)*:
+
+- <EnvVar group="editor" name="scrollbar_size" />
+
+```sh{2}
+docker run \
+  -e WS_EDITOR_SCROLLBAR_SIZE=6 \
+  ghcr.io/kloudkit/workspace:v0.6.2
+```

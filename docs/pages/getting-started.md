@@ -8,7 +8,7 @@ see:
   - name: Configuration
     link: /settings/configuration
   - name: Features
-    link: /editor/features
+    link: /tools/features
 ---
 
 # Getting Started
@@ -19,19 +19,6 @@ Start Kloud Workspace and open VS Code in your browser.
 
 Run the command below to start an [*ephemeral*](https://www.merriam-webster.com/dictionary/ephemeral) container,
 then open `http://localhost:8080`.
-
-::: warning No sign-in by default
-The workspace has no sign-in until you set one, and the `kloud` user has passwordless `sudo`.
-Anyone who can reach the port gets a terminal that can run commands as root.
-The Docker and Compose examples publish the port on `127.0.0.1` only.
-Before you expose the workspace to other machines, set a password:
-
-```sh
-docker run -p 8080:8080 -e WS_AUTH_PASSWORD=change-me ghcr.io/kloudkit/workspace:v0.6.2
-```
-
-See [Authentication](/editor/authentication) for hashed passwords and OIDC sign-in.
-:::
 
 ::: code-group
 
@@ -45,25 +32,6 @@ services:
     image: ghcr.io/kloudkit/workspace:v0.6.2
     ports:
       - 127.0.0.1:8080:8080
-```
-
-```sh [Helm]
-# Add the Helm repository
-helm repo add kloudkit https://charts.kloudkit.com
-
-# Discover all available values
-helm show values kloudkit/workspace
-
-# Install the default Helm chart
-helm install my-workspace kloudkit/workspace
-```
-
-```sh [Helm (OCI)]
-# Discover all available values
-helm show values oci://ghcr.io/kloudkit/charts/workspace
-
-# Install the default Helm chart
-helm install my-workspace oci://ghcr.io/kloudkit/charts/workspace
 ```
 
 ```yaml [Kubernetes]
@@ -89,9 +57,49 @@ spec:
 
 :::
 
+::: warning No sign-in by default
+The workspace has no sign-in until you set one, and the `kloud` user has passwordless `sudo`.
+Anyone who can reach the port gets a terminal that can run commands as root.
+The Docker and Compose examples publish the port on `127.0.0.1` only.
+Before you expose the workspace to other machines, set a password:
+
+```sh
+docker run -p 8080:8080 -e WS_AUTH_PASSWORD=change-me ghcr.io/kloudkit/workspace:v0.6.2
+```
+
+See [Authentication](/editor/authentication) for hashed passwords and OIDC sign-in.
+:::
+
+### Helm Chart
+
 ::: warning Helm chart on hold
 The Helm chart is on hold and is not updated with each release.
-The published chart still installs Kloud Workspace v0.1.2.
+The published chart still installs Kloud Workspace v0.1.2, which predates the breaking changes of
+later releases *(see the [Changelog](/changelog))*.
+To run the current release on Kubernetes, use the manifest above.
+:::
+
+::: code-group
+
+```sh [Helm]
+# Add the Helm repository
+helm repo add kloudkit https://charts.kloudkit.com
+
+# Discover all available values
+helm show values kloudkit/workspace
+
+# Install the default Helm chart
+helm install my-workspace kloudkit/workspace
+```
+
+```sh [Helm (OCI)]
+# Discover all available values
+helm show values oci://ghcr.io/kloudkit/charts/workspace
+
+# Install the default Helm chart
+helm install my-workspace oci://ghcr.io/kloudkit/charts/workspace
+```
+
 :::
 
 ## Keep Your Files

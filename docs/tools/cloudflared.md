@@ -2,7 +2,7 @@
 description: "Expose Kloud Workspace to the internet with Cloudflare Tunnel, an outbound-only connection that needs no inbound ports or public IP."
 see:
   - name: Features
-    link: /editor/features
+    link: /tools/features
   - name: Authentication
     link: /editor/authentication
   - name: Port Forwarding
@@ -19,11 +19,11 @@ with no inbound ports and no public IP on the host.
 
 The `cloudflared` feature installs the tunnel connector.
 Once a tunnel token is supplied, the workspace runs and supervises the tunnel automatically.
-After a manual install in a running workspace, the tunnel starts with the next container start.
+A manual install in a running workspace starts the tunnel right away when the container already has a token.
 
 ## Installation
 
-Install `cloudflared` using the [features](/editor/features) system:
+Install `cloudflared` using the [features](/tools/features) system:
 
 ```sh
 # Manual installation

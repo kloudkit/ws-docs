@@ -88,7 +88,7 @@ signed in, whichever comes first, and the next page load asks for the password a
 Changing the password signs everyone out.
 
 - <EnvVar group="auth" name="session_ttl" />
-- <EnvVar group="auth" name="session_max_ttl" />
+- <EnvVar group="auth" name="session_max_ttl" /> <Badge type="info" text="since v0.6.2" />
 
 ## OIDC Authentication <Badge type="info" text="since v0.4.0" />
 
@@ -175,8 +175,8 @@ forwarded port does not sign in the editor.
 Behind a TLS terminator the workspace knows the connection is HTTPS only from
 `X-Forwarded-Proto: https`; without it, the editor works as over plain HTTP, where one sign-in
 anywhere covers the editor and every port.
-Editor sessions from before the `__Host-` cookie do not carry it, so an editor served over HTTPS
-asks you to sign in once more after the upgrade.
+Editor sessions from before v0.6.2 do not carry it, so an editor served over HTTPS asks you to
+sign in once more after the upgrade.
 
 When `WS_AUTH_OIDC_REDIRECT_URL` puts the callback on another host of the same domain, such as
 `https://ws.example.com/oauth2/callback` for an editor on `code.ws.example.com`, the callback
@@ -216,29 +216,32 @@ Sign out when you are done working, as a password session stays open for up to
 `WS_AUTH_SESSION_MAX_TTL` *(seven days)* while the editor is in use.
 :::
 
-Click the account entry at the right end of the status bar, or run
-`Sign out of Kloud Workspace` from the Command Palette.
-Sign-out answers only the workspace's own pages and a URL opened directly, such as typed,
-bookmarked or from another app, so another site cannot sign you out with an image, a script or
-a link.
-Browsers send the details this check reads over HTTPS only, so over plain HTTP, and for clients
-such as `curl`, any request to `/logout` signs out.
-
-::: info Upgrading
-A sign-out link on another site, a portal or a sibling host of the workspace is now refused.
-Sign out from the workspace itself, or open the `/logout` URL directly.
-:::
-With OIDC the entry shows your email; with a password it reads `Sign out`.
+Click the account entry at the right end of the status bar, pick
+`Sign out of Kloud Workspace` in the application menu, or run it from the Command Palette.
+With OIDC the status bar entry shows your email; with a password it reads `Sign out`.
 Either way you confirm before the session ends.
 
 ![Sign out animation](/editor/authentication/authentication.gif){.doc-image-shadow}
 
-The status bar entry and the `Sign out of Kloud Workspace` command are only shown when a
-sign-out URL is known.
+The status bar entry, the menu item and the command are only shown when a sign-out URL is known.
 It is derived from the active authentication mode and needs no configuration, but can be
 overridden:
 
 - <EnvVar group="editor" name="logout_url" />
+
+### Sign-Out Requests <Badge type="info" text="since v0.6.2" />
+
+Sign-out answers only the workspace's own pages and a URL opened directly, such as typed,
+bookmarked or from another app, so another site or a forwarded port cannot sign you out with an
+image, a script or a link.
+Browsers send the details this check reads over HTTPS only, so over plain HTTP, and for clients
+such as `curl`, any request to `/logout` signs out.
+
+::: info Upgrading
+Before v0.6.2, a sign-out link on another site, a portal or a sibling host of the workspace
+signed you out; it is now refused.
+Sign out from the workspace itself, or open the `/logout` URL directly.
+:::
 
 ### Signing Out with OIDC <Badge type="info" text="since v0.5.3" />
 

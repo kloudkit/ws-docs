@@ -2,7 +2,7 @@
 description: "Add a full C and C++ compile, debug and build toolchain to Kloud Workspace with the opt-in cpp feature."
 see:
   - name: Features
-    link: /editor/features
+    link: /tools/features
 ---
 
 # C/C++ <Badge type="tip" text="installable feature" />
@@ -15,7 +15,7 @@ The `cpp` feature brings a full compile, debug and build toolchain for C and C++
 
 ## Installation
 
-Install the C/C++ toolchain using the [features](/editor/features) system:
+Install the C/C++ toolchain using the [features](/tools/features) system:
 
 ```sh
 # Manual installation
@@ -30,7 +30,7 @@ docker run \
 ## Selecting a Compiler Version
 
 By default the `cpp` feature installs `gcc-14` and `g++-14`.
-Choose a different major with the [`version` opt](/editor/features#optional-variables):
+Choose a different major with the [`version` opt](/tools/features#optional-variables):
 
 ```sh
 # Manual installation

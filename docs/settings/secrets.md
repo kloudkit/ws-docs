@@ -29,8 +29,8 @@ A master key is required to encrypt and decrypt secrets.
 # Standard master key
 ws-cli secrets generate master --output .master.key --mode 0o600
 
-# Longer 64-byte key
-ws-cli secrets generate master --length 64 --output .master.key
+# Replace it with a longer 64-byte key
+ws-cli secrets generate master --length 64 --output .master.key --force
 
 # Output to stdout (CI/CD)
 ws-cli secrets generate master --raw
@@ -53,7 +53,7 @@ The master key is read from the first of:
 4. A file mounted at `/run/secrets/workspace/secrets/master_key`.
 
 ```sh
-export WS_SECRETS_MASTER_KEY=file:./master.key
+export WS_SECRETS_MASTER_KEY=file:./.master.key
 ws-cli secrets encrypt "my-secret"
 ```
 
@@ -61,6 +61,19 @@ ws-cli secrets encrypt "my-secret"
 `--master` takes any value that is not an existing file as the key itself, so a mistyped path
 silently encrypts with the wrong key.
 :::
+
+### The Master Key in Editor Terminals
+
+When a container starts with `WS_SECRETS_MASTER_KEY` set, startup runs `ws-cli secrets materialize`,
+which writes the key to `/run/secrets/workspace/secrets/master_key` with mode `0600`.
+For a `file:` value, it writes the key the file holds, not the path.
+The editor then removes `WS_SECRETS_MASTER_KEY` from its environment, so terminals never see the
+variable, and `ws-cli secrets` and `ws-cli seed` find the key at the mounted path instead.
+
+`materialize` never replaces a file that already exists at that path, such as a key you mounted
+there.
+The copy also stays across a restart, so a changed key reaches terminals only in a new container,
+or once you write the new key to that file.
 
 ## Encryption & Decryption
 

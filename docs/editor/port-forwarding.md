@@ -34,6 +34,13 @@ For example, if your Kloud Workspace is published at `127.0.0.1:8080` and you ru
 in the terminal *(the oh-my-zsh `python` plugin's alias for `python3 -m http.server`, on port
 `8000`)*, you can access the server at `http://127.0.0.1:8080/proxy/8000/`.
 
+`/proxy/<port>/` strips its prefix, so your app receives `/` for `/proxy/8000/`.
+When your app redirects to a path that starts with `/`, the workspace puts the prefix back on it.
+
+An app that builds its links from a base path needs the prefix instead.
+`/absproxy/<port>/` forwards the full path, so your app receives `/absproxy/8000/` and must be
+configured to serve under it.
+
 ## Subdomain Access
 
 Set the domain *(and subdomain)* structure with this variable:
@@ -92,27 +99,33 @@ and `8000.ws.example.com`.
 
 ### Behind a Reverse Proxy
 
-::: warning
-Configure the reverse proxy to forward the host header, or subdomain access does not work.
-:::
+Subdomain access reads the port from the host the browser asked for, so a reverse proxy must pass
+that host on.
+The workspace reads it from `Forwarded: host=`, then `X-Forwarded-Host`, then `Host`; forward at
+least one of them unchanged.
+
+A proxy that terminates TLS must also send `X-Forwarded-Proto: https`.
+Without it the workspace treats the connection as plain HTTP: the session cookie is not marked
+`Secure` and the editor gets no `__Host-` cookie
+*(see [Forwarded Ports](/editor/authentication#forwarded-ports))*.
 
 ### Requests Between Ports
 
 The workspace refuses with `403` a request that a page on any port's subdomain sends to the
 editor, `/proxy/<port>/` or `/absproxy/<port>/`, whether or not any port is public.
-It also refuses any request other than `GET` or `HEAD` whose `Origin` is `null`, such as a
-form posted from a sandboxed frame, or whose `Origin` is malformed, with or without a proxy
-domain.
+It also refuses a request with a malformed `Origin` on any method, and a request other than
+`GET` or `HEAD` whose `Origin` is `null`, such as a form posted from a sandboxed frame.
+Both hold with or without a proxy domain.
 A port's page can still call another private port on that port's subdomain; a public port's
 page cannot *(see [Public Ports](#public-ports))*.
 
 ::: info Upgrading
-Before this release a page on one port could call the editor or another port through
+Before v0.6.2 a page on one port could call the editor or another port through
 `/proxy/<port>/`.
 Call the other port on its subdomain instead.
 :::
 
-## Public Ports
+## Public Ports <Badge type="info" text="since v0.6.2" /> {#public-ports}
 
 Make a port public to show a page, a container or a dev server to someone without a workspace
 account.
@@ -173,20 +186,16 @@ from it:
   *(see [Requests Between Ports](#requests-between-ports))*.
 - Its requests to a private port's subdomain are refused with `403` too.
   A request to another public port reaches that port, as any visitor's would.
-- Sign-out answers only the workspace's own pages and a URL opened directly, such as typed,
-  bookmarked or from another app, so a public page cannot sign you out with an image, a script
-  or a link.
-  A sign-out link on another site or port is refused, see
-  [Signing Out](/editor/authentication#signing-out).
-  Over plain HTTP the browser does not say where a request comes from, so this guard needs
-  HTTPS.
+- Over HTTPS, a public page cannot sign you out
+  *(see [Sign-Out Requests](/editor/authentication#sign-out-requests))*.
 - A page can still load a URL on another port with `GET` and no `Origin`, for example as an
   image or a link, though it cannot read the answer.
   Don't run an app that changes something on a plain `GET` while other ports are public.
-- Script on a port's page can still set a session cookie for the shared domain.
-  Over HTTPS the editor ignores it, because it accepts only its own
-  [`__Host-` cookie](/editor/authentication#forwarded-ports); over plain HTTP and on the other
-  ports' subdomains it counts, so serve the workspace over HTTPS before you make ports public.
+- Script on a port's page can still set a session cookie for the shared domain, and the other
+  ports' subdomains accept it.
+  Over HTTPS the editor ignores it *(see [Forwarded Ports](/editor/authentication#forwarded-ports))*;
+  over plain HTTP the editor accepts it too, so serve the workspace over HTTPS before you make
+  ports public.
 
 ::: warning Only Subdomains Can Be Public
 `/proxy/<port>/` and `/absproxy/<port>/` always need the sign-in.

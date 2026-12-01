@@ -2,7 +2,7 @@
 description: "Kloud Workspace ships Python 3.13 with pip, uv, pixi, ruff, the Pyrefly language server, and automatic venv activation."
 see:
   - name: Features
-    link: /editor/features
+    link: /tools/features
   - name: Settings
     link: /editor/settings
   - name: ws-cli Templates
@@ -42,9 +42,32 @@ docker run \
 
 ## Package Management with `uv`
 
-Use `uv` for day-to-day dependency work.
-It resolves dependencies fast, installs reproducibly from a lock file,
-and works with `requirements.txt` and `pyproject.toml`.
+Use `uv` for day-to-day dependency work: it creates the project's `.venv`, records dependencies in
+`pyproject.toml` and pins them in `uv.lock`.
+
+```sh
+uv init demo
+cd demo
+uv add httpx
+uv run python -c "import httpx; print(httpx.__version__)"
+```
+
+The workspace sets these defaults in `/etc/uv/uv.toml`:
+
+- **`python-downloads = "manual"`:** uv uses the preinstalled Python and never downloads another
+  version on its own.
+  For a project that needs another version, install it first:
+
+  ```sh
+  uv python install 3.12
+  ```
+
+- **`preview = true`:** uv's preview features are on.
+- **`break-system-packages = true`** *(under `[pip]`)*: `uv pip install --system` installs into the
+  system Python without an externally-managed error.
+
+To change a setting for one project, set it in the project's `pyproject.toml` *(`[tool.uv]`)* or
+`uv.toml`, which take precedence.
 
 ## Automatic `venv` Activation
 
