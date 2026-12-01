@@ -194,7 +194,7 @@ The feature store is a static-asset server; run it as follows:
 
 ```sh{2}
 docker run -p 8081:80 \
-  ghcr.io/kloudkit/ws-feature-store:v2026.11
+  ghcr.io/kloudkit/ws-feature-store:v2026.11.06
 ```
 
 The container listens on port `80`.
