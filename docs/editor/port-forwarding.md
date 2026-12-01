@@ -96,6 +96,20 @@ and `8000.ws.example.com`.
 Configure the reverse proxy to forward the host header, or subdomain access does not work.
 :::
 
+### Requests Between Ports
+
+The workspace refuses with `403` a request that a page on any port's subdomain sends to the
+editor, `/proxy/<port>/` or `/absproxy/<port>/`, whether or not any port is public.
+It also refuses any request other than `GET` or `HEAD` whose `Origin` is `null`, such as a
+form posted from a sandboxed frame, with or without a proxy domain.
+A port's page can still call another port on that port's subdomain.
+
+::: info Upgrading
+Before this release a page on one port could call the editor or another port through
+`/proxy/<port>/`.
+Call the other port on its subdomain instead.
+:::
+
 ## Public Ports
 
 Make a port public to show a page, a container or a dev server to someone without a workspace
@@ -151,12 +165,12 @@ A public page shares a site with the editor and your other ports, so the workspa
 from it:
 
 - The editor and the workspace's own pages refuse to load inside a frame on any other page.
-- A request from any port's page to the editor, `/proxy/<port>/` or `/absproxy/<port>/` is
-  refused with `403`, and so is any request other than `GET` or `HEAD` whose `Origin` is `null`.
-- A request from a public port's page to another port's subdomain is refused with `403`.
-  Private ports can still call each other.
-- Sign-out works only from the workspace itself or a page you open directly, so a public page
-  cannot sign you out with an image or a script.
+- Its requests to the editor and the path routes are refused, as for every port
+  *(see [Requests Between Ports](#requests-between-ports))*.
+- Its requests to a private port's subdomain are refused with `403` too.
+  A request to another public port reaches that port, as any visitor's would.
+- Sign-out answers only the workspace's own pages and a URL you type or bookmark, so a public
+  page cannot sign you out with an image, a script or a link.
   Over plain HTTP the browser does not say where a request comes from, so this guard needs
   HTTPS.
 - A page can still load a URL on another port with `GET` and no `Origin`, for example as an

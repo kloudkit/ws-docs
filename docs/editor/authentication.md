@@ -218,8 +218,8 @@ Sign out when you are done working, as a password session stays open for up to
 
 Click the account entry at the right end of the status bar, or run
 `Sign out of Kloud Workspace` from the Command Palette.
-Sign-out answers only the workspace's own pages and a page you open directly, so another site
-cannot sign you out from an image or a script.
+Sign-out answers only the workspace's own pages and a URL you type or bookmark, so another
+site cannot sign you out with an image, a script or a link.
 Browsers send the details this check reads over HTTPS only, so over plain HTTP, and for clients
 such as `curl`, any request to `/logout` signs out.
 With OIDC the entry shows your email; with a password it reads `Sign out`.
