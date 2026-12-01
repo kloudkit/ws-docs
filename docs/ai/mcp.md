@@ -51,42 +51,15 @@ A tool is named after its command path, joined with `_`: `ws-cli show env` is th
 
 By default the server lists only tools that read:
 
-| Group      | Tool                        | Returns                                                            |
-| ---------- | --------------------------- | ------------------------------------------------------------------ |
-| `editor`   | `editor_diagnostics`        | Language-server errors and warnings, for the workspace or one file |
-| `editor`   | `editor_list`               | Open editor tabs, each with its path, language and state           |
-| `editor`   | `editor_selection`          | The active editor's selection: file, range and selected text       |
-| `feature`  | `feature_info`              | A feature's description and the variables it accepts               |
-| `feature`  | `feature_list`              | The features you can install and where each comes from             |
-| `feature`  | `feature_store`             | The artifacts in the feature store                                 |
-| `info`     | `info_extensions`           | Installed VS Code extensions with their versions                   |
-| `info`     | `info_metrics`              | Live CPU, memory, disk and file descriptor usage, GPU on request   |
-| `info`     | `info_uptime`               | When the workspace session started and how long it has run         |
-| `info`     | `info_version`              | The workspace version, with `ws-cli` and VS Code on request        |
-| `logs`     | `logs`                      | A workspace log, filtered by level and limited to its last lines   |
-| `port`     | `port_list`                 | Listening ports, whether each is public, and their public URLs     |
-| `seed`     | `seed_ls`                   | Seed destinations, each with its operation                         |
-| `show`     | `show_env`                  | A setting by its dotted key *(`server.port`)*, with its source     |
-| `show`     | `show_ip_internal`          | The container's internal IP address                                |
-| `show`     | `show_ip_node`              | The IP address of the node hosting the workspace                   |
-| `show`     | `show_path_home`            | The workspace root path                                            |
-| `show`     | `show_path_vscode_settings` | The path to the VS Code settings file, user or folder              |
-| `template` | `template_list`             | The configuration templates you can apply                          |
-| `template` | `template_show`             | The contents of a configuration template                           |
-
-`feature_store` is listed only when `WS_FEATURES_STORE_URL` is set.
+<!--@include: ../partials/mcp-read-tools.md-->
 
 `show_env` never returns the value of a secret setting: it shows `<redacted>` in its place.
 
 ## Allow Tools That Act on the Workspace
 
-Three tools change the workspace instead of reading it:
+These tools change the workspace instead of reading it:
 
-| Tool             | Action                                                              |
-| ---------------- | ------------------------------------------------------------------- |
-| `editor_open`    | Opens a file in the editor, as a tab or a preview tab               |
-| `editor_reveal`  | Selects a file or folder in the Explorer sidebar without opening it |
-| `template_apply` | Copies a configuration template into the project                    |
+<!--@include: ../partials/mcp-write-tools.md-->
 
 The server lists them only when this variable is `true`:
 
