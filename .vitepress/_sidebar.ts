@@ -67,7 +67,6 @@ export default {
         { text: 'Ansible', link: '/tools/ansible' },
         { text: 'APT', link: '/tools/apt' },
         { text: 'C/C++', link: '/tools/cpp' },
-        { text: 'Claude Code', link: '/tools/claude' },
         { text: 'Cloudflared', link: '/tools/cloudflared' },
         { text: 'Docker', link: '/tools/docker' },
         { text: '.NET', link: '/tools/dotnet' },

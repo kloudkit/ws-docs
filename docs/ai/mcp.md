@@ -11,7 +11,7 @@ see:
     link: /settings/configuration
 ---
 
-# MCP Server <Badge type="info" text="next release" />
+# MCP Server
 
 `ws-cli serve mcp` serves the workspace's own tools to an AI agent: editor diagnostics, settings, logs,
 features and templates.
