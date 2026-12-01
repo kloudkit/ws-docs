@@ -45,7 +45,7 @@ chmod +x startup.d/01-git.sh
 
 docker run \
   -v ./startup.d:/home/kloud/.ws/startup.d \
-  ghcr.io/kloudkit/workspace:v0.6.0
+  ghcr.io/kloudkit/workspace:v0.6.2
 ```
 
 `ws-cli log` writes the message in the same format as the built-in startup scripts.

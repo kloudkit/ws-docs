@@ -38,5 +38,5 @@ To keep these configurations when the container is recreated, for example on an 
 docker run \
   -e WS_HELM_PRELOAD_CACHE=1 \
   -v helm:/home/kloud/.config/helm \
-  ghcr.io/kloudkit/workspace:v0.6.0
+  ghcr.io/kloudkit/workspace:v0.6.2
 ```

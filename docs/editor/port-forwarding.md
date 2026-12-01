@@ -43,7 +43,7 @@ Set the domain *(and subdomain)* structure with this variable:
 ```sh{2}
 docker run \
   -e WS_SERVER_PROXY_DOMAIN=ws.example.com \
-  ghcr.io/kloudkit/workspace:v0.6.0
+  ghcr.io/kloudkit/workspace:v0.6.2
 ```
 
 In the configuration above, if your Kloud Workspace is hosted at `ws.example.com` and you run
@@ -66,7 +66,7 @@ You can provide multiple proxy domains by passing a space-delimited list:
 ```sh{2}
 docker run \
   -e WS_SERVER_PROXY_DOMAIN="ws.example.com local.ws.example.com" \
-  ghcr.io/kloudkit/workspace:v0.6.0
+  ghcr.io/kloudkit/workspace:v0.6.2
 ```
 
 With the configuration above, services are available on both domains: `*.ws.example.com`
@@ -84,7 +84,7 @@ To place the port elsewhere, include a `{{port}}` placeholder in the domain:
 ```sh{2}
 docker run \
   -e WS_SERVER_PROXY_DOMAIN="{{port}}-project.ws.example.com ws.example.com" \
-  ghcr.io/kloudkit/workspace:v0.6.0
+  ghcr.io/kloudkit/workspace:v0.6.2
 ```
 
 With the configuration above, port `8000` is available at both `8000-project.ws.example.com`
@@ -127,7 +127,7 @@ Allow public ports and set a proxy domain:
 docker run \
   -e WS_SERVER_PROXY_ALLOW_PUBLIC=true \
   -e WS_SERVER_PROXY_DOMAIN=ws.example.com \
-  ghcr.io/kloudkit/workspace:v0.6.0
+  ghcr.io/kloudkit/workspace:v0.6.2
 ```
 
 Then share the port from the terminal:

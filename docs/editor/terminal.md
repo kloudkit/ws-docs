@@ -33,13 +33,13 @@ To modify the default set of plugins, set these variables:
 ```sh{2} [Override]
 docker run \
   -e WS_ZSH_PLUGINS="kubectl npm python pip" \
-  ghcr.io/kloudkit/workspace:v0.6.0
+  ghcr.io/kloudkit/workspace:v0.6.2
 ```
 
 ```sh{2} [Append]
 docker run \
   -e WS_ZSH_ADDITIONAL_PLUGINS="laravel" \
-  ghcr.io/kloudkit/workspace:v0.6.0
+  ghcr.io/kloudkit/workspace:v0.6.2
 ```
 
 :::
@@ -76,7 +76,7 @@ For example, to hide the Docker and Python modules, add the following lines to y
 docker run \
   -e WS_TERMINAL_PROMPT_HIDE_DOCKER_CONTEXT=1 \
   -e WS_TERMINAL_PROMPT_HIDE_PYTHON_VERSION=1 \
-  ghcr.io/kloudkit/workspace:v0.6.0
+  ghcr.io/kloudkit/workspace:v0.6.2
 ```
 
 ## History Search

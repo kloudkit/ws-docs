@@ -29,7 +29,7 @@ For example, set your commit identity:
 docker run \
   -e GIT_COMMITTER_NAME="Alice" \
   -e GIT_COMMITTER_EMAIL="alice@example.com" \
-  ghcr.io/kloudkit/workspace:v0.6.0
+  ghcr.io/kloudkit/workspace:v0.6.2
 ```
 
 ### Environment Variables

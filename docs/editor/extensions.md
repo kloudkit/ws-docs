@@ -44,7 +44,7 @@ At the same first start, it also installs extensions by marketplace ID:
 ```sh{2}
 docker run \
   -e WS_EDITOR_ADDITIONAL_VS_EXTENSIONS="dbaeumer.vscode-eslint esbenp.prettier-vscode" \
-  ghcr.io/kloudkit/workspace:v0.6.0
+  ghcr.io/kloudkit/workspace:v0.6.2
 ```
 
 ### Persistent Extensions
@@ -64,7 +64,7 @@ docker volume create my-extensions
 
 docker run \
   -v my-extensions:/home/kloud/.local/share/ws-server/extensions \
-  ghcr.io/kloudkit/workspace:v0.6.0
+  ghcr.io/kloudkit/workspace:v0.6.2
 ```
 
 ## Privately Hosted Gallery
@@ -89,7 +89,7 @@ docker run \
   -e WS_MARKETPLACE_ITEM_URL=https://vsx.example.com/vscode/item \
   -e WS_MARKETPLACE_EXTENSION_URL_TEMPLATE='https://vsx.example.com/vscode/gallery/{publisher}/{name}/latest' \
   -e WS_MARKETPLACE_RESOURCE_URL_TEMPLATE='https://vsx.example.com/vscode/asset/{publisher}/{name}/{version}/Microsoft.VisualStudio.Code.WebResources/{path}' \
-  ghcr.io/kloudkit/workspace:v0.6.1
+  ghcr.io/kloudkit/workspace:v0.6.2
 ```
 
 ### Any Other Gallery

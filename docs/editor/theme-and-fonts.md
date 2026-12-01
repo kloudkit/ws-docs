@@ -32,7 +32,7 @@ To set the theme when a container is first created, merge it into the user setti
 docker run \
   -e WS_EDITOR_SETTINGS_MERGE='{"workbench.colorTheme": "Dark Modern"}' \
   -e WS_EDITOR_COMMENTS_DISABLE_FONT=1 \
-  ghcr.io/kloudkit/workspace:v0.6.0
+  ghcr.io/kloudkit/workspace:v0.6.2
 ```
 
 The example also turns off the [comment font](#comments), which is tied to the color slot
@@ -96,7 +96,7 @@ To disable the custom comments font, set this variable to either `1` or `true`:
 ```sh{2}
 docker run \
   -e WS_EDITOR_COMMENTS_DISABLE_FONT=1 \
-  ghcr.io/kloudkit/workspace:v0.6.0
+  ghcr.io/kloudkit/workspace:v0.6.2
 ```
 
 The animation below shows comments in the default font and how they appear when the font

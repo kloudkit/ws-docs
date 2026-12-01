@@ -23,7 +23,7 @@ Set this variable to `true` when launching the container:
 docker run \
   -p 9100:9100 \
   -e WS_METRICS_ENABLE=true \
-  ghcr.io/kloudkit/workspace:v0.6.0
+  ghcr.io/kloudkit/workspace:v0.6.2
 ```
 
 Once enabled, the exporter serves metrics at `/` on port `9100` *(default)*.
@@ -63,7 +63,7 @@ docker run \
   -e WS_METRICS_ENABLE=true \
   -e WS_METRICS_PORT=9200 \
   -e WS_METRICS_COLLECTORS="container.cpu,container.memory" \
-  ghcr.io/kloudkit/workspace:v0.6.0
+  ghcr.io/kloudkit/workspace:v0.6.2
 ```
 
 ## Collectors

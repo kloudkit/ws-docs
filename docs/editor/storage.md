@@ -28,7 +28,7 @@ To keep it *(or to share it between containers)*, mount a named volume on each d
 docker run \
   -v ws:/home/kloud/.ws \
   -v workspace:/workspace \
-  ghcr.io/kloudkit/workspace:v0.6.0
+  ghcr.io/kloudkit/workspace:v0.6.2
 ```
 
 In the command above:
