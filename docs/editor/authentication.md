@@ -121,7 +121,8 @@ docker run \
 ::: tip
 Serve the workspace over HTTPS.
 Behind a TLS terminator, forward `X-Forwarded-Proto: https` so the session cookie is marked
-`Secure` and the callback URL uses `https`.
+`Secure`, the editor gets its own [`__Host-` cookie](#forwarded-ports) and the callback URL
+uses `https`.
 :::
 
 ### Registering the Workspace
@@ -161,10 +162,27 @@ advertises an `end_session_endpoint`.
 When [subdomain access](/editor/port-forwarding#subdomain-access) is configured, the session
 cookie is scoped to the domain in `WS_SERVER_PROXY_DOMAIN` *(`ws.example.com` for
 `*.ws.example.com`)*.
-Serve the editor on that domain or a subdomain of it, and one sign-in covers the editor and every
-forwarded port.
+Serve the editor on that domain or a subdomain of it, and a sign-in at the editor covers every
+forwarded port too.
 With several proxy domains, the most specific one that matches the host wins, and each domain
 signs in on its own.
+The same holds for password sign-in.
+
+Over HTTPS, a sign-in at the editor also sets a `__Host-ws-server-session` cookie, which only
+the editor's own host can set, and the editor accepts only that one.
+A page on a forwarded port therefore cannot sign the editor in or out, and a sign-in at a
+forwarded port does not sign in the editor.
+Behind a TLS terminator the workspace knows the connection is HTTPS only from
+`X-Forwarded-Proto: https`; without it, the editor works as over plain HTTP, where one sign-in
+anywhere covers the editor and every port.
+Editor sessions from before the `__Host-` cookie do not carry it, so an editor served over HTTPS
+asks you to sign in once more after the upgrade.
+
+When `WS_AUTH_OIDC_REDIRECT_URL` puts the callback on another host of the same domain, such as
+`https://ws.example.com/oauth2/callback` for an editor on `code.ws.example.com`, the callback
+sends you back to the editor through `/__ws__/session` with a one-time link.
+The link works once, within a minute, and only in the browser that started the sign-in; any
+other use shows an error page with a *Try again* button.
 
 :::: warning
 ::: v-pre
@@ -200,6 +218,16 @@ Sign out when you are done working, as a password session stays open for up to
 
 Click the account entry at the right end of the status bar, or run
 `Sign out of Kloud Workspace` from the Command Palette.
+Sign-out answers only the workspace's own pages and a URL opened directly, such as typed,
+bookmarked or from another app, so another site cannot sign you out with an image, a script or
+a link.
+Browsers send the details this check reads over HTTPS only, so over plain HTTP, and for clients
+such as `curl`, any request to `/logout` signs out.
+
+::: info Upgrading
+A sign-out link on another site, a portal or a sibling host of the workspace is now refused.
+Sign out from the workspace itself, or open the `/logout` URL directly.
+:::
 With OIDC the entry shows your email; with a password it reads `Sign out`.
 Either way you confirm before the session ends.
 

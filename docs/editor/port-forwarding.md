@@ -23,6 +23,7 @@ notification in the bottom-right corner links to each published service.
 Both access methods sit behind the workspace login: a forwarded port requires the same sign-in as
 the editor, and the workspace's own session cookies are removed before a request reaches
 your app.
+The workspace also drops any session cookie your app sends back in a response.
 The one exception is a port you [make public](#public-ports) on its subdomain.
 
 ## Subpath Access
@@ -95,6 +96,22 @@ and `8000.ws.example.com`.
 Configure the reverse proxy to forward the host header, or subdomain access does not work.
 :::
 
+### Requests Between Ports
+
+The workspace refuses with `403` a request that a page on any port's subdomain sends to the
+editor, `/proxy/<port>/` or `/absproxy/<port>/`, whether or not any port is public.
+It also refuses any request other than `GET` or `HEAD` whose `Origin` is `null`, such as a
+form posted from a sandboxed frame, or whose `Origin` is malformed, with or without a proxy
+domain.
+A port's page can still call another private port on that port's subdomain; a public port's
+page cannot *(see [Public Ports](#public-ports))*.
+
+::: info Upgrading
+Before this release a page on one port could call the editor or another port through
+`/proxy/<port>/`.
+Call the other port on its subdomain instead.
+:::
+
 ## Public Ports
 
 Make a port public to show a page, a container or a dev server to someone without a workspace
@@ -132,8 +149,8 @@ In the editor, right-click a port in the **Ports** view and pick **Port Visibili
 **Public**.
 A port you make public there stays public until you set it back to **Private**, close the port
 or run `ws-cli port unshare`.
-Closing the editor window does not end it at once: the port stays public for up to 3 hours, or
-about 5 minutes after you open the editor again.
+It also goes private about a minute after its editor window disconnects, for example when you
+close it, unless the window reconnects first.
 The **Ports** view and `ws-cli` share one list: each shows every public port and can make any
 of them private.
 
@@ -145,6 +162,31 @@ Every port is private again when the workspace restarts.
 The workspace never shares its own port, and public ports log each change in the workspace
 logs.
 If sign-in is off, every port is already open, and `ws-cli port share` says so.
+
+A public page shares a site with the editor and your other ports, so the workspace guards them
+from it:
+
+- The editor and the workspace's own pages refuse to load inside a frame on any other page.
+- Your app answers its own `/manifest.json`, `/favicon.ico` and `/serviceWorker.js` on its
+  subdomain while it is public, instead of the workspace's.
+- Its requests to the editor and the path routes are refused, as for every port
+  *(see [Requests Between Ports](#requests-between-ports))*.
+- Its requests to a private port's subdomain are refused with `403` too.
+  A request to another public port reaches that port, as any visitor's would.
+- Sign-out answers only the workspace's own pages and a URL opened directly, such as typed,
+  bookmarked or from another app, so a public page cannot sign you out with an image, a script
+  or a link.
+  A sign-out link on another site or port is refused, see
+  [Signing Out](/editor/authentication#signing-out).
+  Over plain HTTP the browser does not say where a request comes from, so this guard needs
+  HTTPS.
+- A page can still load a URL on another port with `GET` and no `Origin`, for example as an
+  image or a link, though it cannot read the answer.
+  Don't run an app that changes something on a plain `GET` while other ports are public.
+- Script on a port's page can still set a session cookie for the shared domain.
+  Over HTTPS the editor ignores it, because it accepts only its own
+  [`__Host-` cookie](/editor/authentication#forwarded-ports); over plain HTTP and on the other
+  ports' subdomains it counts, so serve the workspace over HTTPS before you make ports public.
 
 ::: warning Only Subdomains Can Be Public
 `/proxy/<port>/` and `/absproxy/<port>/` always need the sign-in.
