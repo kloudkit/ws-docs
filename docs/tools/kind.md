@@ -1,7 +1,7 @@
 ---
 description: "Run local Kubernetes clusters in Docker containers from Kloud Workspace with the preinstalled kind, for testing and local development."
 see:
-  - name: Docker
+  - name: Docker & Podman
     link: /tools/docker
   - name: Helm
     link: /tools/helm
@@ -19,8 +19,9 @@ for local Kubernetes clusters that use Docker containers as nodes.
 
 ## Create a Cluster
 
-With [Sysbox][sysbox] *(method 1 on the Docker page)*, the Docker daemon runs inside the workspace,
-so a cluster with the default settings works as is:
+kind needs the Docker daemon inside the workspace, run with Sysbox and `--cap-add SYS_ADMIN`, or in
+privileged mode with a volume on `/var/lib/docker` *(see [Run the Workspace](/tools/docker#run-the-workspace))*.
+A cluster with the default settings then works as is:
 
 ```sh
 kind create cluster
@@ -58,5 +59,3 @@ networking:
 kind puts that address in the API server certificate and in the kubeconfig it writes,
 so `kubectl` reaches the cluster without further edits.
 Without `apiServerPort`, kind picks a random port.
-
-[sysbox]: /tools/docker#_1-use-sysbox-suggested
