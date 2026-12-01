@@ -22,9 +22,14 @@ see:
 
 The workspace comes with Docker and Podman, so you can build and run containers from its terminal.
 
+Both run inside the workspace's own container, so the engine that starts the workspace has to
+allow nesting: with Sysbox, in privileged mode or, for rootless Podman, with a few devices and
+security options.
+Docker runs as a daemon you turn on with one variable, while Podman needs no daemon.
+Without nesting, the workspace can still use a Docker daemon on the host or on another machine.
+
 ## Run the Workspace
 
-To run containers inside the workspace, the engine that runs the workspace has to allow it.
 Pick the setup that matches your host:
 
 | Setup | Docker inside | Rootful Podman inside | Rootless Podman inside |
