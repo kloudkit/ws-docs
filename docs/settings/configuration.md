@@ -9,18 +9,13 @@ see:
 
 # Configuration
 
-::: tip
-For VS Code editor settings *(JSON-based)*, see [Editor Settings](/editor/settings).
-:::
-
 ![Dotenv logo](/icons/dotenv.svg){.doc-image}
 
-Kloud Workspace ships with sensible defaults, and nearly every setting can be overridden with an
-environment variable.
-
-Settings are environment variables.
-Secrets can also come from mounted files, and drop-in directories under `~/.ws` add startup
-scripts, certificates, extensions and [seed](/settings/seed) files.
+Override nearly any Kloud Workspace default with an environment variable, and read secrets from mounted
+files.
+Drop-in directories under `~/.ws` add your own startup scripts *(`startup.d`, `session.d`)*, CA
+certificates *(`ca.d`)*, extensions *(`extensions`)*, [features](/tools/features) *(`features.d`)*
+and [seed](/settings/seed) files *(`seed.d`)*.
 
 ## Set Variables
 
@@ -76,14 +71,19 @@ across Docker and Kubernetes without `_FILE` companion variables:
 - <EnvVar group="server" name="ssl_cert" />
 - <EnvVar group="server" name="ssl_key" />
 
-Each value comes from the first of these that applies:
+`ws-cli` resolves every variable from the first of these that applies:
 
 1. **Literal value:** `WS_X=value`.
-2. **`file:` prefix:** `WS_X=file:/path` reads the file *(the editor trims surrounding whitespace;
-   `ws-cli` strips one trailing newline)*.
-3. **Mounted file:** mount a file at `/run/secrets/workspace/<group>/<property>` and leave
-   the variable unset.
-4. **Default:** typically unset.
+2. **`file:` prefix:** `WS_X=file:/path` reads the file.
+   Only the variables above accept it; on any other variable, `file:` is an error.
+3. **Deprecated name:** a [deprecated](#deprecated) name that is still accepted, with a warning.
+4. **Mounted file:** for the variables above, a file mounted at
+   `/run/secrets/workspace/<group>/<property>` while the variable is unset.
+5. **Default:** the declared default, typically unset for a secret.
+
+The editor reads its own secrets the same way, without the deprecated-name step.
+Whether a file comes from `file:` or a mount, the editor trims surrounding whitespace and `ws-cli`
+strips one trailing newline.
 
 ::: code-group
 
@@ -125,8 +125,12 @@ The source reads `process` *(the environment)*, `file` *(a `file:` path)*, `moun
 *(the `/run/secrets/workspace` convention)*, `alias` *(a deprecated name)* or `declared`
 *(the default)*.
 Set the matching `WS_*` variable, not the dotted key, to change it.
-In an editor terminal, secrets passed as plain environment values are already removed, so they
-show as unset.
+In an editor terminal, the password, password hash, SSL key, OIDC secrets, GitHub token, tunnel
+token and master key variables are already removed, so they show as unset unless a mounted file
+supplies them.
+The master key still resolves, from `mount`: startup copies it to
+`/run/secrets/workspace/secrets/master_key` before removing the variable.
+`WS_SERVER_SSL_CERT` is not removed.
 :::
 
 <!--@include: ../partials/environment-variables.md -->

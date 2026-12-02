@@ -2,7 +2,7 @@
 description: "Install extra packages in Kloud Workspace at startup or by hand, add your own APT repositories and keys, and control which packages APT may install."
 see:
   - name: Features
-    link: /editor/features
+    link: /tools/features
 ---
 
 # APT
@@ -27,7 +27,7 @@ docker run \
 ```
 
 ::: tip
-Some packages are already available as [**features**](/editor/features), which add setup steps
+Some packages are already available as [**features**](/tools/features), which add setup steps
 beyond the package itself.
 
 Check the available features before you list a package here.
@@ -74,8 +74,10 @@ docker run \
 
 ### Update the Package Lists
 
-Set `WS_APT_UPDATE_CACHE` to `true` to refresh the package lists at startup, after your custom
-sources are added.
+Set this variable to `true` to refresh the package lists at startup, after your custom sources are added:
+
+- <EnvVar group="apt" name="update_cache" />
+
 Package installs refresh the lists on their own, so this matters only for running `apt-get
 install` by hand later.
 
@@ -102,7 +104,6 @@ These are grouped by category:
 - `printing`: CUPS, printer drivers
 - `daemons`: `systemd-timesyncd`, NTP, Chrony
 - `cni`: `containernetworking-plugins` *(podman defaults to `netavark`)*
-- `language-pack`: locale packages
 - `obsolete`: `anacron`, `at`
 
 If you need to install a package that pulls in a restricted dependency, opt out with:
@@ -146,10 +147,30 @@ For the startup equivalent:
 
 ## Default Configurations
 
-The APT defaults keep the image small and leave your own files intact.
-Notable defaults include:
+The APT defaults keep the image small and leave your own files intact:
 
-- The `--no-install-recommends` flag is enabled by default to avoid the installation of
-  recommended but unnecessary packages.
+- Recommended and suggested packages are not installed *(`Install-Recommends` and `Install-Suggests` are
+  `false`)*.
+- Downloaded `.deb` files are deleted after install, and APT keeps no package cache files.
+- Translated package descriptions are not downloaded *(`Acquire::Languages "none"`)*.
 - When a package upgrade ships a new version of a config file you changed, APT keeps your
   version.
+
+### Files Dropped From Every Package
+
+dpkg skips some paths for every package it installs, including packages you add yourself.
+Kloud Workspace drops:
+
+- Documentation: `/usr/share/doc` *(except each package's `copyright` file)*, info pages, `doc-base`,
+  `gtk-doc`, `help`, `bug` and `lintian` files.
+- Man pages other than English: the pages in `/usr/share/man/man1` to `man9` are kept.
+- Translations in `/usr/share/locale` other than English.
+- Bash completion files in `/usr/share/bash-completion`.
+- systemd units and `tmpfiles.d` entries.
+- Desktop resources: `.desktop` files, icons, themes, MIME data, pixmaps and X11 fonts.
+- Time zone data in `/usr/share/zoneinfo`.
+- Python bytecode *(`.pyc` files)*, which Python recreates when needed.
+- The `lto-dump` binaries and Podman's `podman-testing` helper.
+
+A package that only ships files from these paths installs with nothing usable.
+For example, `apt install tzdata` adds no time zone files.

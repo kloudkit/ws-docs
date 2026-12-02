@@ -37,7 +37,7 @@ The aliases come from two sources:
 | `ip`            | `ip -c`                                                        |
 | `l`             | `eza --long --all`                                             |
 | `ld`            | `eza -lD` *(directories only)*                                 |
-| `lf`            | `eza -lF` *(files only)*                                       |
+| `lf`            | `eza -lF --color=always \| grep -v /` *(files only)*           |
 | `lh`            | `eza -dl .* --group-directories-first` *(hidden entries only)* |
 | `ll`            | `eza --long --all --classify`                                  |
 | `ls`            | `eza --color=always`                                           |

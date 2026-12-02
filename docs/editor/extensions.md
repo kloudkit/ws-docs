@@ -4,7 +4,7 @@ see:
   - name: Editor Settings
     link: /editor/settings
   - name: Features
-    link: /editor/features
+    link: /tools/features
   - name: Storage
     link: /editor/storage
 ---
@@ -69,13 +69,13 @@ docker run \
 
 ## Privately Hosted Gallery
 
-The workspace installs extensions from [Open VSX](https://open-vsx.org) by default. To use
-your own gallery instead, pick the case that matches it.
+The workspace installs extensions from [Open VSX](https://open-vsx.org) by default.
+To use your own gallery instead, pick the case that matches it.
 
 ### Self-Hosted Open VSX
 
-Point each gallery URL at your instance. Set only the keys you serve; the rest keep their
-Open VSX value:
+Point each gallery URL at your instance.
+Set only the keys you serve; the rest keep their Open VSX value:
 
 - <EnvVar group="marketplace" name="service_url" />
 - <EnvVar group="marketplace" name="item_url" />
@@ -102,8 +102,9 @@ pass the whole gallery as JSON:
 Any per-key variable above that is also set overrides its key in the JSON.
 
 ::: warning
-We strongly discourage you from setting this for the official VS Code Marketplace, since
-it infringes on the [terms of use](https://aka.ms/vsmarketplace-ToU).
+Do not point this at the official VS Code Marketplace: its
+[terms of use](https://aka.ms/vsmarketplace-ToU) allow Marketplace extensions only with Visual
+Studio products and services.
 :::
 
 ## Prepackaged Extensions

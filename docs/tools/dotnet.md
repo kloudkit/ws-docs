@@ -2,7 +2,7 @@
 description: "Install the .NET SDK, runtime, and ASP.NET Core runtime in Kloud Workspace with the opt-in dotnet feature for cross-platform C# development."
 see:
   - name: Features
-    link: /editor/features
+    link: /tools/features
 ---
 
 # .NET <Badge type="tip" text="installable feature" />
@@ -16,7 +16,7 @@ for building web, cloud, desktop, and service applications, mainly in C#.
 
 ## Installation
 
-Install .NET using the [features](/editor/features) system:
+Install .NET using the [features](/tools/features) system:
 
 ```sh
 # Manual installation
@@ -31,7 +31,7 @@ docker run \
 ## Selecting a .NET Version
 
 By default the `dotnet` feature installs **.NET 10.0**.
-Choose a different band with the [`version` opt](/editor/features#optional-variables):
+Choose a different band with the [`version` opt](/tools/features#optional-variables):
 
 ```sh
 # Manual installation
@@ -44,7 +44,7 @@ docker run \
   ghcr.io/kloudkit/workspace:v0.6.2
 ```
 
-> Supported versions: **8.0**, **9.0**, and **10.0** *(default)*.
+Supported versions are **8.0**, **9.0** and **10.0** *(default)*.
 
 Each band installs side-by-side, so you can select several by installing the feature more than once.
 List the installed SDKs with `dotnet --list-sdks`.

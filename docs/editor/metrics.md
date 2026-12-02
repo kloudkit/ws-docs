@@ -3,6 +3,12 @@ description: "Turn on Kloud Workspace's Prometheus-compatible exporter for resou
 see:
   - name: Configuration
     link: /settings/configuration
+  - name: Getting Started
+    link: /pages/getting-started
+  - name: Port Forwarding
+    link: /editor/port-forwarding
+  - name: ws-cli
+    link: /tools/ws-cli
 ---
 
 # Metrics
@@ -29,6 +35,13 @@ docker run \
 Once enabled, the exporter serves metrics at `/` on port `9100` *(default)*.
 Publish that port, as above, so Prometheus can reach it from outside the container.
 
+::: warning
+The exporter serves plain HTTP on every interface *(`0.0.0.0`)*, with no sign-in: the
+workspace's sign-in and TLS do not cover it.
+Publish its port only to a network you trust, for example `-p 127.0.0.1:9100:9100` when
+Prometheus runs on the host itself.
+:::
+
 ## Scraping and Visualization
 
 Point your Prometheus instance at the workspace metrics port:
@@ -47,6 +60,22 @@ Prometheus and Grafana are not bundled with Kloud Workspace.
 The workspace only exposes a `/metrics`-compatible endpoint; scraping, alerting and dashboards
 are managed by your own infrastructure.
 :::
+
+### Kubernetes
+
+The Kloud Workspace Helm chart turns the exporter on and creates a Prometheus Operator
+`ServiceMonitor` for it when `workspace.metrics.enabled` is `true`:
+
+```yaml
+workspace:
+  metrics:
+    enabled: true
+    interval: 1m
+    scrapeTimeout: 10s
+```
+
+`interval` and `scrapeTimeout` set the scrape timing; `port` and `collectors` *(a list)* set the
+variables [below](#configuration).
 
 ## Configuration
 

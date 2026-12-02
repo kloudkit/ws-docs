@@ -1,10 +1,12 @@
 ---
-description: "Git in Kloud Workspace comes with sane defaults and aliases, sets your identity and signing key at startup, and can clone a repository for you."
+description: "Git in Kloud Workspace comes with workspace-wide defaults and aliases, sets your identity and signing key at startup, and can clone a repository for you."
 see:
   - name: SSH
     link: /tools/ssh
   - name: Autoload Scripts
     link: /settings/autoload-scripts
+  - name: Python
+    link: /tools/python
 ---
 
 # Git
@@ -13,7 +15,7 @@ see:
 
 Git comes set up in the workspace, with:
 
-- Sane defaults.
+- [Workspace-wide defaults](#default-configuration) in `/etc/gitconfig`.
 - Common and useful aliases.
 - User identity from environment variables.
 - An automatically configured signing key for signed commits.
@@ -72,6 +74,47 @@ If the repository requires authentication, provide the credentials before the co
 mount `~/.ssh`, [seed](/settings/seed) them, or import them from 1Password.
 Your own autoload scripts run after the clone, so they are too late.
 :::
+
+## Default Configuration
+
+`/etc/gitconfig` sets these defaults for every repository:
+
+- **Commit message:** `git commit` opens a template *(`/etc/git/commit-template.txt`)* with guidance on
+  the subject, body and references.
+- **Editor:** `core.editor` is `code --wait --reuse-window`, so commit messages and rebases open in an
+  editor tab.
+- **Push:** `push.default` is `current` and `push.autoSetupRemote` is `true`, so `git push` on a new
+  branch creates the same-named branch on the remote and tracks it.
+- **Fetch:** `fetch.prune` is `true`, so a fetch removes remote-tracking branches deleted on the remote.
+- **Pull:** `pull.rebase` is `false`, so `git pull` merges.
+- **Line endings:** `core.autocrlf` is `false` and `core.eol` is `lf`.
+- **Branches:** `init.defaultBranch` is `main`.
+- **Status:** `status.showUntrackedFiles` is `all`, so `git status` lists every untracked file.
+- **Signing:** `gpg.format` is `ssh`, with `~/.ssh/signingkey.pub` as the key *(see [Files](#files))*.
+
+A global attributes file, `/etc/git/.gitattributes`, applies to every repository:
+
+| Pattern     | Rule                            | Effect                                                      |
+| ----------- | ------------------------------- | ----------------------------------------------------------- |
+| `*.ipynb`   | `filter=remove-notebook-output` | Clears notebook outputs when enabled *(see below)*          |
+| `*.ps1`     | `text eol=crlf`                 | Checks out PowerShell scripts with Windows line endings     |
+| `*.vault.*` | `diff=ansible-vault`            | Shows the decrypted content of Ansible Vault files in diffs |
+
+### Jupyter Notebook Outputs
+
+To commit notebooks without their cell outputs and execution counts, set:
+
+- <EnvVar group="git" name="clear_notebook_output" />
+
+```sh{2}
+docker run \
+  -e WS_GIT_CLEAR_NOTEBOOK_OUTPUT=true \
+  ghcr.io/kloudkit/workspace:v0.6.2
+```
+
+The filter runs when you stage a `.ipynb` file and leaves the notebook on disk unchanged.
+It uses `jupyter nbconvert` when Jupyter is installed and falls back to `jq`.
+With the variable unset, notebooks are committed as they are.
 
 ## Aliases
 

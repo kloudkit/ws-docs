@@ -20,11 +20,11 @@ Claude Code is preinstalled in Kloud Workspace as both a CLI tool and a VS Code 
 - CLI available system-wide.
 - VS Code extension preinstalled, running the same `claude` binary as the CLI.
 - Powerline-style statusline with the same [terminal theming](/editor/theme-and-fonts).
-- Managed default settings.
+- Managed settings that take precedence over your own.
 
 ## Sign In
 
-The image ships no Claude credentials, so sign in once from a terminal:
+The image ships no Claude credentials, so sign in from a terminal:
 
 ```sh
 claude auth login
@@ -36,6 +36,10 @@ Open it, sign in, and paste the code back into the terminal if it asks for one.
 `claude auth login` uses a Claude subscription by default; add `--console` to use an Anthropic
 Console account with API usage billing instead.
 Check the result with `claude auth status`.
+
+Claude Code keeps your sign-in under `/home/kloud`, in `~/.claude/` and `~/.claude.json`.
+`/home/kloud` is lost when the container is recreated *(see [Storage](/editor/storage))*, so sign in
+again after a recreate.
 
 ## CLI
 
@@ -71,7 +75,14 @@ These variables control the statusline:
 - <EnvVar group="claude" name="statusline_script" />
 - <EnvVar group="claude" name="statusline_shell" />
 
-To disable the statusline entirely, set `WS_CLAUDE_STATUSLINE_DISABLE` to `true`.
+When a new container starts, the workspace sets `statusLine` in `~/.claude/settings.json` to run
+the script with the shell from these variables.
+This replaces any `statusLine` already in that file, including one you [seed](/settings/seed).
+
+- To run your own statusline, set `WS_CLAUDE_STATUSLINE_SCRIPT` to your script, kept under `~/.ws`
+  so it survives a recreate, and `WS_CLAUDE_STATUSLINE_SHELL` to the shell that runs it.
+- To disable the statusline entirely, set `WS_CLAUDE_STATUSLINE_DISABLE` to `true`.
+  This removes `statusLine` from the file, yours included.
 
 ## Managed Settings
 

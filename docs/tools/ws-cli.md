@@ -1,10 +1,16 @@
 ---
-description: "ws-cli is the Kloud Workspace command line: inspect the running workspace, manage settings and secrets, drive the editor, and serve local assets."
+description: "ws-cli is the Kloud Workspace command line: inspect the workspace and its logs, install features, share ports, manage secrets, seed content and templates, drive the editor, and serve assets and an MCP server."
 see:
   - name: Features
-    link: /editor/features
+    link: /tools/features
   - name: MCP Server
     link: /ai/mcp
+  - name: Port Forwarding
+    link: /editor/port-forwarding
+  - name: Seed
+    link: /settings/seed
+  - name: Secrets
+    link: /settings/secrets
   - name: GitHub Repository
     link: https://github.com/kloudkit/ws-cli
     target: _blank
@@ -12,8 +18,16 @@ see:
 
 # ws-cli
 
-`ws-cli` groups the workspace's helper commands:
-inspect the running workspace, manage settings and secrets, drive the editor, and serve local assets.
+`ws-cli` groups the workspace's helper commands, to:
+
+- Inspect the running workspace *(`info`, `show`)* and read its logs *(`logs`)*.
+- Install [features](/tools/features) *(`feature`)*.
+- Share and list the workspace's [ports](/editor/port-forwarding) *(`port`)*.
+- Manage [secrets](/settings/secrets), [seed](/settings/seed) content and configuration templates
+  *(`secrets`, `seed`, `template`)*.
+- Drive the editor and the clipboard *(`editor`, `clip`)*.
+- Serve local assets and an [MCP server](/ai/mcp) for AI agents *(`serve`)*.
+
 The startup scripts call most of them, and all of them work in your terminal:
 
 ```sh

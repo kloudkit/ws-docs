@@ -10,40 +10,40 @@ see:
 # Development Environment
 
 Each public repository builds on its own.
-Every one of them lints with [pre-commit](https://pre-commit.com), so install it once:
+Every one of them lints with [prek](https://prek.j178.dev), so install it once *(the workspace image ships it)*:
 
 ```sh
-pip install pre-commit
+pip install prek
 ```
 
 ## Documentation *(ws-docs)*
 
-Use Node.js 22 or later and Yarn 1.
+Use Node.js 24 or later and pnpm.
 
 ```sh
 git clone https://github.com/kloudkit/ws-docs
 cd ws-docs
-yarn install --frozen-lockfile
+pnpm install --frozen-lockfile
 
 # Generate the tables that come from other repositories, then start the dev server
-yarn docs:generate-dynamic
-yarn docs:dev
+pnpm docs:generate-dynamic
+pnpm docs:dev
 ```
 
 Pages live in `docs/`, the site config in `.vitepress/` and the table generators in `scripts/`.
 Files in `.vitepress/data/` are synced from other repositories; don't edit them by hand.
 
 ::: tip
-`yarn docs:dev` does not regenerate the generated tables.
-Run `yarn docs:generate-dynamic` again after you pull new data.
+`pnpm docs:dev` does not regenerate the generated tables.
+Run `pnpm docs:generate-dynamic` again after you pull new data.
 :::
 
 Before you push:
 
 ```sh
-yarn test
-yarn build
-pre-commit run --all-files
+pnpm test
+pnpm build
+prek run --all-files
 ```
 
 ## CLI *(ws-cli)*
@@ -68,7 +68,7 @@ Before you push:
 ```sh
 go test ./...
 go vet ./...
-pre-commit run --all-files
+prek run --all-files
 ```
 
 ## Feature Store *(ws-feature-store)*

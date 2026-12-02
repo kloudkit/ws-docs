@@ -1,15 +1,20 @@
 ---
-description: "Kloud Workspace ships an SSH client configuration in /etc/ssh/ssh_config that picks a key pair for each host from ~/.ssh."
+description: "Kloud Workspace ships an SSH client configuration that picks a key pair for each host from ~/.ssh, and an SSH server you can start yourself."
 see:
   - name: Signed Commits
     link: /tools/git#files
-  - name: Fonts
-    link: /editor/theme-and-fonts
-  - name: Docker
-    link: /tools/docker
+  - name: Seed
+    link: /settings/seed
+  - name: Secrets
+    link: /settings/secrets
+  - name: Storage
+    link: /editor/storage
 ---
 
 # SSH
+
+Kloud Workspace ships an SSH client that picks a key for each host from the layout of `~/.ssh`, and an
+SSH server you can start yourself.
 
 ## Client
 
@@ -28,6 +33,8 @@ The workspace selects the key pair by its location in the `~/.ssh` directory.
 
 SSH offers the keys in this order and stops at the first one the server accepts:
 
+- **Agent:** keys already loaded in the [SSH agent](#ssh-agent).
+  `AddKeysToAgent yes` adds each key to the agent the first time it is used.
 - **User-defined:** keys you specify in `~/.ssh/config` *(see [User Overrides](#user-overrides))*.
 - **Global:** keys located directly in `~/.ssh`:
   - `~/.ssh/id_ecdsa`
@@ -70,8 +77,28 @@ so you do not have to re-enter your passphrase for each connection.
 
 ## Server
 
-An SSH server can be configured to launch upon workspace startup.
-All configurations within `/etc/ssh/sshd_config` have undergone a thorough review and
-carefully tuned to strengthen security measures.
+The image includes an OpenSSH server configured in `/etc/ssh/sshd_config`, but nothing starts it and
+the container publishes no port for it.
+The server:
 
-For security purposes, the server is published on the non-default port `2222`.
+- Listens on port `2222`.
+- Accepts public-key authentication only, with no passwords and no root login.
+- Lets in only members of the `kloud` group.
+- Accepts `LANG`, `LC_*` and `WS_*` environment variables from the client.
+
+To use it, publish the port when you create the container:
+
+```sh{2}
+docker run \
+  -p 2222:2222 \
+  ghcr.io/kloudkit/workspace:v0.6.2
+```
+
+Then add your public key to `~/.ssh/authorized_keys` and start the server:
+
+```sh
+sudo /usr/sbin/sshd
+```
+
+The server stops with the container, so start it again after each restart, for example from a
+[startup script](/settings/autoload-scripts).

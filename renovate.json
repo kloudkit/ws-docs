@@ -9,7 +9,7 @@
   "schedule": [ "every weekend" ],
   "dependencyDashboard": true,
   "dependencyDashboardTitle": "🤖 Renovate Dashboard",
-  "commitMessageAction": "🔼 Bump",
+  "commitMessageAction": "⬆️ Bump",
   "regexManagers": [
     {
       "fileMatch": [

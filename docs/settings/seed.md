@@ -23,8 +23,8 @@ Fill the source once, and every new container gets the files, with no hand-run s
   source root that adds merge, templating and secrets on top of them.
 - **Runs:** when a new container starts, after directory setup, CA trust and the 1Password
   import, and before the other startup scripts *(yours included)*.
-- **Writes:** only where you own the destination, anywhere your account owns the nearest existing
-  parent directory.
+- **Writes:** only where your account owns the nearest existing parent directory of the
+  destination.
 
 ## Seed Your First Files
 
@@ -85,11 +85,12 @@ It opens with a `version` key and two sections:
 version: v1
 
 secrets:
-  GH_TOKEN: <salt>$<ciphertext>   # from ws-cli secrets encrypt, or file:/run/secrets/gh_token
+  GH_TOKEN: <salt>$<ciphertext>   # from ws-cli secrets encrypt, or file:<path to the ciphertext>
 
 seeds:
   ~/.config/app/settings.json:
     op: merge
+    force: true
 
   ~/.ssh/id_ed25519:
     secret: true
@@ -130,17 +131,25 @@ For `merge`, `force` gates the merge too: without it, an existing destination is
 
 ### Merge
 
-`merge` deep-merges structured data, with the format inferred from the destination extension
-*(`.json`, `.yaml`, `.toml`)*.
-Maps merge recursively, scalars override, and **lists replace** wholesale.
-A scalar-versus-map conflict at a key is a hard error that leaves the destination unchanged.
+`merge` deep-merges structured data into the destination, with the format inferred from its
+extension *(`.json`, `.yaml`, `.yml`, `.toml`)*:
 
 ```yaml
 seeds:
   ~/.config/app/config.json:
     op: merge
+    force: true
     content: '{"telemetry": false}'
 ```
+
+Set `force: true` on every `merge` entry.
+Without it, `merge` follows the [write-if-absent](#write-if-absent-and-force) rule and writes only
+a missing destination, so it never merges into an existing file.
+
+Maps merge recursively, scalars override, and **lists replace** wholesale.
+A scalar-versus-map conflict at a key is a hard error that leaves the destination unchanged.
+The merge rewrites the whole file: comments are dropped, keys come out sorted, and JSON is
+indented with two spaces.
 
 ### Append and Prepend
 
@@ -255,8 +264,9 @@ To emit a literal `${...}`, leave `template` unset.
 Seed decrypts two kinds of secret, both encrypted in the same format by
 [`ws-cli secrets encrypt`](/settings/secrets):
 
-- **Inline values:** live in the top-level `secrets:` map *(`NAME: <ciphertext>` or `NAME: file:<path>`)*
-  and are referenced only through `${secrets.NAME}` in a `template: true` entry.
+- **Inline values:** live in the top-level `secrets:` map *(`NAME: <ciphertext>`, or `NAME: file:<path>`
+  to a file that holds the ciphertext)* and are referenced only through `${secrets.NAME}` in a
+  `template: true` entry.
 - **Whole-file secrets:** set `secret: true` on the entry.
   Its source *(the encrypted file at the matching path under the source, or an inline `content:`
   ciphertext)* is decrypted and written as plaintext.
@@ -284,8 +294,9 @@ managed ciphertext in place under the new key.
 
 ## Ownership Boundary
 
-Seed writes only to destinations you own, anywhere your account owns the nearest existing parent
-directory: `~/.ssh`, `~/.ws/startup.d`, dotfiles, a `/opt/mine` you created.
+Seed checks the nearest existing parent directory of each destination, and writes only when your
+account owns it: `~/.ssh`, `~/.ws/startup.d`, your home directory for dotfiles, a `/opt/mine` you
+created.
 Anything else is skipped with a warning.
 
 Seed never uses `sudo` or any other escalation: a location you do not own fails the check, which is
@@ -314,13 +325,25 @@ ws-cli seed apply
 ws-cli seed apply --force
 
 # Apply a single destination
-ws-cli seed apply ~/.gitconfig
+ws-cli seed apply ~/.ssh/config
 
 # List the resolved plan
 ws-cli seed ls
 ```
 
-A named destination matches its entry regardless of `~`, `$HOME` or absolute form.
+A named destination matches its entry regardless of `~`, `$HOME` or absolute form, and a name with
+no entry is an error.
+
+Every `seed` command takes `--source <dir>` to read another source directory instead of
+`WS_SEED_SOURCE`; the directory must exist.
+`seed apply` also takes `--master`, the master key or the path to a file holding it, read the same
+way as for [`ws-cli secrets`](/settings/secrets#master-key-lookup).
+Without it, the key comes from `WS_SECRETS_MASTER_KEY` or the key file at
+`/run/secrets/workspace/secrets/master_key`.
+
+```sh
+ws-cli seed apply --source /mnt/seed --master ~/.ws/master.key
+```
 
 Rotate the master key across every managed ciphertext in one pass: the `secrets:` map, its `file:`
 targets, and every `secret: true` source.
@@ -340,3 +363,11 @@ If a run is interrupted while writing, the source holds both old-key and new-key
 Re-encrypt the items still under the old key by hand.
 
 :::
+
+After a rotate, point `WS_SECRETS_MASTER_KEY`, or the key file you mount at
+`/run/secrets/workspace/secrets/master_key`, at the new key, or the next apply cannot decrypt the
+source.
+A running container keeps the old key in `/run/secrets/workspace/secrets/master_key`, where startup
+[copied it](/settings/secrets#the-master-key-in-editor-terminals), and startup never replaces that
+file.
+Write the new key to that file, or recreate the container.

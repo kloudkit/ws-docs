@@ -2,9 +2,13 @@
 description: "Add Rust to Kloud Workspace with the opt-in rust feature: rustup, cargo, and the rust-analyzer extension."
 see:
   - name: Features
-    link: /editor/features
+    link: /tools/features
   - name: Go
     link: /tools/go
+  - name: Settings
+    link: /editor/settings
+  - name: Storage
+    link: /editor/storage
 ---
 
 # Rust <Badge type="tip" text="installable feature" />
@@ -17,7 +21,7 @@ The `rust` feature adds the Rust toolchain and the rust-analyzer extension to th
 
 ## Installation
 
-Install the Rust toolchain using the [features](/editor/features) system:
+Install the Rust toolchain using the [features](/tools/features) system:
 
 ```sh
 # Manual installation
@@ -29,38 +33,48 @@ docker run \
   ghcr.io/kloudkit/workspace:v0.6.2
 ```
 
-The toolchain uses rustup's `minimal` profile, without `clippy` or `rustfmt`.
-The editor's rust-analyzer checks code with `clippy`,
-so add both after installing, or install with `--opt profile=default`:
+The toolchain uses rustup's `minimal` profile plus `clippy`, which the editor's rust-analyzer runs for its checks.
+`rustfmt` is not included, so add it after installing, or install with `--opt profile=default`:
 
 ```sh
-rustup component add clippy rustfmt
+rustup component add rustfmt
 ```
+
+Pick a different toolchain with the `toolchain` option *(default `stable`)*:
+
+```sh
+ws-cli feature install rust --opt toolchain=nightly
+```
+
+The `profile` and `toolchain` options apply only when rustup is not installed yet.
+Afterward, manage toolchains with rustup itself, such as `rustup toolchain install nightly`.
+
+rustup and Cargo live under `~/.local/rustup` and `~/.local/cargo` *(`RUSTUP_HOME` and `CARGO_HOME`)*,
+and `$CARGO_HOME/bin` is on the `PATH`.
+`/home/kloud` is not persistent, so a recreated container loses the toolchain and anything installed with
+`cargo install`.
+Reinstall it at boot through `WS_FEATURES_ADDITIONAL_FEATURES`, as above.
 
 ## Projects Below the Workspace Root
 
-VS Code expects a Rust project's root to be the workspace root *(e.g., /workspace)*.
-When your projects sit elsewhere, as in more complex project structures,
-create a `Cargo.toml` file at `/workspace/Cargo.toml` that lists them:
+rust-analyzer finds a `Cargo.toml` only in the workspace root *(`/workspace`)* and the folders directly
+below it.
+For projects nested deeper, list each project's `Cargo.toml` in your [editor settings](/editor/settings):
 
-```toml
-[workspace]
-resolver = "2"
-members = [
-  "/workspace/project",
-  "/workspace/team/project",
-  "hobby",
-]
+```json
+{
+  "rust-analyzer.linkedProjects": [
+    "/workspace/project/Cargo.toml",
+    "/workspace/team/project/Cargo.toml"
+  ]
+}
 ```
 
-You can then work on several projects at once, even at different depths in the workspace.
+Setting `linkedProjects` turns off discovery, so list every project you want analyzed.
 
-The `members` list names the projects in the workspace, as relative or absolute paths.
-
-::: info
-Cargo generates a `Cargo.lock` file next to the `Cargo.toml` file.
-It holds the checksums of the downloaded dependencies, which keeps builds consistent.
-:::
+A Cargo workspace at `/workspace/Cargo.toml` that lists the projects as `members` also works, but Cargo
+then gives all members one shared `Cargo.lock` and one `target` directory at `/workspace`.
+Use it only for projects that belong together.
 
 ## What's Included
 
@@ -68,6 +82,7 @@ The `rust` feature installs and configures:
 
 - **rustup:** The official Rust toolchain installer and version manager.
 - **cargo:** The Rust package manager and build system.
+- **clippy:** The Rust linter, which rust-analyzer runs on save.
 - **rust-analyzer:** Language server providing IDE features
   *(completion, go-to-definition, refactoring, inline type hints)*.
 

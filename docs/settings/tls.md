@@ -54,6 +54,13 @@ The variables that control it:
 Instead of the variables, you can mount the certificate and key at
 `/run/secrets/workspace/server/ssl_cert` and `/run/secrets/workspace/server/ssl_key`.
 
+Each variable also takes the PEM text itself, in place of a `file:` path.
+In PEM text, a literal `\n` becomes a line break, so a certificate fits on one line of an env file:
+
+```ini
+WS_SERVER_SSL_CERT=-----BEGIN CERTIFICATE-----\nMIIB...\n-----END CERTIFICATE-----
+```
+
 ### Self-Signed Certificate
 
 To test HTTPS without a certificate, set `WS_SERVER_SSL_HOSTS` alone, and the editor creates a
@@ -73,6 +80,13 @@ list.
 The editor creates a new one each time it starts, so a browser that trusted the last one warns
 again.
 
+When only one of the pair is set:
+
+- **Key without a certificate:** the editor creates a self-signed certificate from that key, for
+  the names in `WS_SERVER_SSL_HOSTS` *(or `localhost` when unset)*.
+- **Certificate without a key:** the editor logs a warning and ignores the certificate.
+  It serves plain HTTP, or a new self-signed certificate when `WS_SERVER_SSL_HOSTS` is set.
+
 ::: warning
 Self-signed certs are fine for local prototyping but should **never** be exposed to the public
 Internet.
@@ -91,7 +105,7 @@ When the workspace runs on plain HTTP, some features are silently disabled:
 - Async Clipboard API
 - Service Workers
 - WebGPU
-- JupyterNotebooks
+- Webviews, such as Jupyter notebooks
 
 Kloud Workspace also shows a warning notification whenever it is served over plain HTTP from a host
 other than `localhost`, reminding users to switch to HTTPS for full functionality.

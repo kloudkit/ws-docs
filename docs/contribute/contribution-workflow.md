@@ -30,6 +30,15 @@ Releases are tags cut from `main`.
 4. Open a pull request against `main`.
 5. A maintainer reviews it and squash-merges it, so the pull request title becomes the commit on `main`.
 
+Keep each pull request small and focused on one change.
+
+To close an issue, reference it in the pull request description by its full name, because issues live in
+`ws-meta`:
+
+```text
+Closes: kloudkit/ws-meta#44
+```
+
 ## Commit Messages and Titles
 
 Start with a [gitmoji](https://gitmoji.dev), then a capitalized imperative, in at most 72 characters:
@@ -43,8 +52,6 @@ Start with a [gitmoji](https://gitmoji.dev), then a capitalized imperative, in a
 - Pick the emoji that matches the change: `✨` for a new feature or tool, `🐛` for a fix, `📝` for docs,
   `➕` to add a dependency and `⬆️` to upgrade one.
 - The pull request title follows the same rule, since it becomes the commit on `main`.
-- Reference an issue at the end of the title by its full name, because issues live in `ws-meta`:
-  `closes kloudkit/ws-meta#44`.
 - Leave the pull request number out; GitHub appends it on merge.
 
 ## Checks
@@ -52,9 +59,18 @@ Start with a [gitmoji](https://gitmoji.dev), then a capitalized imperative, in a
 Run the linters before you push:
 
 ```sh
-pre-commit run --all-files
+prek run --all-files
 ```
 
-CI runs the same lint and build on every pull request, including pull requests from forks.
+CI runs the same lint plus a build or tests.
+When it runs depends on the repository:
 
-Keep each pull request small and focused on one change.
+| Repository         | CI Runs                                                   |
+| ------------------ | --------------------------------------------------------- |
+| `ws-docs`          | On every pull request, including pull requests from forks |
+| `ws-cli`           | On every pull request, including pull requests from forks |
+| `ws-helm`          | On every push to a branch in `kloudkit/ws-helm`           |
+| `ws-feature-store` | Only when a maintainer starts it                          |
+
+A pull request from a fork to `ws-helm` or `ws-feature-store` gets no CI run, so the local run is the
+only check before review.

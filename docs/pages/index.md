@@ -6,7 +6,7 @@ see:
   - name: Tools Overview
     link: /tools/overview
   - name: Features
-    link: /editor/features
+    link: /tools/features
   - name: Configuration
     link: /settings/configuration
 ---
@@ -27,8 +27,15 @@ The image is based on Debian 13 and runs as the user `kloud` *(uid 1000)*.
 | A workspace in your browser, started with one command              | [Getting Started](/pages/getting-started)      |
 | Sign-in with a password or OIDC, once you set one                  | [Authentication](/editor/authentication)       |
 | Persistent files, on volumes for `/workspace` and `~/.ws`          | [Storage](/editor/storage)                     |
-| Preinstalled tools: Python, Go, Docker, Helm, Claude Code and more | [Tools Overview](/tools/overview)              |
-| More tools on demand, such as C/C++, .NET and Rust                 | [Features](/editor/features)                   |
+| Preinstalled tools: Python, Go, Docker, Helm and more              | [Tools Overview](/tools/overview)              |
+| Node.js with npm, pnpm and Yarn                                    | [Node.js](/tools/nodejs)                       |
+| `kubectl`, `k9s` and `kube-linter` for your clusters               | [Kubernetes](/tools/kubernetes)                |
+| More tools on demand, such as C/C++, .NET and Rust                 | [Features](/tools/features)                    |
+| The GitHub CLI, installed as a feature                             | [GitHub CLI](/tools/github-cli)                |
+| Features installed from an offline store on locked-down networks   | [Feature Store](/tools/feature-store)          |
+| AI coding agents, preinstalled or installed on demand              | [AI Overview](/ai/)                            |
+| Claude Code, preinstalled as a CLI and a VS Code extension         | [Claude Code](/ai/claude-code)                 |
+| Workspace tools served to AI agents over MCP                       | [MCP Server](/ai/mcp)                          |
 | Preinstalled VS Code extensions, and more from Open VSX            | [Extensions](/editor/extensions)               |
 | Preconfigured VS Code settings that you can change                 | [Editor Settings](/editor/settings)            |
 | The Catppuccin Frappé theme and bundled fonts                      | [Theme & Fonts](/editor/theme-and-fonts)       |
@@ -41,7 +48,7 @@ The image is based on Debian 13 and runs as the user `kloud` *(uid 1000)*.
 | Secrets encrypted with your own master key                         | [Secrets](/settings/secrets)                   |
 | HTTPS, and trust for your own CA certificates                      | [TLS & Certificates](/settings/tls)            |
 | Prometheus metrics, once you turn them on                          | [Metrics](/editor/metrics)                     |
-| A CLI for features, logs, secrets, seed files and the clipboard    | [ws-cli](/tools/ws-cli)                        |
+| A CLI for the editor, ports, features, secrets, seed, logs and MCP | [ws-cli](/tools/ws-cli)                        |
 
 ## License
 

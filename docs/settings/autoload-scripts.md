@@ -23,7 +23,7 @@ functions and aliases in every shell session.
 
 ::: tip
 Before you write a script, check whether a built-in [configuration template](/tools/ws-cli#ws-cli-template)
-or an [installable feature](/editor/features) already covers it.
+or an [installable feature](/tools/features) already covers it.
 :::
 
 ## Startup Scripts
@@ -51,7 +51,7 @@ docker run \
 `ws-cli log` writes the message in the same format as the built-in startup scripts.
 If `~/.ws` is on a volume, a script you save in `~/.ws/startup.d/` from a workspace terminal runs in
 the next new container.
-The directories are created automatically on startup.
+Startup creates `~/.ws/startup.d` and `~/.ws/session.d` when they are missing.
 
 ### When They Run
 
@@ -78,7 +78,11 @@ To stop instead, set:
 
 - <EnvVar group="startup" name="fail_on_error" />
 
-The first of your scripts that fails then stops the container, and the scripts after it do not run.
+The first script that fails, built-in or yours, then stops the container, and the scripts after it
+do not run.
+The built-in scripts mark the workspace as initialized before yours run, so after one of your
+scripts fails, restarting the container skips your scripts and starts the editor without them.
+Fix the script and recreate the container to run your scripts again.
 
 ### Where the Output Goes
 
@@ -124,8 +128,6 @@ Save an alias in `~/.ws/session.d/aliases.zsh`, and every new terminal has it:
 ```sh
 alias gs="git status"
 ```
-
-The directories are created automatically on startup.
 
 Session scripts are loaded as follows:
 

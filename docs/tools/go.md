@@ -4,7 +4,9 @@ see:
   - name: Rust
     link: /tools/rust
   - name: Features
-    link: /editor/features
+    link: /tools/features
+  - name: Storage
+    link: /editor/storage
 ---
 
 # Go
@@ -20,21 +22,27 @@ Go is preinstalled in Kloud Workspace, with its development tools and VS Code ex
 
 ## Projects Below the Workspace Root
 
-VS Code expects a Go project's root to be the workspace root *(e.g., /workspace)*.
-When your projects sit elsewhere, as in more complex project structures,
-create a `go.work` file at `/workspace/go.work` that lists them:
+gopls finds the module of each Go file you open, so projects at any depth below `/workspace` get
+completion and navigation without extra setup.
+
+To build and edit several modules together, so that changes in one are visible to the others without
+a `replace` directive, create a `go.work` file that lists them:
 
 ```sh
 cd /workspace
 go work init ./project ./team/project ./hobby
 ```
 
-You can then work on several projects at once, even at different depths in the workspace.
-
 ::: info
 Go generates a `go.work.sum` file next to the `go.work` file.
 It holds the checksums of the downloaded dependencies, which keeps builds consistent.
 :::
+
+## Installed Binaries and Module Cache
+
+`GOPATH` is `~/.local/go`, and `$GOPATH/bin` is on the `PATH`, so `go install` puts its binaries there.
+`/home/kloud` is not persistent: a recreated container loses those binaries and the module cache, and
+Go downloads the modules again on the next build.
 
 ## Go Version Management
 

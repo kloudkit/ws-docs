@@ -21,20 +21,12 @@ export default {
     { text: 'Introduction', link: '/pages' },
     { text: 'Getting Started', link: '/pages/getting-started' },
     {
-      text: 'Get Involved',
-      collapsed: true,
-      items: [
-        { text: 'Contribute', link: '/contribute/' },
-      ]
-    },
-    {
-      text: 'Editor',
+      text: 'Workspace',
       items: [
         { text: 'Aliases', link: '/editor/aliases' },
         { text: 'Authentication', link: '/editor/authentication' },
         { text: 'Editor Settings', link: '/editor/settings' },
         { text: 'Extensions', link: '/editor/extensions' },
-        { text: 'Features', link: '/editor/features' },
         { text: 'Metrics', link: '/editor/metrics' },
         { text: 'Port Forwarding', link: '/editor/port-forwarding' },
         { text: 'Storage', link: '/editor/storage' },
@@ -47,7 +39,7 @@ export default {
       items: [
         { text: 'Overview', link: '/ai/' },
         { text: 'MCP Server', link: '/ai/mcp' },
-        { text: 'Claude Code', link: '/tools/claude' },
+        { text: 'Claude Code', link: '/ai/claude-code' },
       ]
     },
     {
@@ -64,23 +56,29 @@ export default {
       text: 'Tools',
       items: [
         { text: 'Overview', link: '/tools/overview' },
+        { text: 'Features', link: '/tools/features' },
+        { text: 'Feature Store', link: '/tools/feature-store' },
         { text: 'Ansible', link: '/tools/ansible' },
         { text: 'APT', link: '/tools/apt' },
-        { text: 'C/C++', link: '/tools/cpp' },
-        { text: 'Cloudflared', link: '/tools/cloudflared' },
+        { text: 'C/C++ (feature)', link: '/tools/cpp' },
+        { text: 'Cloudflared (feature)', link: '/tools/cloudflared' },
         { text: 'Docker & Podman', link: '/tools/docker' },
-        { text: '.NET', link: '/tools/dotnet' },
+        { text: '.NET (feature)', link: '/tools/dotnet' },
         { text: 'Git', link: '/tools/git' },
+        { text: 'GitHub CLI (feature)', link: '/tools/github-cli' },
         { text: 'Go', link: '/tools/go' },
         { text: 'Helm', link: '/tools/helm' },
-        { text: 'Image Extras', link: '/tools/image-extras' },
+        { text: 'Image Extras (feature)', link: '/tools/image-extras' },
         { text: 'Kind', link: '/tools/kind' },
+        { text: 'Kubernetes', link: '/tools/kubernetes' },
+        { text: 'Node.js', link: '/tools/nodejs' },
         { text: 'Python', link: '/tools/python' },
-        { text: 'Rust', link: '/tools/rust' },
+        { text: 'Rust (feature)', link: '/tools/rust' },
         { text: 'SSH', link: '/tools/ssh' },
         { text: 'ws-cli', link: '/tools/ws-cli' },
       ]
     },
+    { text: 'Contribute', link: '/contribute/' },
     { text: 'Changelog', link: '/changelog' },
   ]
 }

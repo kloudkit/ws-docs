@@ -19,23 +19,32 @@ for local Kubernetes clusters that use Docker containers as nodes.
 
 ## Create a Cluster
 
-kind needs the Docker daemon inside the workspace, run with Sysbox and `--cap-add SYS_ADMIN`, or in
-privileged mode with a volume on `/var/lib/docker` *(see [Run the Workspace](/tools/docker#run-the-workspace))*.
-A cluster with the default settings then works as is:
+kind runs its nodes on whichever Docker daemon the workspace uses.
+With the daemon inside the workspace, run with Sysbox and `--cap-add SYS_ADMIN`, or in privileged mode
+with a volume on `/var/lib/docker` *(see [Run the Workspace](/tools/docker#run-the-workspace))*,
+a cluster with the default settings works as is:
 
 ```sh
 kind create cluster
 kubectl get nodes
 ```
 
+With a [daemon elsewhere](/tools/docker#reach-a-daemon-elsewhere), the nodes run on that machine,
+so [adjust the cluster IP](#adjust-the-cluster-ip) before you create the cluster.
+
 ## Custom Cluster Configuration
 
 Keep custom settings in a YAML file of your choice, such as `my-config.yaml`, and create the cluster from it:
 
 ```sh
-touch my-config.yaml
-# ... edit configurations as described below
-# ... before deploying the cluster
+cat > my-config.yaml <<'EOF'
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+nodes:
+  - role: control-plane
+  - role: worker
+EOF
+
 kind create cluster --config my-config.yaml
 ```
 

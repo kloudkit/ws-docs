@@ -3,13 +3,15 @@ description: "The Catppuccin Frappé theme and the FiraCode, MesloLGS and Victor
 see:
   - name: Editor Settings
     link: /editor/settings
+  - name: SSH
+    link: /tools/ssh
   - name: Terminal
     link: /editor/terminal
 ---
 
 # Theme & Fonts
 
-![Design](/home/design.png)
+![Design](/home/design.png){.doc-image width=260px}
 
 The workspace comes with the Catppuccin Frappé theme and three fonts, one each for the editor,
 the terminal and code comments, served to your browser by the workspace.
@@ -106,20 +108,17 @@ is opted out.
 
 ## Installing on a Local Machine
 
-Fonts are provided directly through the workspace as web fonts, so you need no local
-installation.
-
-However, when accessing the workspace over SSH, you might find that certain fonts are
-absent or display improperly on your local machine.
-
-To fix this, download the font files from their upstream projects, [FiraCode][], [MesloLGS][]
-and [Victor Mono][], then install them on your machine:
+A terminal on your own machine that connects to the workspace over SSH draws the prompt with its
+own font, so the prompt's icons need a Nerd Font there.
+Download [MesloLGS NF][MesloLGS], or any other Nerd Font, install it, and select it in your
+terminal's settings:
 
 - **Windows:** Right-click the font file and select `Install`.
-    Alternatively, open the Control Panel and click `Fonts`.
-    Then drag and drop the file into this folder.
-- **Mac:** Double-click the font file and then click `Install Font` in the preview
-    window that opens.
+- **macOS:** Double-click the font file, then click `Install Font` in the preview window.
+- **Linux:** Copy the font file into `~/.local/share/fonts` *(create it if missing)*, then run
+  `fc-cache -f`.
+
+To match the workspace in a local editor, install [FiraCode][] and [Victor Mono][] the same way.
 
 ## Licenses
 

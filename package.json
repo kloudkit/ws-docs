@@ -1,12 +1,13 @@
 {
   "type": "module",
+  "packageManager": "pnpm@12.25.1",
   "scripts": {
-    "prebuild": "npm run docs:generate-dynamic",
+    "prebuild": "pnpm run docs:generate-dynamic",
     "test": "node --test \"scripts/**/*.test.mjs\"",
     "build": "vitepress build",
     "docs:generate-dynamic": "node ./scripts/generate-all.mjs",
     "docs:dev": "vitepress dev",
-    "docs:build": "npm run build",
+    "docs:build": "pnpm run build",
     "docs:preview": "vitepress preview"
   },
   "devDependencies": {

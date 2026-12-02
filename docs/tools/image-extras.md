@@ -2,7 +2,9 @@
 description: "An opt-in bundle of container-image tools for Kloud Workspace: generate an SBOM, scan images for vulnerabilities, and inspect layers."
 see:
   - name: Features
-    link: /editor/features
+    link: /tools/features
+  - name: Docker & Podman
+    link: /tools/docker
 ---
 
 # Image Extras <Badge type="tip" text="installable feature" />
@@ -14,7 +16,7 @@ and inspect image layers.
 
 ## Installation
 
-Install the bundle using the [features](/editor/features) system:
+Install the bundle using the [features](/tools/features) system:
 
 ```sh
 # Manual installation
