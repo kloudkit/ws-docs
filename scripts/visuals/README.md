@@ -16,6 +16,9 @@ pnpm visuals diagrams
 - `--image` picks the workspace image *(default `ghcr.io/kloudkit/workspace:latest`)*.
 - `--ws-cli` mounts a ws-cli binary over the image's own, to record a change before it is released.
 
+To record on GitHub instead, run the **Record Visuals** workflow from the Actions tab.
+It takes the image and the visuals to record, and opens a PR with the new files.
+
 ## Scenes
 
 Each file in `scenes/` is one visual:
