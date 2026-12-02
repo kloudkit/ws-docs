@@ -1,0 +1,60 @@
+---
+name: 🎬 Record Visuals
+
+on:
+  workflow_dispatch:
+    inputs:
+      image:
+        description: Workspace image to record
+        default: ghcr.io/kloudkit/workspace:latest
+      visuals:
+        description: Scenes to record, and diagrams
+        default: hero port-share ports-view getting-started diagrams
+
+permissions:
+  contents: read
+
+concurrency:
+  group: visuals
+
+jobs:
+  record:
+    name: 🎬 Record
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: 📥 Checkout repository
+        uses: actions/checkout@v7
+
+      - name: 🟠 Setup pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: 🔵 Setup NodeJS
+        uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: pnpm
+
+      - name: ⏬ Install Dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: 🎬 Record
+        env:
+          IMAGE: ${{ inputs.image }}
+          VISUALS: ${{ inputs.visuals }}
+        run: |
+          read -ra visuals <<< "${VISUALS}"
+          pnpm visuals "${visuals[@]}" --image "${IMAGE}"
+
+      - name: 🔄 Create PR
+        uses: peter-evans/create-pull-request@v8
+        with:
+          token: ${{ secrets.KLOUD_BOT_ORG_PAT }}
+          branch: visuals/record
+          add-paths: docs/public
+          title: 🍱 Record the docs visuals
+          body: Recorded `${{ inputs.visuals }}` from `${{ inputs.image }}` with `pnpm visuals`.
+          commit-message: 🍱 Record the docs visuals
+          committer: kloud-bot <ws@kloud.email>
+          author: kloud-bot <ws@kloud.email>
