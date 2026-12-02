@@ -78,7 +78,15 @@ aside.VPSidebar,
   height: 24px;
 }
 
-.vp-doc img.doc-image-shadow {
+.vp-doc video.doc-image-shadow {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 10;
+}
+
+.vp-doc img.doc-image-shadow,
+.vp-doc video.doc-image-shadow {
   border-radius: 1em;
   box-shadow: 0 4px 6px 0 var(--vp-c-bg-alt),
     0 1px 3px -1px var(--vp-c-bg-soft);

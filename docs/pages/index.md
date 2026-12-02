@@ -20,7 +20,10 @@ Run it with Docker, Kubernetes or OpenShift, and use it in the browser *(or via 
 The editor is VS Code built from source, with telemetry turned off.
 The image is based on Debian 13 and runs as the user `kloud` *(uid 1000)*.
 
-![Kloud Workspace in the browser](/home/editor.png){.doc-image-shadow}
+<video class="doc-image-shadow" autoplay loop muted playsinline aria-label="Kloud Workspace in the browser">
+  <source src="/home/editor.webm" type="video/webm">
+  <source src="/home/editor.mp4" type="video/mp4">
+</video>
 
 ## What You Get
 

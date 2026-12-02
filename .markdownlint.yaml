@@ -21,6 +21,8 @@ MD033:
     - script
     - EnvVar
     - EnvVarSection
+    - source
+    - video
 
 MD034: false
 
