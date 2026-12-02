@@ -59,6 +59,9 @@ Startup scripts run once, when a new container starts; restarting the container 
 again.
 They run after the built-in startup scripts in `/usr/libexec/workspace/startup.d/`, which are
 executed in lexicographical order to initialize the workspace environment.
+
+![Startup order](/settings/startup-order.png)
+
 With `WS_AUTH_DISABLE_SUDO` set, `sudo` is already disabled when your scripts run.
 
 Your scripts are executed as follows:

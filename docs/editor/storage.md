@@ -18,6 +18,8 @@ see:
 Keep your files and the workspace's configuration when the container is recreated, by persisting
 two directories: `/workspace` and `~/.ws`.
 
+![What survives a recreate](/editor/storage-persistence.png)
+
 ## Persistent Storage
 
 Any data created inside a container is lost when the container is removed or recreated, for
