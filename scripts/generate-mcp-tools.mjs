@@ -1,16 +1,4 @@
-import fs from 'node:fs'
-import { resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
-import { load } from 'js-yaml'
-
-const cell = value =>
-  (value ?? '')
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('|', '\\|')
-
-const released = command => String(command.since ?? '') !== 'next'
+import { cell, readData, released, writePartial } from './lib.mjs'
 
 const firstSentence = description =>
   (description ?? '').split('\n')[0].split(/\.(\s|$)/)[0]
@@ -74,17 +62,9 @@ export const render = root => {
   return { read: `${readTable.join('\n')}\n`, write: `${writeTable.join('\n')}\n` }
 }
 
-const generate = () => {
-  const root = load(
-    fs.readFileSync(resolve('.vitepress/data/commands.yaml'), 'utf8')
-  )
-  const { read, write } = render(root)
+export const generate = () => {
+  const { read, write } = render(readData('commands.yaml'))
 
-  fs.writeFileSync(resolve('docs/partials/mcp-read-tools.md'), read)
-  fs.writeFileSync(resolve('docs/partials/mcp-write-tools.md'), write)
-  console.log('✔ docs/partials/mcp-read-tools.md and mcp-write-tools.md updated')
-}
-
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  generate()
+  writePartial('mcp-read-tools.md', read)
+  writePartial('mcp-write-tools.md', write)
 }

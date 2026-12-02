@@ -1,9 +1,6 @@
-import fs from 'node:fs'
-import { resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { hasData, readText, writePartial } from './lib.mjs'
 
-const DATA_PATH = resolve('.vitepress/data/CHANGELOG.md')
-const OUT_PATH = resolve('docs/partials/changelog.md')
+const DATA = 'CHANGELOG.md'
 const PLACEHOLDER = '*Pending first changelog sync from `workspace` CI.*\n'
 
 export const render = raw => {
@@ -15,17 +12,11 @@ export const render = raw => {
   return `${body.replace(/\s*$/, '')}\n`
 }
 
-const generate = () => {
-  if (!fs.existsSync(DATA_PATH)) {
-    fs.writeFileSync(OUT_PATH, PLACEHOLDER)
-    console.log('✔ docs/partials/changelog.md updated (placeholder, data file missing)')
+export const generate = () => {
+  if (!hasData(DATA)) {
+    writePartial('changelog.md', PLACEHOLDER, 'placeholder, data file missing')
     return
   }
 
-  fs.writeFileSync(OUT_PATH, render(fs.readFileSync(DATA_PATH, 'utf8')))
-  console.log('✔ docs/partials/changelog.md updated')
-}
-
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  generate()
+  writePartial('changelog.md', render(readText(DATA)))
 }

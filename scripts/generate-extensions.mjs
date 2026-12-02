@@ -1,25 +1,17 @@
-import fs from 'node:fs'
-import { resolve } from 'node:path'
-import { load } from 'js-yaml'
+import { byName, readData, writePartial } from './lib.mjs'
 
-const { extensions } = load(
-  fs.readFileSync(resolve('.vitepress/data/extensions.yaml'), 'utf8')
-)
+export const render = extensions => {
+  const sorted = Object.entries(extensions).sort(([a], [b]) => byName(a, b))
 
-const sections = [
-  '| Name | License |',
-  '| --- | --- |',
-]
-const links = []
+  return [
+    '| Name | License |',
+    '| --- | --- |',
+    ...sorted.map(([id, meta]) => `| **[${id}][]** | ${meta.license ?? ''} |`),
+    '',
+    ...sorted.map(([id, meta]) => `[${id}]: ${meta.home}`),
+  ].join('\n')
+}
 
-Object.entries(extensions)
-  .sort(([a], [b]) => a.toLowerCase().localeCompare(b.toLowerCase()))
-  .forEach(([id, meta]) => {
-    sections.push(`| **[${id}][]** | ${meta.license ?? ''} |`)
-    links.push(`[${id}]: ${meta.home}`)
-  })
-
-sections.push('', ...links)
-
-fs.writeFileSync(resolve('docs/partials/extensions.md'), sections.join('\n'))
-console.log('✔ docs/partials/extensions.md updated')
+export const generate = () => {
+  writePartial('extensions.md', render(readData('extensions.yaml').extensions))
+}

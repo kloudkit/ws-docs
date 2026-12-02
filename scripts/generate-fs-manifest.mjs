@@ -1,73 +1,50 @@
-import fs from 'node:fs'
-import { resolve } from 'node:path'
+import { byName, hasData, readData, writePartial } from './lib.mjs'
 
-const DATA_PATH = resolve('.vitepress/data/fs-manifest.json')
-const OUT_PATH = resolve('docs/partials/fs-manifest.md')
+const DATA = 'fs-manifest.json'
 const PLACEHOLDER = '*Pending first sync from `ws-feature-store` CI.*\n'
 
-if (!fs.existsSync(DATA_PATH)) {
-  fs.writeFileSync(OUT_PATH, PLACEHOLDER)
-  console.log('✔ docs/partials/fs-manifest.md updated (placeholder — data file missing)')
-  process.exit(0)
-}
-
-const manifest = JSON.parse(fs.readFileSync(DATA_PATH, 'utf8'))
-
-const groups = { apt: [], artifact: [] }
-
-for (const entry of manifest.packages) {
-  if (groups[entry.type]) {
-    groups[entry.type].push(entry)
-  }
-}
-
-const sections = [
-  `*Built: ${manifest.built}*`,
-  '',
+const GROUPS = [
+  ['apt', 'APT Packages'],
+  ['artifact', 'Artifacts'],
 ]
 
-const renderGroup = (heading, entries) => {
-  if (entries.length === 0) {
-    return
-  }
+const architectures = list => {
+  const unique = [...new Set(list.filter(Boolean))].sort()
 
-  sections.push(
-    `## ${heading}`,
-    '',
-    '| Name | Version | Architecture |',
-    '| --- | :---: | :---: |',
-  )
+  return unique.length ? unique.map(a => (a === 'all' ? '`*`' : `\`${a}\``)).join(', ') : '-'
+}
 
-  const groups = new Map()
+const group = (heading, entries) => {
+  const packages = Object.values(Object.groupBy(entries, ({ name, version }) => `${name}\0${version ?? ''}`))
+    .sort(([a], [b]) => byName(a.name, b.name))
+    .map(builds => {
+      const [{ name, version }] = builds
 
-  for (const { name, version, architecture } of entries) {
-    const key = `${name}\0${version ?? ''}`
-    const existing = groups.get(key) ?? groups.set(key, { name, version, architectures: [] }).get(key)
-    if (architecture) {
-      existing.architectures.push(architecture)
+      return `| \`${name}\` | ${version ?? '-'} | ${architectures(builds.map(build => build.architecture))} |`
+    })
+
+  return [`## ${heading}`, '', '| Name | Version | Architecture |', '| --- | :---: | :---: |', ...packages, '']
+}
+
+export const render = manifest => {
+  const sections = [`*Built: ${manifest.built}*`, '']
+
+  for (const [type, heading] of GROUPS) {
+    const entries = manifest.packages.filter(entry => entry.type === type)
+
+    if (entries.length) {
+      sections.push(...group(heading, entries))
     }
   }
 
-  Array.from(groups.values())
-    .sort((a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase()))
-    .forEach(({ name, version, architectures }) => {
-      const arch = architectures.length === 0
-        ? '-'
-        : Array.from(new Set(architectures))
-            .sort()
-            .map(a => a === 'all' ? '`*`' : `\`${a}\``)
-            .join(', ')
-
-      sections.push(
-        `| \`${name}\` | ${version ?? '-'} | ${arch} |`
-      )
-    })
-
-  sections.push('')
+  return sections.join('\n')
 }
 
-renderGroup('APT Packages', groups.apt)
-renderGroup('Artifacts', groups.artifact)
+export const generate = () => {
+  if (!hasData(DATA)) {
+    writePartial('fs-manifest.md', PLACEHOLDER, 'placeholder, data file missing')
+    return
+  }
 
-fs.writeFileSync(OUT_PATH, sections.join('\n'))
-console.log('✔ docs/partials/fs-manifest.md updated')
+  writePartial('fs-manifest.md', render(readData(DATA)))
+}
