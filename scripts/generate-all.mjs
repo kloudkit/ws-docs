@@ -1,11 +1,17 @@
-import { execSync } from "node:child_process"
+const generators = [
+  'dependencies',
+  'deprecated-variables',
+  'commands',
+  'mcp-tools',
+  'environment-variables',
+  'extensions',
+  'fonts',
+  'fs-manifest',
+  'changelog',
+]
 
-execSync("node ./scripts/generate-dependencies.mjs", { stdio: "inherit" })
-execSync("node ./scripts/generate-deprecated-variables.mjs", { stdio: "inherit" })
-execSync("node ./scripts/generate-commands.mjs", { stdio: "inherit" })
-execSync("node ./scripts/generate-mcp-tools.mjs", { stdio: "inherit" })
-execSync("node ./scripts/generate-environment-variables.mjs", { stdio: "inherit" })
-execSync("node ./scripts/generate-extensions.mjs", { stdio: "inherit" })
-execSync("node ./scripts/generate-fonts.mjs", { stdio: "inherit" })
-execSync("node ./scripts/generate-fs-manifest.mjs", { stdio: "inherit" })
-execSync("node ./scripts/generate-changelog.mjs", { stdio: "inherit" })
+for (const name of generators) {
+  const { generate } = await import(`./generate-${name}.mjs`)
+
+  generate()
+}

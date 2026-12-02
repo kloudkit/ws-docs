@@ -1,32 +1,17 @@
-import fs from 'node:fs'
-import { resolve } from 'node:path'
-import { load } from 'js-yaml'
+import { readData, writePartial } from './lib.mjs'
 
-const configs = load(
-  fs.readFileSync(resolve('.vitepress/data/env.reference.yaml'), 'utf8')
-)
+const title = (group, data) => data.name ?? group.charAt(0).toUpperCase() + group.slice(1)
 
-const sections = []
+export const render = envs => {
+  const groups = Object.entries(envs).map(([group, data]) => {
+    const vars = Object.keys(data.properties ?? {}).map(key => `<EnvVarSection group="${group}" name="${key}" />`)
 
-const capitalizeFirst = str => str.charAt(0).toUpperCase() + str.slice(1)
+    return [`## ${title(group, data)}`, '', ...(vars.length ? [vars.join('\n---\n\n')] : [])].join('\n')
+  })
 
-for (const [group, data] of Object.entries(configs.envs)) {
-  sections.push(`## ${data.name ?? capitalizeFirst(group)}`, '')
-
-  for (const key of Object.keys(data.properties)) {
-    sections.push(
-      `<EnvVarSection group="${group}" name="${key}" />`,
-      '---',
-      ''
-    )
-  }
-
-  if (sections.length >= 2 && sections.at(-2) === '---') {
-    sections.splice(-2)
-  }
+  return `${groups.join('\n')}\n`
 }
 
-sections.push('')
-
-fs.writeFileSync(resolve('docs/partials/environment-variables.md'), sections.join('\n'))
-console.log('✔ docs/partials/environment-variables.md updated')
+export const generate = () => {
+  writePartial('environment-variables.md', render(readData('env.reference.yaml').envs))
+}

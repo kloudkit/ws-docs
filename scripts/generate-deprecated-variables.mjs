@@ -1,16 +1,13 @@
-import fs from 'node:fs'
-import { resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
-import { load } from 'js-yaml'
+import { escapePipes, readData, writePartial } from './lib.mjs'
 
-const cell = text => text.trim().replace(/\s+/g, ' ').replaceAll('|', '\\|')
+const cell = text => escapePipes(text.trim().replace(/\s+/g, ' '))
 
 const replacement = (use, message) => {
   if (use) {
     const anchor = use
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, '-')
-      .replace(/^-|-$|--+/g, '')
+      .replace(/^-|-$/g, '')
 
     return `[\`${use}\`](#${anchor})`
   }
@@ -34,15 +31,6 @@ export const render = deprecated => {
   ].join('\n')
 }
 
-const generate = () => {
-  const configs = load(
-    fs.readFileSync(resolve('.vitepress/data/env.reference.yaml'), 'utf8')
-  )
-
-  fs.writeFileSync(resolve('docs/partials/deprecated-variables.md'), render(configs.deprecated))
-  console.log('✔ docs/partials/deprecated-variables.md updated')
-}
-
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  generate()
+export const generate = () => {
+  writePartial('deprecated-variables.md', render(readData('env.reference.yaml').deprecated))
 }

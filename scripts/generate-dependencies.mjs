@@ -1,62 +1,36 @@
-import fs from 'node:fs'
-import { resolve } from 'node:path'
-import { load } from 'js-yaml'
+import { readData, writePartial } from './lib.mjs'
 
-const dependencies = load(
-  fs.readFileSync(resolve('.vitepress/data/dependencies.yaml'), 'utf8')
-)
+const badge = version => {
+  const match = String(version ?? '').match(/^(\d+)\.(\d+)/)
 
-const groups = new Map()
-const sections = []
-const links = []
-
-const short = version => {
-  if (!version) {
-    return ''
-  }
-
-  const match = version.match(/^(\d+)\.(\d+)(?:\.(\d+))?/)
-  if (!match) {
-    return ''
-  }
-
-  return `<Badge type="info" text="${match[1]}.${match[2]}" />`
+  return match ? `<Badge type="info" text="${match[1]}.${match[2]}" />` : ''
 }
 
-for (const [name, meta] of Object.entries(dependencies.dependencies)) {
-  if (!meta.group) {
-    continue
-  }
+export const render = dependencies => {
+  const entries = Object.entries(dependencies).filter(([, meta]) => meta.group)
+  const groups = Object.groupBy(entries, ([, meta]) => meta.group)
+  const sections = []
+  const links = []
 
-  const { group } = meta
+  for (const group of Object.keys(groups).sort()) {
+    sections.push(
+      `## ${group}`,
+      '',
+      '| Name | Version | License |',
+      '| --- | :---: | --- |',
+    )
 
-  const existing = groups.get(group) ?? groups.set(group, []).get(group)
-
-  existing.push([name, meta])
-}
-
-for (const group of [...groups.keys()].sort()) {
-  sections.push(
-    `## ${group}`,
-    '',
-    '| Name | Version | License |',
-    '| --- | :---: | --- |',
-  )
-
-  groups
-    .get(group)
-    .sort((a, b) => a[0].localeCompare(b[0]))
-    .forEach(([name, meta]) => {
-      const version = meta.version ? short(meta.version) : ''
-
-      sections.push(`| **[${name}][]** | ${version} | ${meta.license ?? ''} |`)
+    for (const [name, meta] of groups[group].sort(([a], [b]) => a.localeCompare(b))) {
+      sections.push(`| **[${name}][]** | ${badge(meta.version)} | ${meta.license ?? ''} |`)
       links.push(`[${name}]: ${meta.home}`)
-    })
+    }
 
-  sections.push('')
+    sections.push('')
+  }
+
+  return [...sections, ...links.sort()].join('\n')
 }
 
-sections.push(...links.sort())
-
-fs.writeFileSync(resolve('docs/partials/dependencies.md'), sections.join('\n'))
-console.log('✔ docs/partials/dependencies.md updated')
+export const generate = () => {
+  writePartial('dependencies.md', render(readData('dependencies.yaml').dependencies))
+}
