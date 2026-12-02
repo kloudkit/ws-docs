@@ -70,6 +70,10 @@ docker run -p 8080:8080 -e WS_AUTH_PASSWORD=change-me ghcr.io/kloudkit/workspace
 See [Authentication](/editor/authentication) for hashed passwords and OIDC sign-in.
 :::
 
+The editor opens in your browser, with a terminal and the preinstalled tools ready:
+
+![Kloud Workspace in the browser](/home/editor.png){.doc-image-shadow}
+
 ### Helm Chart
 
 ::: warning Helm chart on hold

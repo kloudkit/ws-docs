@@ -17,8 +17,9 @@ Ports opened inside the container are not reachable from outside it by default, 
 Docker's network isolation.
 The workspace detects them and makes them reachable through its built-in proxy, and a
 notification in the bottom-right corner links to each published service.
+The Ports view lists every forwarded port with its address, process and visibility:
 
-![Published ports popup](/port-forwarding.png)
+![Ports view with a private and a public port](/editor/port-forwarding/ports-view.png){.doc-image-shadow}
 
 Both access methods sit behind the workspace login: a forwarded port requires the same sign-in as
 the editor, and the workspace's own session cookies are removed before a request reaches
@@ -153,6 +154,8 @@ The command prints the public URLs *(`https://8000.ws.example.com`)* and keeps t
 while it runs.
 Press `Ctrl+C` to make the port private again, or run `ws-cli port unshare 8000` from any
 terminal.
+
+![Sharing port 8000 until Ctrl+C](/editor/port-forwarding/port-share.gif)
 
 To serve the current folder and share it in one step, run `ws-cli serve current --share`.
 While it is shared, dotfiles, folders without an `index.html` and links that leave the folder

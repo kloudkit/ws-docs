@@ -20,6 +20,8 @@ Run it with Docker, Kubernetes or OpenShift, and use it in the browser *(or via 
 The editor is VS Code built from source, with telemetry turned off.
 The image is based on Debian 13 and runs as the user `kloud` *(uid 1000)*.
 
+![Kloud Workspace in the browser](/home/editor.png){.doc-image-shadow}
+
 ## What You Get
 
 | What you get                                                       | Page                                           |
