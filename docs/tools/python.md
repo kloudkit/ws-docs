@@ -63,6 +63,11 @@ The workspace sets these defaults in `/etc/uv/uv.toml`:
   ```
 
 - **`preview = true`:** uv's preview features are on.
+  One of them, `centralized-project-envs`, keeps each project's environment in `~/.cache/uv`, so the
+  project's `.venv` is a link to it.
+  `~/.cache` is lost when the container is recreated, and the link then points nowhere until
+  `uv sync` or `uv run` rebuilds the environment.
+  In git, ignore it as `.venv` without a trailing slash: a `.venv/` pattern does not match a link.
 - **`break-system-packages = true`** *(under `[pip]`)*: `uv pip install --system` installs into the
   system Python without an externally-managed error.
 
