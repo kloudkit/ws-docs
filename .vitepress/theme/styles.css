@@ -94,3 +94,9 @@ aside.VPSidebar,
 .VPLastUpdated {
   display: none;
 }
+
+.feature-tag {
+  font-size: 0.8em;
+  font-style: italic;
+  color: var(--vp-c-text-3);
+}
