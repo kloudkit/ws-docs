@@ -168,11 +168,13 @@ With `false`, the workspace stops before any service starts, and its log reads
 `/run belongs to uid 0 instead of 1000`.
 :::
 
-### Privileged Pod
+### Pod Manifests
 
-Run the workspace privileged, with `emptyDir` volumes for Docker's and Podman's storage:
+Each setup runs the workspace with `emptyDir` volumes for the engines' storage:
 
-```yaml{12,13}
+::: code-group
+
+```yaml [Privileged]
 apiVersion: v1
 kind: Pod
 metadata:
@@ -198,81 +200,7 @@ spec:
       emptyDir: {}
 ```
 
-A privileged pod shares the node's cgroup namespace, so the workspace keeps Docker's containers
-under the pod's own cgroup, where the pod's CPU and memory limits cover them.
-
-::: warning Rootful Podman
-Rootful Podman *(`sudo podman`)* puts its containers in `/libpod_parent` at the node's cgroup root,
-outside the pod.
-The pod's CPU and memory limits do not cover them, though they still stop with the pod.
-Use Docker or rootless Podman, give the pod a [private cgroup namespace](#private-cgroup-namespace),
-or use a [user namespace pod](#user-namespace-pod).
-:::
-
-::: danger
-A privileged pod has full access to its node.
-Prefer Sysbox or a user namespace pod where you can set one up.
-:::
-
-#### Private Cgroup Namespace
-
-A containerd runtime handler can give privileged pods their own cgroup namespace, which keeps every
-engine inside the pod, rootful Podman included.
-On each node, write a base runtime spec that adds the namespace:
-
-```sh
-k3s ctr oci spec \
-  | jq '.linux.namespaces += [{"type": "cgroup"}]' \
-  > /var/lib/rancher/k3s/agent/etc/containerd/privns-spec.json
-```
-
-On RKE2, run `/var/lib/rancher/rke2/bin/ctr oci spec` instead of `k3s ctr oci spec`.
-Then register the handler with a drop-in file and restart k3s or RKE2:
-
-```toml
-# /var/lib/rancher/k3s/agent/etc/containerd/config-v3.toml.d/runc-privns.toml
-version = 3
-
-[plugins.'io.containerd.cri.v1.runtime'.containerd.runtimes.runc-privns]
-  runtime_type = "io.containerd.runc.v2"
-  base_runtime_spec = "/var/lib/rancher/k3s/agent/etc/containerd/privns-spec.json"
-
-[plugins.'io.containerd.cri.v1.runtime'.containerd.runtimes.runc-privns.options]
-  SystemdCgroup = true
-```
-
-Create a RuntimeClass for it, and set `runtimeClassName: runc-privns` in the pod's `spec`:
-
-```yaml
-apiVersion: node.k8s.io/v1
-kind: RuntimeClass
-metadata:
-  name: runc-privns
-handler: runc-privns
-```
-
-### Sysbox Pod
-
-[Sysbox](https://github.com/nestybox/sysbox) runs the workspace in its own user namespace, without
-privileged mode.
-Install the `sysbox-ce` package on each node *(version 0.7.2 supports Kubernetes up to 1.35)*, then
-register its runtime with a drop-in file and restart k3s or RKE2:
-
-```toml
-# /var/lib/rancher/k3s/agent/etc/containerd/config-v3.toml.d/sysbox-runc.toml
-version = 3
-
-[plugins.'io.containerd.cri.v1.runtime'.containerd.runtimes.sysbox-runc]
-  runtime_type = "io.containerd.runc.v2"
-
-[plugins.'io.containerd.cri.v1.runtime'.containerd.runtimes.sysbox-runc.options]
-  BinaryName = "/usr/bin/sysbox-runc"
-  SystemdCgroup = true
-```
-
-Create a RuntimeClass named `sysbox-runc` with handler `sysbox-runc`, then run the pod with it:
-
-```yaml{6,7}
+```yaml [Sysbox]
 apiVersion: v1
 kind: Pod
 metadata:
@@ -294,45 +222,7 @@ spec:
       emptyDir: {}
 ```
 
-Docker needs no volume under Sysbox.
-To create kind clusters inside, add the `SYS_ADMIN` capability, which moves the pod to the
-`privileged` Pod Security level:
-
-```yaml
-securityContext:
-  capabilities:
-    add: [SYS_ADMIN]
-```
-
-As with Sysbox on a host, rootless Podman fails with `error mounting "proc" to rootfs at "/proc"`.
-
-### User Namespace Pod
-
-With [user namespaces](https://kubernetes.io/docs/concepts/workloads/pods/user-namespaces/), root in
-the pod is not root on the node, and the workspace runs as `kloud`.
-The nodes need Linux 6.3 or later.
-
-Docker needs a writable cgroup, which containerd 2.1 and later allow per runtime handler.
-Register one with a drop-in file and restart k3s or RKE2:
-
-```toml
-# /var/lib/rancher/k3s/agent/etc/containerd/config-v3.toml.d/runc-cgw.toml
-version = 3
-
-[plugins.'io.containerd.cri.v1.runtime'.containerd.runtimes.runc-cgw]
-  runtime_type = "io.containerd.runc.v2"
-  cgroup_writable = true
-
-[plugins.'io.containerd.cri.v1.runtime'.containerd.runtimes.runc-cgw.options]
-  SystemdCgroup = true
-```
-
-Create a RuntimeClass named `runc-cgw` with handler `runc-cgw`.
-Podman also needs `/dev/fuse` and `/dev/net/tun`, which a device plugin such as
-[generic-device-plugin](https://github.com/squat/generic-device-plugin) provides.
-The pod below requests them under that plugin's `squat.ai` names:
-
-```yaml{6,7,14-25}
+```yaml [User namespace]
 apiVersion: v1
 kind: Pod
 metadata:
@@ -370,9 +260,118 @@ spec:
       emptyDir: {}
 ```
 
+:::
+
+#### Privileged Pod
+
+A privileged pod shares the node's cgroup namespace, so the workspace keeps Docker's containers
+under the pod's own cgroup, where the pod's CPU and memory limits cover them.
+
+::: warning Rootful Podman
+Rootful Podman *(`sudo podman`)* puts its containers in `/libpod_parent` at the node's cgroup root,
+outside the pod.
+The pod's CPU and memory limits do not cover them, though they still stop with the pod.
+Use Docker or rootless Podman, a user namespace pod, or a private cgroup namespace:
+add `runtimeClassName: runc-privns` with its [node setup](#node-setup).
+:::
+
+::: danger
+A privileged pod has full access to its node.
+Prefer Sysbox or a user namespace pod where you can set one up.
+:::
+
+#### Sysbox Pod
+
+[Sysbox](https://github.com/nestybox/sysbox) runs the workspace in its own user namespace, without
+privileged mode, and Docker needs no volume under it.
+To create kind clusters inside, add the `SYS_ADMIN` capability, which moves the pod to the
+`privileged` Pod Security level:
+
+```yaml
+securityContext:
+  capabilities:
+    add: [SYS_ADMIN]
+```
+
+As with Sysbox on a host, rootless Podman fails with `error mounting "proc" to rootfs at "/proc"`.
+
+#### User Namespace Pod
+
+With [user namespaces](https://kubernetes.io/docs/concepts/workloads/pods/user-namespaces/), root in
+the pod is not root on the node, and the workspace runs as `kloud`.
+The nodes need Linux 6.3 or later, and Podman needs `/dev/fuse` and `/dev/net/tun` from a device plugin
+such as [generic-device-plugin](https://github.com/squat/generic-device-plugin), whose `squat.ai`
+names the manifest requests.
 At startup, the workspace hands the pod's cgroup to the `kloud` group so `sudo` can use it, and logs
 `Cgroup shared with root`.
 kind does not run in a user namespace pod.
+
+### Node Setup
+
+The Sysbox and user namespace pods, and the private cgroup namespace for privileged pods, each need a
+containerd runtime handler on every node.
+Add it with a drop-in file, then restart k3s or RKE2:
+
+::: code-group
+
+```toml [Sysbox]
+# /var/lib/rancher/k3s/agent/etc/containerd/config-v3.toml.d/sysbox-runc.toml
+version = 3
+
+[plugins.'io.containerd.cri.v1.runtime'.containerd.runtimes.sysbox-runc]
+  runtime_type = "io.containerd.runc.v2"
+
+[plugins.'io.containerd.cri.v1.runtime'.containerd.runtimes.sysbox-runc.options]
+  BinaryName = "/usr/bin/sysbox-runc"
+  SystemdCgroup = true
+```
+
+```toml [User namespace]
+# /var/lib/rancher/k3s/agent/etc/containerd/config-v3.toml.d/runc-cgw.toml
+version = 3
+
+[plugins.'io.containerd.cri.v1.runtime'.containerd.runtimes.runc-cgw]
+  runtime_type = "io.containerd.runc.v2"
+  cgroup_writable = true
+
+[plugins.'io.containerd.cri.v1.runtime'.containerd.runtimes.runc-cgw.options]
+  SystemdCgroup = true
+```
+
+```toml [Private cgroup namespace]
+# /var/lib/rancher/k3s/agent/etc/containerd/config-v3.toml.d/runc-privns.toml
+version = 3
+
+[plugins.'io.containerd.cri.v1.runtime'.containerd.runtimes.runc-privns]
+  runtime_type = "io.containerd.runc.v2"
+  base_runtime_spec = "/var/lib/rancher/k3s/agent/etc/containerd/privns-spec.json"
+
+[plugins.'io.containerd.cri.v1.runtime'.containerd.runtimes.runc-privns.options]
+  SystemdCgroup = true
+```
+
+:::
+
+- **Sysbox:** install the `sysbox-ce` package first *(version 0.7.2 supports Kubernetes up to 1.35)*.
+- **User namespace:** `cgroup_writable` needs containerd 2.1 or later.
+- **Private cgroup namespace:** write the base runtime spec the drop-in names
+  *(on RKE2, run `/var/lib/rancher/rke2/bin/ctr` instead of `k3s ctr`)*:
+
+  ```sh
+  k3s ctr oci spec \
+    | jq '.linux.namespaces += [{"type": "cgroup"}]' \
+    > /var/lib/rancher/k3s/agent/etc/containerd/privns-spec.json
+  ```
+
+Then create a RuntimeClass named after the handler *(`sysbox-runc`, `runc-cgw` or `runc-privns`)*:
+
+```yaml
+apiVersion: node.k8s.io/v1
+kind: RuntimeClass
+metadata:
+  name: sysbox-runc
+handler: sysbox-runc
+```
 
 ### Network MTU
 
