@@ -81,8 +81,8 @@ docker run \
 
 ## Custom Certificates
 
-When you add a company root CA, the workspace points `NODE_EXTRA_CA_CERTS` and `NPM_CONFIG_CAFILE` at its
-certificate bundle, so `node` and `npm` in the terminal trust registries and servers signed by that CA.
+When you add a company root CA, the workspace points `NODE_EXTRA_CA_CERTS` and `NPM_CONFIG_CAFILE` at the
+system certificate bundle, so `node` and `npm` trust registries and servers signed by that CA.
 See [TLS & Certificates](/settings/tls#enterprise-ca-custom-certificates) to add one.
 
 ## Prompt

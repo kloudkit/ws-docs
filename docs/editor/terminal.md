@@ -90,6 +90,10 @@ docker run \
   ghcr.io/kloudkit/workspace:v0.6.2
 ```
 
+Root shells *(`sudo`, `su`, `docker exec -u root`)* use the same prompt and show `root` in red, and
+`WS_TERMINAL_PROMPT_HIDE_USER` hides `kloud`'s name but never root's.
+The tools in `kloud`'s home are on root's `PATH` too, but run them as `kloud`.
+
 ## History Search
 
 Press <kbd>Ctrl</kbd>+<kbd>R</kbd> to search your shell history with [`fzf`][fzf] *(exact

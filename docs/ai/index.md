@@ -61,7 +61,7 @@ the container is recreated, so sign in again after a recreate.
 ## OpenCode Defaults
 
 The image ships an OpenCode config at `/etc/opencode/opencode.json`.
-Every `zsh` shell points `OPENCODE_CONFIG` at it, unless `OPENCODE_CONFIG` is already set.
+OpenCode reads it as its system-wide config.
 
 | Setting                                         | Value     |
 | ----------------------------------------------- | --------- |

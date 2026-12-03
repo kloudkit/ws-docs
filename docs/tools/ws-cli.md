@@ -41,6 +41,14 @@ With no arguments, it changes to the workspace root *(`WS_SERVER_ROOT`, `/worksp
 
 `ws` is a `zsh` function that exists only in interactive terminals, so scripts, `docker exec` and CI must call `ws-cli`.
 
+A direct `docker exec` gets the image's `PATH` but not the workspace environment *(`/etc/workspace/env`)*.
+That's enough for most commands, but a command that needs the rest, such as installing a feature, runs through
+`bash -c`:
+
+```sh
+docker exec workspace bash -c 'ws-cli feature install rust'
+```
+
 ## Commands
 
 <!--@include: ../partials/commands.md -->
