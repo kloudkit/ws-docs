@@ -114,8 +114,8 @@ Scripts without a shebang run under `bash`.
 
 ### Environment
 
-Startup scripts run through `zsh`, so every script, whatever its language, inherits the exports
-from `/etc/zsh/zshenv` and from `~/.zshenv`.
+Startup scripts run through `zsh`, so every script, whatever its language, inherits the workspace
+environment from `/etc/workspace/env` and the exports from `~/.zshenv`.
 This includes the [custom CA](/settings/tls) variables, secrets imported from 1Password, and
 any `export` that an earlier script appended to `~/.zshenv`.
 When 1Password secrets are imported, `~/.zshenv` is left read-only; run `chmod u+w ~/.zshenv`

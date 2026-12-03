@@ -212,11 +212,10 @@ docker run \
 
 ### Generated Configurations
 
-At startup, the installed certificates are detected and bundled along with all other available
-certificates *(into `/usr/local/share/ca-certificates/workspace-bundle.crt`)*.
+At startup, the installed certificates are added to the system bundle *(`/etc/ssl/certs/ca-certificates.crt`)*.
 
-When custom certificates are installed, every process started through `zsh` *(terminals and
-startup scripts)* also gets these variables, pointing at the bundle:
+When custom certificates are installed, startup writes these variables to `/etc/workspace/env`, pointing at the
+system bundle, so terminals, startup scripts, the editor, `sudo` and SSH sessions all get them:
 
 - `AWS_CA_BUNDLE`
 - `CARGO_HTTP_CAINFO`
@@ -228,5 +227,13 @@ startup scripts)* also gets these variables, pointing at the bundle:
 - `PIP_CERT`
 - `REQUESTS_CA_BUNDLE`
 - `SSL_CERT_FILE`
+
+To trust another root CA after startup, copy it into `/usr/local/share/ca-certificates/workspace/` and run
+`sudo update-ca-certificates`.
+Every new shell trusts it, because the variables point at the system bundle rather than a copy.
+If the workspace started without a custom CA, the variables aren't set, so Node.js and Python `requests` trust the
+new CA only after the workspace restarts.
+A CA copied there is lost when the container is recreated; to keep one, put it in the
+[drop-in directory](/settings/tls#drop-in-directory-ws-ca-d) instead.
 
 [moz]: https://developer.mozilla.org/en-US/docs/Web/Security/Secure_Contexts/features_restricted_to_secure_contexts
