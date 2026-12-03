@@ -14,6 +14,8 @@ rules:
   quoted-strings:
     quote-type: double
     required: only-when-needed
+    extra-allowed:
+      - ^[0-9]+(\.[0-9]+)*$
 
   truthy:
     check-keys: false

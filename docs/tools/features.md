@@ -57,15 +57,22 @@ ws-cli feature info dotnet
 ```
 
 - **`feature list`:** every feature by name, marking your own and overridden playbooks.
-- **`feature info <name>`:** the feature's description and the variables it accepts.
+- **`feature info <name>`:** the feature's description and its options with their defaults, skip options included.
 - **`feature store`:** the artifacts in the configured [feature store](/tools/feature-store).
 
 The built-in playbooks are in the `/usr/share/workspace/features.d` directory.
 
 ## Optional Variables
 
-Some playbooks accept variables for customization, the ones `ws-cli feature info` lists.
-Pass them with the `--opt` flag *(equivalent to Ansible's `--extra-vars`)*, zero or more times:
+Some playbooks accept options, and `ws-cli feature info` lists each one with its default:
+
+```text
+Options
+  version          10.0
+  skip_repository  false
+```
+
+Pass a different value with the `--opt` flag *(equivalent to Ansible's `--extra-vars`)*, zero or more times:
 
 ```sh
 ws-cli feature install dotnet --opt version=9.0
@@ -86,6 +93,9 @@ ws-cli feature install bun --skip-extensions --skip-completion
 | `--skip-extensions` | VS Code extension installs       |
 | `--skip-completion` | Shell completion setup           |
 | `--skip-repository` | Vendor APT repository enablement |
+
+`ws-cli feature info` lists the sections a feature has as `skip_*` options, each `false` by default.
+Passing `--opt skip_extensions=true` does the same as `--skip-extensions`.
 
 ::: warning
 
@@ -123,6 +133,8 @@ so you can override a shipped feature by dropping a same-named playbook there.
 Scaffold a starting playbook with `ws-cli feature new` and redirect it into place.
 Keep `hosts: workspace` and `gather_facts: false` unchanged, then extend the
 `tasks:` block.
+Declare the options your playbook accepts under `vars:`, and `ws-cli feature info` lists each one with its default.
+A variable whose name starts with `_` stays internal: `feature info` does not list it.
 
 ::: code-group
 
