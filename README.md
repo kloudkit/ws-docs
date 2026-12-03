@@ -31,6 +31,32 @@ docker run -p 8088:80 ghcr.io/kloudkit/ws-docs
 
 Then open `http://localhost:8088` in your browser.
 
+On a network that pulls from your own mirrors, point the docs at them when the container starts:
+
+```sh
+docker run -p 8088:80 \
+  -e WS_DOCS_WORKSPACE_IMAGE=registry.corp.example/kloudkit/workspace \
+  -e WS_DOCS_HELM_CHART=oci://registry.corp.example/kloudkit/charts/workspace \
+  ghcr.io/kloudkit/ws-docs
+```
+
+| Variable                      | Replaces on every page                    |
+| ----------------------------- | ----------------------------------------- |
+| `WS_DOCS_WORKSPACE_IMAGE`     | `ghcr.io/kloudkit/workspace`              |
+| `WS_DOCS_FEATURE_STORE_IMAGE` | `ghcr.io/kloudkit/ws-feature-store`       |
+| `WS_DOCS_HELM_CHART`          | `oci://ghcr.io/kloudkit/charts/workspace` |
+| `WS_DOCS_HELM_REPO`           | `https://charts.kloudkit.com`             |
+| `WS_DOCS_URL`                 | `https://ws.kloudkit.com`                 |
+
+Image values carry no tag: the pages keep their own, so mirror the tags you use.
+Links to GitHub stay as they are.
+A value may use only letters, digits and `.` `_` `:` `/` `-`; an empty value or any other character stops the
+container at startup.
+Browsers keep the site's scripts for up to 3 days, so a changed value can take that long to reach a returning visitor.
+
+The rewrite rules are written to `/var/cache/nginx` at startup.
+With `--read-only`, mount writable `/var/cache/nginx` and `/var/run` *(e.g. `--tmpfs /var/cache/nginx --tmpfs /var/run`)*.
+
 ## Issues & Project Management
 
 All bug reports, feature requests, discussions and project planning live in the central

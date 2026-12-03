@@ -1,0 +1,8 @@
+sub_filter_types text/markdown text/plain text/xml application/javascript;
+sub_filter_once off;
+
+sub_filter 'ghcr.io/kloudkit/workspace' '${WS_DOCS_WORKSPACE_IMAGE}';
+sub_filter 'ghcr.io/kloudkit/ws-feature-store' '${WS_DOCS_FEATURE_STORE_IMAGE}';
+sub_filter 'oci://ghcr.io/kloudkit/charts/workspace' '${WS_DOCS_HELM_CHART}';
+sub_filter 'https://charts.kloudkit.com' '${WS_DOCS_HELM_REPO}';
+sub_filter 'https://ws.kloudkit.com' '${WS_DOCS_URL}';
