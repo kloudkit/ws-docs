@@ -14,6 +14,9 @@ see:
   - name: Docker Engine Security
     link: https://docs.docker.com/engine/security/
     target: _blank
+  - name: Kubernetes User Namespaces
+    link: https://kubernetes.io/docs/concepts/workloads/pods/user-namespaces/
+    target: _blank
 ---
 
 # Docker & Podman
@@ -143,6 +146,248 @@ Remove the container with `docker rm -v` *(or `podman rm -v`)* to remove its vol
 A volume mounted on `/home/kloud/.local/share/containers`, where rootless Podman keeps its
 images, is handed to `kloud` at startup.
 
+## Run in Kubernetes <Badge type="info" text="since v0.6.3" /> {#run-in-kubernetes}
+
+The same nesting works in a Kubernetes pod.
+Pick the setup that matches your nodes:
+
+| Setup | Docker inside | Rootful Podman inside | Rootless Podman inside | kind | Pod Security |
+| --- | --- | --- | --- | --- | --- |
+| [Privileged pod](#privileged-pod) | yes | yes, outside the pod's limits | yes | yes | `privileged` |
+| [Sysbox pod](#sysbox-pod) | yes | yes | no | with `SYS_ADMIN` | `baseline` |
+| [User namespace pod](#user-namespace-pod) | yes | yes | yes | no | `privileged` |
+
+::: info
+These setups were tested on k3s `v1.35.10+k3s1` and RKE2 `v1.35.10+rke2r1`, on Ubuntu 24.04 nodes.
+The node examples use k3s paths: on RKE2, replace `/var/lib/rancher/k3s` with `/var/lib/rancher/rke2`.
+:::
+
+::: warning
+Leave `allowPrivilegeEscalation` unset or `true`.
+With `false`, the workspace stops before any service starts, and its log reads
+`/run belongs to uid 0 instead of 1000`.
+:::
+
+### Pod Manifests
+
+Each setup runs the workspace with `emptyDir` volumes for the engines' storage:
+
+::: code-group
+
+```yaml [Privileged]
+apiVersion: v1
+kind: Pod
+metadata:
+  name: workspace
+spec:
+  containers:
+    - name: workspace
+      image: ghcr.io/kloudkit/workspace:v0.6.2
+      env:
+        - name: WS_DOCKER_ENABLE_CLIENT
+          value: "1"
+      securityContext:
+        privileged: true
+      volumeMounts:
+        - name: docker
+          mountPath: /var/lib/docker
+        - name: containers
+          mountPath: /var/lib/containers
+  volumes:
+    - name: docker
+      emptyDir: {}
+    - name: containers
+      emptyDir: {}
+```
+
+```yaml [Sysbox]
+apiVersion: v1
+kind: Pod
+metadata:
+  name: workspace
+spec:
+  runtimeClassName: sysbox-runc
+  hostUsers: false
+  containers:
+    - name: workspace
+      image: ghcr.io/kloudkit/workspace:v0.6.2
+      env:
+        - name: WS_DOCKER_ENABLE_CLIENT
+          value: "1"
+      volumeMounts:
+        - name: containers
+          mountPath: /var/lib/containers
+  volumes:
+    - name: containers
+      emptyDir: {}
+```
+
+```yaml [User namespace]
+apiVersion: v1
+kind: Pod
+metadata:
+  name: workspace
+spec:
+  runtimeClassName: runc-cgw
+  hostUsers: false
+  containers:
+    - name: workspace
+      image: ghcr.io/kloudkit/workspace:v0.6.2
+      env:
+        - name: WS_DOCKER_ENABLE_CLIENT
+          value: "1"
+      securityContext:
+        procMount: Unmasked
+        capabilities:
+          add: [SYS_ADMIN, NET_ADMIN, SYS_PTRACE, SYS_RESOURCE]
+        seccompProfile:
+          type: Unconfined
+        appArmorProfile:
+          type: Unconfined
+      resources:
+        limits:
+          squat.ai/fuse: 1
+          squat.ai/tun: 1
+      volumeMounts:
+        - name: docker
+          mountPath: /var/lib/docker
+        - name: containers
+          mountPath: /var/lib/containers
+  volumes:
+    - name: docker
+      emptyDir: {}
+    - name: containers
+      emptyDir: {}
+```
+
+:::
+
+#### Privileged Pod
+
+A privileged pod shares the node's cgroup namespace, so the workspace keeps Docker's containers
+under the pod's own cgroup, where the pod's CPU and memory limits cover them.
+
+::: warning Rootful Podman
+Rootful Podman *(`sudo podman`)* puts its containers in `/libpod_parent` at the node's cgroup root,
+outside the pod.
+The pod's CPU and memory limits do not cover them, though they still stop with the pod.
+Use Docker or rootless Podman, a user namespace pod, or a private cgroup namespace:
+add `runtimeClassName: runc-privns` with its [node setup](#node-setup).
+:::
+
+::: danger
+A privileged pod has full access to its node.
+Prefer Sysbox or a user namespace pod where you can set one up.
+:::
+
+#### Sysbox Pod
+
+[Sysbox](https://github.com/nestybox/sysbox) runs the workspace in its own user namespace, without
+privileged mode, and Docker needs no volume under it.
+To create kind clusters inside, add the `SYS_ADMIN` capability, which moves the pod to the
+`privileged` Pod Security level:
+
+```yaml
+securityContext:
+  capabilities:
+    add: [SYS_ADMIN]
+```
+
+Rootless Podman does not run in a Sysbox pod.
+It stops at `fuse-overlayfs: can't open /proc/sys/kernel/overflowuid`, and with a volume for its storage, at the
+`error mounting "proc"` that Sysbox gives on a host too.
+
+#### User Namespace Pod
+
+With [user namespaces](https://kubernetes.io/docs/concepts/workloads/pods/user-namespaces/), root in
+the pod is not root on the node, and the workspace runs as `kloud`.
+The nodes need Linux 6.3 or later, and Podman needs `/dev/fuse` and `/dev/net/tun` from a device plugin
+such as [generic-device-plugin](https://github.com/squat/generic-device-plugin), whose `squat.ai`
+names the manifest requests.
+At startup, the workspace hands the pod's cgroup to the `kloud` group so `sudo` can use it, and logs
+`Cgroup shared with root`.
+kind does not run in a user namespace pod.
+
+### Node Setup
+
+The Sysbox and user namespace pods, and the private cgroup namespace for privileged pods, each need a
+containerd runtime handler on every node.
+Add it with a drop-in file, then restart k3s or RKE2:
+
+::: code-group
+
+```toml [Sysbox]
+# /var/lib/rancher/k3s/agent/etc/containerd/config-v3.toml.d/sysbox-runc.toml
+version = 3
+
+[plugins.'io.containerd.cri.v1.runtime'.containerd.runtimes.sysbox-runc]
+  runtime_type = "io.containerd.runc.v2"
+
+[plugins.'io.containerd.cri.v1.runtime'.containerd.runtimes.sysbox-runc.options]
+  BinaryName = "/usr/bin/sysbox-runc"
+  SystemdCgroup = true
+```
+
+```toml [User namespace]
+# /var/lib/rancher/k3s/agent/etc/containerd/config-v3.toml.d/runc-cgw.toml
+version = 3
+
+[plugins.'io.containerd.cri.v1.runtime'.containerd.runtimes.runc-cgw]
+  runtime_type = "io.containerd.runc.v2"
+  cgroup_writable = true
+
+[plugins.'io.containerd.cri.v1.runtime'.containerd.runtimes.runc-cgw.options]
+  SystemdCgroup = true
+```
+
+```toml [Private cgroup namespace]
+# /var/lib/rancher/k3s/agent/etc/containerd/config-v3.toml.d/runc-privns.toml
+version = 3
+
+[plugins.'io.containerd.cri.v1.runtime'.containerd.runtimes.runc-privns]
+  runtime_type = "io.containerd.runc.v2"
+  base_runtime_spec = "/var/lib/rancher/k3s/agent/etc/containerd/privns-spec.json"
+
+[plugins.'io.containerd.cri.v1.runtime'.containerd.runtimes.runc-privns.options]
+  SystemdCgroup = true
+```
+
+:::
+
+- **Sysbox:** install the `sysbox-ce` package first *(version 0.7.2 supports Kubernetes up to 1.35)*.
+- **User namespace:** `cgroup_writable` needs containerd 2.1 or later.
+- **Private cgroup namespace:** write the base runtime spec the drop-in names
+  *(on RKE2, run `/var/lib/rancher/rke2/bin/ctr` instead of `k3s ctr`)*:
+
+  ```sh
+  k3s ctr oci spec \
+    | jq '.linux.namespaces += [{"type": "cgroup"}]' \
+    > /var/lib/rancher/k3s/agent/etc/containerd/privns-spec.json
+  ```
+
+Then create a RuntimeClass named after the handler *(`sysbox-runc`, `runc-cgw` or `runc-privns`)*:
+
+```yaml
+apiVersion: node.k8s.io/v1
+kind: RuntimeClass
+metadata:
+  name: sysbox-runc
+handler: sysbox-runc
+```
+
+### Network MTU
+
+Pods on k3s and RKE2 get an MTU of 1450, while Docker inside defaults to 1500.
+Both work, but in tests large downloads ran two to four times faster with the daemon at the pod's MTU:
+
+```yaml
+env:
+  - name: WS_DOCKER_DAEMON_CONFIG
+    value: '{"mtu": 1450}'
+```
+
+Networks you create with `docker network create` keep 1500 even then.
+
 ## Docker
 
 ### Enable Docker
@@ -177,6 +422,23 @@ log:
 ```text
 Docker daemon not started: <dockerd's first error line>
 ```
+
+### Memory Limit <Badge type="info" text="since v0.6.3" /> {#memory-limit}
+
+When the workspace has a memory limit, Docker's containers get a lower one, and the log shows both:
+
+```text
+Docker containers limited to 1536MiB of the workspace's 2048MiB
+```
+
+Without the cap, in Kubernetes, a container that uses up the pod's memory restarts the whole workspace.
+Set the gap between the two limits with:
+
+- <EnvVar group="docker" name="memory_headroom" />
+
+It takes a percentage *(`10%` by default, at least 512 MiB)*, a size such as `1Gi`, or `none` to
+turn the cap off.
+Podman's containers are not capped.
 
 ### Daemon Logs
 

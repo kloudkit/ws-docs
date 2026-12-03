@@ -29,6 +29,9 @@ kind create cluster
 kubectl get nodes
 ```
 
+In Kubernetes, kind runs in a privileged pod or in a Sysbox pod with `SYS_ADMIN`, but not in a user
+namespace pod *(see [Run in Kubernetes](/tools/docker#run-in-kubernetes))*.
+
 With a [daemon elsewhere](/tools/docker#reach-a-daemon-elsewhere), the nodes run on that machine,
 so [adjust the cluster IP](#adjust-the-cluster-ip) before you create the cluster.
 
