@@ -67,7 +67,7 @@ The built-in playbooks are in the `/usr/share/workspace/features.d` directory.
 Some playbooks accept options, and `ws-cli feature info` lists each one with its default:
 
 ```text
-Options
+  Options
   version          10.0
   skip_repository  false
 ```
