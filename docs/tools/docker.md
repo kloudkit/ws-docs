@@ -293,7 +293,9 @@ securityContext:
     add: [SYS_ADMIN]
 ```
 
-As with Sysbox on a host, rootless Podman fails with `error mounting "proc" to rootfs at "/proc"`.
+Rootless Podman does not run in a Sysbox pod.
+It stops at `fuse-overlayfs: can't open /proc/sys/kernel/overflowuid`, and with a volume for its storage, at the
+`error mounting "proc"` that Sysbox gives on a host too.
 
 #### User Namespace Pod
 
