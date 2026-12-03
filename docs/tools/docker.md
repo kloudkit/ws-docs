@@ -146,7 +146,7 @@ Remove the container with `docker rm -v` *(or `podman rm -v`)* to remove its vol
 A volume mounted on `/home/kloud/.local/share/containers`, where rootless Podman keeps its
 images, is handed to `kloud` at startup.
 
-## Run in Kubernetes
+## Run in Kubernetes <Badge type="info" text="since v0.6.3" /> {#run-in-kubernetes}
 
 The same nesting works in a Kubernetes pod.
 Pick the setup that matches your nodes:
@@ -423,7 +423,7 @@ log:
 Docker daemon not started: <dockerd's first error line>
 ```
 
-### Memory Limit
+### Memory Limit <Badge type="info" text="since v0.6.3" /> {#memory-limit}
 
 When the workspace has a memory limit, Docker's containers get a lower one, and the log shows both:
 
