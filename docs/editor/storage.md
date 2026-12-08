@@ -82,7 +82,7 @@ List them in one setting, and the workspace links each one into a `.mounts` fold
 
 - <EnvVar group="server" name="root_mounts" />
 
-```sh{3-4}
+```sh{2-4}
 docker run \
   -v data:/data \
   -v models:/mnt/models \
@@ -109,12 +109,10 @@ Plan for these behaviors:
 - When `/workspace` is a bind-mounted host folder, `.mounts` and its links land on the host disk.
 - Removing an item from the setting leaves its link in place, and the link is dead once its mount is gone.
   Delete it yourself when you no longer need it.
-- Changes made inside a mount outside the editor, by another container for example, do not refresh the Explorer by
-  themselves.
+- Changes made inside a mount from outside the editor do not refresh the Explorer by themselves.
   Refresh the Explorer to see them.
 
-The other option is to mount a volume straight under the root, such as `-v data:/workspace/data`, which shows in the
-Explorer without a link.
+The other option is a volume mounted straight under the root, such as `-v data:/workspace/data`, with no link.
 
 ## Kubernetes
 
