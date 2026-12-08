@@ -112,7 +112,8 @@ Plan for these behaviors:
 - Changes made inside a mount from outside the editor do not refresh the Explorer by themselves.
   Refresh the Explorer to see them.
 
-The other option is a volume mounted straight under the root, such as `-v data:/workspace/data`, with no link.
+The other option is a volume mounted straight under the root, such as `-v data:/workspace/data`.
+It shows in the Explorer without a link.
 
 ## Kubernetes
 
