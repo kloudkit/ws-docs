@@ -75,6 +75,46 @@ is recreated, unless you persist it separately as shown above.
 When a container is first created, `~/.ws` and its standard subdirectories *(not their
 contents)* are re-owned by `kloud`, even when the mounted volume starts out owned by `root`.
 
+## Extra Mounts
+
+Show mounts that live outside the workspace root, such as `/data` or `/models`, in the Explorer.
+List them in one setting, and the workspace links each one into a `.mounts` folder under the root:
+
+- <EnvVar group="server" name="root_mounts" />
+
+```sh{2-4}
+docker run \
+  -v data:/data \
+  -v models:/mnt/models \
+  -e WS_SERVER_ROOT_MOUNTS="/data models=/mnt/models" \
+  ghcr.io/kloudkit/workspace:v0.6.2
+```
+
+The command above creates `/workspace/.mounts/data` and `/workspace/.mounts/models`.
+Each item is `/path` or `name=/path`, and the link is named after the path's last segment unless you give a name.
+
+The links are created when a container first starts:
+
+- A link whose target changed is repointed.
+- An item whose path does not exist is skipped with a warning.
+- A real file or folder already at a link's name is left alone, with a warning.
+- When `.mounts` itself is a file or a symlink, no link is created.
+
+::: tip
+When the root is a git repository, add `/.mounts/` to its `.gitignore` so the links stay out of your commits.
+:::
+
+Plan for these behaviors:
+
+- When `/workspace` is a bind-mounted host folder, `.mounts` and its links land on the host disk.
+- Removing an item from the setting leaves its link in place, and the link is dead once its mount is gone.
+  Delete it yourself when you no longer need it.
+- Changes made inside a mount from outside the editor do not refresh the Explorer by themselves.
+  Refresh the Explorer to see them.
+
+The other option is a volume mounted straight under the root, such as `-v data:/workspace/data`.
+It shows in the Explorer without a link.
+
 ## Kubernetes
 
 With Kubernetes, create a single `PersistentVolumeClaim` for the entire workspace and mount
