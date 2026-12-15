@@ -27,6 +27,11 @@ of the container to handle TLS termination, and forward plain HTTP to the editor
 This keeps your certificates in one place and lets you reuse a single wildcard cert for multiple
 workspaces.
 
+Give each workspace its own host name, such as one subdomain per workspace under that wildcard cert.
+Never serve several workspaces under different paths of one host.
+They share one browser origin, so their sign-in cookies collide and each can act on the others' pages.
+A single workspace behind a path prefix works when the proxy sends `X-Forwarded-Prefix`.
+
 ### Workspace-Managed TLS
 
 When a reverse proxy is not an option, give the editor a certificate and its key, and it serves
