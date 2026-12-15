@@ -190,13 +190,13 @@ importers:
         version: 0.1.4(typescript@7.0.2)
       '@fontsource/fira-code':
         specifier: ^5.2.6
-        version: 5.3.0
+        version: 5.3.1
       '@fontsource/fira-sans':
         specifier: ^5.2.6
-        version: 5.3.0
+        version: 5.3.1
       '@fontsource/victor-mono':
         specifier: ^5.2.6
-        version: 5.3.0
+        version: 5.3.1
       '@types/js-yaml':
         specifier: ^4.0.9
         version: 4.0.9
@@ -484,14 +484,14 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@fontsource/fira-code@5.3.0':
-    resolution: {integrity: sha512-EJL968RJRkakubAj/coU8pSUaeTE5UNoRjtzAr6kGiSZ3jWuN8/AKWHwym/PFUaQL1q7IL/H+EXs4358YhrTBQ==}
+  '@fontsource/fira-code@5.3.1':
+    resolution: {integrity: sha512-8wNl/W7XnXCLCK7NP53+Va3MMfiyrynTX9Zqx08U3GRYmVpZgXM5lCFdFM/9cfsHJ/b8tIpSVzKnch502O7cBQ==}
 
-  '@fontsource/fira-sans@5.3.0':
-    resolution: {integrity: sha512-z1SKSG7eRhm3srlb7rQ3j77QP4TP7OFxCZ4wUWhCdt+3hOF9K0AyvybpAsz6+JWNcCVV7AqC7dbOT3e67P2r5A==}
+  '@fontsource/fira-sans@5.3.1':
+    resolution: {integrity: sha512-sBUso9lfQLENKKZXRPOesCtp7t/JmiivYGGI0lmK2s4eVneQxD1gkDcu8MoU39ovpJilcfU0VYraKLBMa2MHZA==}
 
-  '@fontsource/victor-mono@5.3.0':
-    resolution: {integrity: sha512-4U33jWYiEKLDHYuQGONZWJRCg9HD5XCLtPIzJfIxxstFgn9S1YYcaOoPTPc4cPMyjH5woTRFk8NMfax5AmfsMw==}
+  '@fontsource/victor-mono@5.3.1':
+    resolution: {integrity: sha512-447EQelRoj+Ll6DltAfbxKRH1wJ1oa8lKQ42foZ+/K1FRIr4r/kIKmJ8L7c8Y4DA6OWjqtNE1YJwOZmFXhTpBA==}
 
   '@iconify-json/simple-icons@1.2.99':
     resolution: {integrity: sha512-kouZhqvUoNdxEe+lZksbJJZMCZv4b4Ob62O1GW3fcpz/I0mVPzM+9/Qf/DUuv5ns8l6c46D8M/ubhJjjbLp9HQ==}
@@ -1661,11 +1661,11 @@ snapshots:
   '@esbuild/win32-x64@0.21.5':
     optional: true
 
-  '@fontsource/fira-code@5.3.0': {}
+  '@fontsource/fira-code@5.3.1': {}
 
-  '@fontsource/fira-sans@5.3.0': {}
+  '@fontsource/fira-sans@5.3.1': {}
 
-  '@fontsource/victor-mono@5.3.0': {}
+  '@fontsource/victor-mono@5.3.1': {}
 
   '@iconify-json/simple-icons@1.2.99':
     dependencies:
