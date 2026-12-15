@@ -1,6 +1,6 @@
 {
   "type": "module",
-  "packageManager": "pnpm@12.25.1",
+  "packageManager": "pnpm@12.29.0",
   "scripts": {
     "prebuild": "pnpm run docs:generate-dynamic",
     "test": "node --test \"scripts/**/*.test.mjs\"",
