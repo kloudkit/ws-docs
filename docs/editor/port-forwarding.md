@@ -183,8 +183,8 @@ A public page shares a site with the editor and your other ports, so the workspa
 from it:
 
 - The editor and the workspace's own pages refuse to load inside a frame on any other page.
-- Your app answers its own `/manifest.json`, `/favicon.ico` and `/serviceWorker.js` on its
-  subdomain while it is public, instead of the workspace's.
+- Your app answers its own `/manifest.json` and `/favicon.ico` on its subdomain while it is
+  public, instead of the workspace's.
 - Its requests to the editor and the path routes are refused, as for every port
   *(see [Requests Between Ports](#requests-between-ports))*.
 - Its requests to a private port's subdomain are refused with `403` too.
