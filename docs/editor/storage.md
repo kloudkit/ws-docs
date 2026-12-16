@@ -60,6 +60,7 @@ For simplicity and consistency, use **named volumes** over bind mounts whenever 
 
 Several workspace features store their configuration under `~/.ws` (`/home/kloud/.ws`):
 
+- Your own executables, first on `PATH` *(`bin`)*.
 - [Sideloaded extensions](/editor/extensions) *(`extensions`)*.
 - [Startup and session scripts](/settings/autoload-scripts) *(`startup.d`, `session.d`)*.
 - [Drop-in CA certificates](/settings/tls#drop-in-directory-ws-ca-d) *(`ca.d`)*.
@@ -81,6 +82,7 @@ Show mounts that live outside the workspace root, such as `/data` or `/models`, 
 List them in one setting, and the workspace links each one into a `.mounts` folder under the root:
 
 - <EnvVar group="server" name="root_mounts" />
+- <EnvVar group="server" name="root_mounts_name" />
 
 ```sh{2-4}
 docker run \
@@ -92,6 +94,7 @@ docker run \
 
 The command above creates `/workspace/.mounts/data` and `/workspace/.mounts/models`.
 Each item is `/path` or `name=/path`, and the link is named after the path's last segment unless you give a name.
+To name the folder something other than `.mounts`, set `WS_SERVER_ROOT_MOUNTS_NAME`, such as `mnt` for `/workspace/mnt`.
 
 The links are created when a container first starts:
 
