@@ -163,6 +163,13 @@ volumes:
   - name: data
 ```
 
+Kubernetes creates each subpath folder owned by `root`.
+When a container first starts, the workspace re-owns `/workspace` for `kloud` if `root` owns it, as it does `~/.ws`
+*(only the folder itself, not its contents)*. <Badge type="info" text="since v0.7.0" />
+It leaves a folder owned by any other user alone.
+The re-owning runs through `sudo` during startup, so in a pod with `allowPrivilegeEscalation: false`,
+`/workspace` stays owned by `root` and is not writable.
+
 ## Named Volumes vs. Bind Mounts
 
 ### Named Volumes
