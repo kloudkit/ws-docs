@@ -26,7 +26,7 @@ Codex, Continue and OpenCode are opt-in [features](/tools/features).
 | [**Claude Code →**](/ai/claude-code) | Preinstalled           | `claude`                   | `Anthropic.claude-code` |
 | Codex                                | `codex` *(feature)*    | `@openai/codex` *(npm)*    |                         |
 | Continue                             | `continue` *(feature)* | `@continuedev/cli` *(npm)* | `Continue.continue`     |
-| OpenCode                             | `opencode` *(feature)* | `opencode-ai` *(npm)*      | `sst-dev.opencode`      |
+| OpenCode                             | `opencode` *(feature)* | `@opencode/cli` *(npm)*    | `sst-dev.opencode`      |
 
 The `codex` feature also sets up `zsh` completion for the `codex` command.
 The `continue` feature's CLI is named `cn`.
