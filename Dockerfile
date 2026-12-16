@@ -1,4 +1,4 @@
-ARG tag=1.31.10-alpine
+ARG tag=1.31.11-alpine
 
 FROM nginx:${tag}
 
