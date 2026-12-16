@@ -146,7 +146,7 @@ Remove the container with `docker rm -v` *(or `podman rm -v`)* to remove its vol
 A volume mounted on `/home/kloud/.local/share/containers`, where rootless Podman keeps its
 images, is handed to `kloud` at startup.
 
-## Run in Kubernetes <Badge type="info" text="since v0.6.3" /> {#run-in-kubernetes}
+## Run in Kubernetes <Badge type="info" text="since next" /> {#run-in-kubernetes}
 
 The same nesting works in a Kubernetes pod.
 Pick the setup that matches your nodes:
@@ -400,7 +400,7 @@ It stays off when the host's socket is mounted *(see [Mount the Host Socket](#mo
 It also stays off, with a warning in the workspace log, when `sudo` is disabled or the workspace
 lacks the `NET_ADMIN` capability.
 
-### Daemon Options
+### Daemon Options <Badge type="info" text="since v0.6.2" /> {#daemon-options}
 
 Pass extra options to the daemon with either of these:
 
@@ -423,7 +423,7 @@ log:
 Docker daemon not started: <dockerd's first error line>
 ```
 
-### Memory Limit <Badge type="info" text="since v0.6.3" /> {#memory-limit}
+### Memory Limit <Badge type="info" text="since next" /> {#memory-limit}
 
 When the workspace has a memory limit, Docker's containers get a lower one, and the log shows both:
 
@@ -577,14 +577,14 @@ Podman needs no daemon and no variable: run it from the terminal once the worksp
 setups in [Run the Workspace](#run-the-workspace).
 Run `sudo podman` for rootful Podman, or `podman` for rootless Podman as `kloud`.
 
-### Rootless Podman Without Sudo
+### Rootless Podman Without Sudo <Badge type="info" text="since v0.6.2" /> {#rootless-podman-without-sudo}
 
 With `WS_AUTH_DISABLE_SUDO=1`, rootless Podman maps container IDs only onto the workspace IDs
 `1001` to `65535`, so a container cannot reach the workspace's system IDs.
 That leaves containers the IDs `0` to `64535`, and an image that needs ID `65534` *(`nobody`)*, for
 example a build that runs `chown 65534`, fails.
 
-### Network Subnet
+### Network Subnet <Badge type="info" text="since v0.6.2" /> {#network-subnet}
 
 Podman's default network uses `10.87.0.0/16`, so it does not clash with a Podman on the host, which
 uses `10.88.0.0/16`.

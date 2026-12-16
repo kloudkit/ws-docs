@@ -11,7 +11,7 @@ see:
     link: /settings/configuration
 ---
 
-# MCP Server
+# MCP Server <Badge type="info" text="since v0.6.2" /> {#mcp-server}
 
 ![Model Context Protocol logo](/icons/mcp.svg){.doc-image width=160px}
 

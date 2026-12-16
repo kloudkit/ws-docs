@@ -60,7 +60,7 @@ For simplicity and consistency, use **named volumes** over bind mounts whenever 
 
 Several workspace features store their configuration under `~/.ws` (`/home/kloud/.ws`):
 
-- Your own executables, first on `PATH` *(`bin`)*.
+- Your own executables, first on `PATH` *(`bin`)*. <Badge type="info" text="since next" />
 - [Sideloaded extensions](/editor/extensions) *(`extensions`)*.
 - [Startup and session scripts](/settings/autoload-scripts) *(`startup.d`, `session.d`)*.
 - [Drop-in CA certificates](/settings/tls#drop-in-directory-ws-ca-d) *(`ca.d`)*.
@@ -76,7 +76,7 @@ is recreated, unless you persist it separately as shown above.
 When a container is first created, `~/.ws` and its standard subdirectories *(not their
 contents)* are re-owned by `kloud`, even when the mounted volume starts out owned by `root`.
 
-## Extra Mounts
+## Extra Mounts <Badge type="info" text="since next" /> {#extra-mounts}
 
 Show mounts that live outside the workspace root, such as `/data` or `/models`, in the Explorer.
 List them in one setting, and the workspace links each one into a `.mounts` folder under the root:
