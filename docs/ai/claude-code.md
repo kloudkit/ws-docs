@@ -67,7 +67,7 @@ The statusline displays the following segments:
 Every segment except the directory can be hidden with an environment variable.
 These variables control the statusline:
 
-- <EnvVar group="claude" name="statusline_disable" />
+- <EnvVar group="claude" name="statusline_hide" />
 - <EnvVar group="claude" name="statusline_hide_context_bar" />
 - <EnvVar group="claude" name="statusline_hide_git" />
 - <EnvVar group="claude" name="statusline_hide_lines_changed" />
@@ -81,7 +81,7 @@ This replaces any `statusLine` already in that file, including one you [seed](/s
 
 - To run your own statusline, set `WS_CLAUDE_STATUSLINE_SCRIPT` to your script, kept under `~/.ws`
   so it survives a recreate, and `WS_CLAUDE_STATUSLINE_SHELL` to the shell that runs it.
-- To disable the statusline entirely, set `WS_CLAUDE_STATUSLINE_DISABLE` to `true`.
+- To hide the statusline entirely, set `WS_CLAUDE_STATUSLINE_HIDE` to `true`.
   This removes `statusLine` from the file, yours included.
 
 ## Managed Settings
