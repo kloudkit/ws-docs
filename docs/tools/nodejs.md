@@ -1,5 +1,5 @@
 ---
-description: "Kloud Workspace ships Node.js with npm, pnpm and yarn, keeps global packages under ~/.local, and installs extra global packages when a new container starts."
+description: "Kloud Workspace ships Node.js with npm, pnpm and yarn, keeps global packages under ~/.local/npm, and installs extra global packages when a new container starts."
 see:
   - name: Tools Overview
     link: /tools/overview
@@ -21,7 +21,7 @@ Kloud Workspace ships a Node.js toolchain that is ready to use:
 
 - The **Node.js** runtime *(see [Tools Overview](/tools/overview) for the version)*.
 - The `npm`, `pnpm` and `yarn` package managers.
-- Global packages and their commands under `~/.local`, with `~/.local/bin` on `PATH`.
+- Global packages and their commands under `~/.local/npm`, with `~/.local/npm/bin` on `PATH`.
 - Global packages installed from an environment variable when a new container starts.
 - The active Node.js version in the terminal prompt.
 
@@ -75,10 +75,10 @@ node22 --version
 
 ## Global Packages and Persistence
 
-The workspace's `~/.npmrc` sets the npm prefix to `~/.local` and the cache to `~/.cache/npm`,
-so `npm install -g` needs no `sudo` and its commands land in `~/.local/bin`.
-`pnpm` follows the same layout:
-its global commands go to `~/.local/bin`, its store to `~/.local/pnpm`, and `PNPM_HOME` is `~/.local/share/pnpm`.
+The workspace's `~/.npmrc` sets the npm prefix to `~/.local/npm` and the cache to `~/.cache/npm`,
+so `npm install -g` needs no `sudo` and its commands land in `~/.local/npm/bin`.
+`pnpm` keeps its own: `PNPM_HOME` is `~/.local/share/pnpm`, and its global commands go to
+`~/.local/share/pnpm/bin`, which is on `PATH` too.
 
 ::: warning
 `/home/kloud` is not persistent, so packages you install globally by hand are lost when the container is

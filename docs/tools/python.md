@@ -1,5 +1,5 @@
 ---
-description: "Kloud Workspace ships Python 3.13 with pip, uv, pixi, ruff, the Pyrefly language server, and automatic venv activation."
+description: "Kloud Workspace ships Python 3.14 with pip, uv, pixi, ruff, the Pyrefly language server, and automatic venv activation."
 see:
   - name: Features
     link: /tools/features
@@ -15,7 +15,7 @@ see:
 
 Kloud Workspace ships a Python toolchain that is ready to use:
 
-- **Python 3.13** runtime.
+- **Python 3.14** runtime.
 - Both `pip` and the `uv` package manager.
 - The `pixi` package manager for conda and PyPI environments.
 - Automatic virtual environment activation when you `cd` into a project directory.
