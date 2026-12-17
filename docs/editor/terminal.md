@@ -92,7 +92,27 @@ docker run \
 
 Root shells *(`sudo`, `su`, `docker exec -u root`)* use the same prompt and show `root` in red, and
 `WS_TERMINAL_PROMPT_HIDE_USER` hides `kloud`'s name but never root's.
-The tools in `kloud`'s home are on root's `PATH` too, but run them as `kloud`.
+
+## Running Commands as Root <Badge type="info" text="since v0.8.0" />
+
+`sudo` runs commands with a fixed system `PATH`, so it finds the tools that ship with the workspace,
+such as `python3`, `node`, `go` and `ansible-playbook`, but not the tools you installed as `kloud`.
+Run those as `kloud`, and use `sudo` only for the step that needs root.
+
+To write a file only root can write, let `sudo tee` do the writing:
+
+```sh
+echo "10.0.0.5 registry.internal" | sudo tee -a /etc/hosts
+```
+
+To run a tool you installed with `uv tool install` or `npm install -g` as root, pass its full path:
+
+```sh
+sudo "$(command -v my-tool)" --version
+```
+
+Tools installed with `pip install --user` don't run this way, because root doesn't read `kloud`'s
+Python packages.
 
 ## History Search
 

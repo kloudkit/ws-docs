@@ -42,6 +42,37 @@ docker run \
 
 A package that fails to install logs a warning, and the container keeps starting.
 
+npm runs the install scripts of the packages you list, but not of their dependencies.
+To skip them too, set:
+
+- <EnvVar group="npm" name="additional_packages_allow_scripts" />
+
+```sh{3}
+docker run \
+  -e WS_NPM_ADDITIONAL_PACKAGES="prettier@3.2.5" \
+  -e WS_NPM_ADDITIONAL_PACKAGES_ALLOW_SCRIPTS=false \
+  ghcr.io/kloudkit/workspace:v0.6.2
+```
+
+## Additional Node.js Versions <Badge type="info" text="since v0.8.0" />
+
+To install more Node.js versions when a new container starts, list them in:
+
+- <EnvVar group="nodejs" name="additional_versions" />
+
+It accepts a **space-delimited** list of major versions.
+Each one runs as `node<major>` for every user, and `node` stays the default:
+
+```sh{2}
+docker run \
+  -e WS_NODEJS_ADDITIONAL_VERSIONS="22 24" \
+  ghcr.io/kloudkit/workspace:v0.6.2
+```
+
+```sh
+node22 --version
+```
+
 ## Global Packages and Persistence
 
 The workspace's `~/.npmrc` sets the npm prefix to `~/.local` and the cache to `~/.cache/npm`,

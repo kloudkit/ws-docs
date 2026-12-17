@@ -40,6 +40,27 @@ docker run \
   ghcr.io/kloudkit/workspace:v0.6.2
 ```
 
+## Additional Python Versions <Badge type="info" text="since v0.8.0" />
+
+To install more Python versions when a new container starts, list them in:
+
+- <EnvVar group="python" name="additional_versions" />
+
+It accepts a **space-delimited** list of minor versions.
+Each one runs as `python3.<minor>` for every user, and `python3` stays the default:
+
+```sh{2}
+docker run \
+  -e WS_PYTHON_ADDITIONAL_VERSIONS="3.12 3.13" \
+  ghcr.io/kloudkit/workspace:v0.6.2
+```
+
+Create a virtual environment for a project that needs one of them:
+
+```sh
+uv venv --python 3.12
+```
+
 ## Package Management with `uv`
 
 Use `uv` for day-to-day dependency work: it creates the project's `.venv`, records dependencies in
