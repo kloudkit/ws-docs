@@ -1,4 +1,4 @@
-import { cell, readData, released, writePartial } from './lib.mjs'
+import { cell, readData, writePartial } from './lib.mjs'
 
 const firstSentence = description =>
   (description ?? '').split('\n')[0].split(/\.(\s|$)/)[0]
@@ -22,10 +22,6 @@ export const collect = root => {
   const tools = []
 
   const walk = (command, group) => {
-    if (!released(command)) {
-      return
-    }
-
     if (command.mcp) {
       tools.push({ group, command })
     }

@@ -30,6 +30,4 @@ export const escapePipes = value => String(value ?? '').replaceAll('|', '\\|')
 
 export const cell = value => escapePipes(escapeHtml(value))
 
-export const released = command => String(command.since ?? '') !== 'next'
-
 export const byName = (a, b) => a.localeCompare(b, 'en', { sensitivity: 'base' })
