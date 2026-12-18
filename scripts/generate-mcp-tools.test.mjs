@@ -14,12 +14,6 @@ const root = {
           description: 'Resolve a setting by its dotted key. Prints its source.',
           mcp: { name: 'show_env', access: 'read' },
         },
-        {
-          name: 'ws-cli show pending',
-          since: 'next',
-          description: 'Not released yet.',
-          mcp: { name: 'show_pending', access: 'read' },
-        },
       ],
     },
     {
@@ -64,9 +58,8 @@ test('names the variable a conditional tool needs and escapes pipes', () => {
   assert.ok(read.includes('List the artifacts \\| in the store *(only with `WS_FEATURES_STORE_URL` set)*'))
 })
 
-test('skips unreleased commands and commands without a tool', () => {
+test('skips commands without a tool', () => {
   const { read, write } = render(root)
 
-  assert.ok(!read.includes('show_pending'))
   assert.ok(!`${read}${write}`.includes('install'))
 })

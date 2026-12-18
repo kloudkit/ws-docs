@@ -1,4 +1,4 @@
-import { cell, escapeHtml, escapePipes, readData, released, writePartial } from './lib.mjs'
+import { cell, escapeHtml, escapePipes, readData, writePartial } from './lib.mjs'
 
 const flag = ({ name, shorthand }) =>
   shorthand ? `--${name}, -${shorthand}` : `--${name}`
@@ -62,10 +62,6 @@ export const render = root => {
   const sections = []
 
   const walk = command => {
-    if (!released(command)) {
-      return
-    }
-
     sections.push(section(command))
 
     for (const child of command.commands ?? []) {
