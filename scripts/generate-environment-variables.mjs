@@ -13,5 +13,5 @@ export const render = envs => {
 }
 
 export const generate = () => {
-  writePartial('environment-variables.md', render(readData('env.reference.yaml').envs))
+  writePartial('environment-variables.md', render(readData('env.json').envs))
 }

@@ -2,7 +2,6 @@ import { createMarkdownRenderer, defineLoader } from 'vitepress'
 import type { MarkdownRenderer } from 'vitepress'
 import fs from 'node:fs'
 import { resolve } from 'node:path'
-import { load } from 'js-yaml'
 
 export interface EnvVar {
   type: string
@@ -14,6 +13,7 @@ export interface EnvVar {
   longDescription?: string
   since?: string
   deprecated?: string
+  env: string
   key: string
   md: {
     description: string
@@ -25,7 +25,7 @@ export interface EnvVar {
 declare const data: Record<string, Record<string, EnvVar>>
 export { data }
 
-const file = resolve(__dirname, './env.reference.yaml')
+const file = resolve(__dirname, './env.json')
 
 function toExampleMd(key: string, example: string): string {
   const MAX = 66
@@ -51,24 +51,17 @@ ${out.join("\n")}
 }
 
 
-function toEnv(
-  group: string,
-  key: string,
-  meta: Omit<EnvVar, 'md' | 'key'>,
-  md: MarkdownRenderer
-): EnvVar {
-  const fullKey = `WS_${group}_${key}`.toUpperCase()
-
+function toEnv(meta: Omit<EnvVar, 'md' | 'key'>, md: MarkdownRenderer): EnvVar {
   return {
     ...meta,
-    key: fullKey,
+    key: meta.env,
     md: {
       description: md.renderInline(meta.description),
       longDescription: meta.longDescription
         ? md.render(meta.longDescription)
         : undefined,
       example: meta.example
-        ? md.render(toExampleMd(fullKey, meta.example))
+        ? md.render(toExampleMd(meta.env, meta.example))
         : undefined
     }
   }
@@ -79,7 +72,7 @@ export default defineLoader({
   async load(): Promise<typeof data> {
     const md = await createMarkdownRenderer(".")
 
-    const configs = load(fs.readFileSync(file, 'utf8')) as {
+    const configs = JSON.parse(fs.readFileSync(file, 'utf8')) as {
       envs: Record<string, { name?: string, properties: Record<string, EnvVar> }>
     }
 
@@ -89,7 +82,7 @@ export default defineLoader({
       envs[group] = {}
 
       for (const [key, meta] of Object.entries(groupDef.properties)) {
-        envs[group][key] = toEnv(group, key, meta, md)
+        envs[group][key] = toEnv(meta, md)
       }
     }
 

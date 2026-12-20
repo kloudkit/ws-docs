@@ -105,6 +105,6 @@ ws-cli feature install oc
 
 # Or at boot time
 docker run \
-  -e WS_FEATURES_ADDITIONAL_FEATURES="oc talos" \
+  -e WS_FEATURES_ADDITIONAL="oc talos" \
   ghcr.io/kloudkit/workspace:v0.6.2
 ```

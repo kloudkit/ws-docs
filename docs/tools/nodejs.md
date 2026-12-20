@@ -54,7 +54,7 @@ docker run \
   ghcr.io/kloudkit/workspace:v0.6.2
 ```
 
-## Additional Node.js Versions <Badge type="info" text="since v0.8.0" />
+## Additional Node.js Versions <Badge type="info" text="since v0.8.0" /> {#additional-nodejs-versions}
 
 To install more Node.js versions when a new container starts, list them in:
 

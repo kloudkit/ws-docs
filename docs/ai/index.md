@@ -35,11 +35,11 @@ The `continue` feature's CLI is named `cn`.
 
 To install an agent when a container first starts, list its feature in this variable:
 
-- <EnvVar group="features" name="additional_features" />
+- <EnvVar group="features" name="additional" />
 
 ```sh{2}
 docker run \
-  -e WS_FEATURES_ADDITIONAL_FEATURES="codex opencode" \
+  -e WS_FEATURES_ADDITIONAL="codex opencode" \
   ghcr.io/kloudkit/workspace:v0.6.2
 ```
 

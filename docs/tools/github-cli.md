@@ -28,7 +28,7 @@ ws-cli feature install gh
 
 # Or at boot time
 docker run \
-  -e WS_FEATURES_ADDITIONAL_FEATURES="gh" \
+  -e WS_FEATURES_ADDITIONAL="gh" \
   ghcr.io/kloudkit/workspace:v0.6.2
 ```
 
@@ -43,7 +43,7 @@ Provide a GitHub personal access token:
 ```sh{2}
 docker run \
   -e WS_AUTH_GITHUB_TOKEN="<token>" \
-  -e WS_FEATURES_ADDITIONAL_FEATURES="gh" \
+  -e WS_FEATURES_ADDITIONAL="gh" \
   ghcr.io/kloudkit/workspace:v0.6.2
 ```
 

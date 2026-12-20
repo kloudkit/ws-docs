@@ -43,9 +43,9 @@ Set the store's URL, and the workspace fetches packages and artifacts from it:
 
 ```sh{2-4}
 docker run \
-  -e WS_APT_DISABLE_REPOS="*" \
+  -e WS_APT_DISABLED_REPOS="*" \
   -e WS_FEATURES_STORE_URL="http://feature-store.local:8081" \
-  -e WS_FEATURES_ADDITIONAL_FEATURES="gh terraform" \
+  -e WS_FEATURES_ADDITIONAL="gh terraform" \
   ghcr.io/kloudkit/workspace:v0.6.2
 ```
 
@@ -53,10 +53,10 @@ Replace `feature-store.local` with the host that runs the store.
 
 ::: tip
 
-Combine with `WS_APT_DISABLE_REPOS` set to `*`, as above, so APT installs nothing from outside
+Combine with `WS_APT_DISABLED_REPOS` set to `*`, as above, so APT installs nothing from outside
 the store:
 
-- <EnvVar group="apt" name="disable_repos" />
+- <EnvVar group="apt" name="disabled_repos" />
 
 Extensions, npm and pip packages and other downloads still use the network; pass
 `--skip-extensions` to leave extensions out.

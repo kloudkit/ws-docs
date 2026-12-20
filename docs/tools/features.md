@@ -26,11 +26,11 @@ Install a feature when a container first starts, or by hand in a running workspa
 
 When a container first starts, Kloud Workspace installs the *features* listed in:
 
-- <EnvVar group="features" name="additional_features" />
+- <EnvVar group="features" name="additional" />
 
 ```sh{2}
 docker run \
-  -e WS_FEATURES_ADDITIONAL_FEATURES="dotnet jupyter" \
+  -e WS_FEATURES_ADDITIONAL="dotnet jupyter" \
   ghcr.io/kloudkit/workspace:v0.6.2
 ```
 
@@ -44,7 +44,7 @@ ws-cli feature install php
 
 A feature installs into the container, not into a persistent volume, so a recreated container no longer
 has it.
-List the features you always need in `WS_FEATURES_ADDITIONAL_FEATURES` to install them on every new
+List the features you always need in `WS_FEATURES_ADDITIONAL` to install them on every new
 container.
 
 ## Find a Feature
@@ -118,7 +118,7 @@ A skip flag becomes `skip_<section>=true`:
 docker run \
   -e WS_FEATURES_DOTNET_OPTS="version=9.0" \
   -e WS_FEATURES_BUN_OPTS="skip_extensions=true;skip_completion=true" \
-  -e WS_FEATURES_ADDITIONAL_FEATURES="dotnet bun" \
+  -e WS_FEATURES_ADDITIONAL="dotnet bun" \
   ghcr.io/kloudkit/workspace:v0.6.2
 ```
 

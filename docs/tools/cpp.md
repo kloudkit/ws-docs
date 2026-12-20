@@ -23,7 +23,7 @@ ws-cli feature install cpp
 
 # Or at boot time
 docker run \
-  -e WS_FEATURES_ADDITIONAL_FEATURES="cpp" \
+  -e WS_FEATURES_ADDITIONAL="cpp" \
   ghcr.io/kloudkit/workspace:v0.6.2
 ```
 
@@ -38,7 +38,7 @@ ws-cli feature install cpp --opt version=13
 
 # Or at boot time
 docker run \
-  -e WS_FEATURES_ADDITIONAL_FEATURES="cpp" \
+  -e WS_FEATURES_ADDITIONAL="cpp" \
   -e WS_FEATURES_CPP_OPTS="version=13" \
   ghcr.io/kloudkit/workspace:v0.6.2
 ```

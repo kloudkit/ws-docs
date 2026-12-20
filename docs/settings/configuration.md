@@ -62,7 +62,6 @@ These variables hold secrets, so each one can also be read from a file, and the 
 across Docker and Kubernetes without `_FILE` companion variables:
 
 - <EnvVar group="auth" name="password" />
-- <EnvVar group="auth" name="password_hashed" />
 - <EnvVar group="auth" name="github_token" />
 - <EnvVar group="auth" name="oidc_client_secret" />
 - <EnvVar group="auth" name="oidc_cookie_secret" />

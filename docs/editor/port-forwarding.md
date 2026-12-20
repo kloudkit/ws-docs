@@ -27,6 +27,14 @@ your app.
 The workspace also drops any session cookie your app sends back in a response.
 The one exception is a port you [make public](#public-ports) on its subdomain.
 
+The proxy reaches only a server that listens on the workspace's own address.
+A server bound to `127.0.0.1` alone stays private to the workspace, so start a dev server on
+`0.0.0.0` instead:
+
+```sh
+npx vite --host 0.0.0.0
+```
+
 ## Subpath Access
 
 Subpath access is enabled by default: every published port is available at `/proxy/<port>/`.
