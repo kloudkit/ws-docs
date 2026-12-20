@@ -139,6 +139,7 @@ Call the other port on its subdomain instead.
 Make a port public to show a page, a container or a dev server to someone without a workspace
 account.
 A public port answers on its subdomain without the sign-in for as long as you keep it public.
+Its websockets do not end with a session; they close when the port stops being public.
 
 Allow public ports and set a proxy domain:
 

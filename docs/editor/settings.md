@@ -159,10 +159,14 @@ docker run \
   ghcr.io/kloudkit/workspace:v0.6.2
 ```
 
-Downloads off hides the Explorer's `Download...` action and refuses `ws-cli editor download`.
+Downloads off hides the Explorer's `Download...` action and refuses its command and
+`ws-cli editor download`.
+The editor then serves the browser only extension and editor files: workspace and home files
+answer `403`, so images of workspace files in hovers, chat and notifications stop loading.
+Previews, webviews and notebooks keep working.
 Uploads off hides the Explorer's `Upload...` action and ignores files dragged in from your
 computer.
-Neither is a data-loss control: the editor still serves workspace files to the browser.
+Neither is a data-loss control: the terminal still reads any file.
 
 While downloads are on, `ws-cli editor download` sends a file to your computer from the terminal:
 
