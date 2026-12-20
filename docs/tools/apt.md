@@ -140,7 +140,7 @@ ws-cli feature install additional-apt \
 ```
 
 The restrictions are restored when the install completes *(including on failure)*.
-Unlike `disable_restrictions`, the override applies only to this single install.
+Unlike `disabled_restrictions`, the override applies only to this single install.
 For the startup equivalent:
 
 - <EnvVar group="apt" name="restrictions_override" />
