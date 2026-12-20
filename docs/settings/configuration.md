@@ -53,7 +53,11 @@ Those are listed under [Global Variables](#global-variables).
 :::
 
 ::: tip Boolean Values
-To enable a boolean environment variable, set it to a *truthy* value, either `1` or `true`.
+Set a boolean environment variable to `1` or `true` to turn it on, and to `0` or `false` to turn it off, in any case.
+An empty value keeps the default.
+Any other value, such as `yes` or `on`, is invalid.
+Set on the container, it stops the workspace from starting and names the variable.
+Set later, such as in a shell, the command or script that reads it fails.
 :::
 
 ## Resolving Secret Values
