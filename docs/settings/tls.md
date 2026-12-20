@@ -30,7 +30,11 @@ workspaces.
 Give each workspace its own host name, such as one subdomain per workspace under that wildcard cert.
 Never serve several workspaces under different paths of one host.
 They share one browser origin, so their sign-in cookies collide and each can act on the others' pages.
-A single workspace behind a path prefix works when the proxy sends `X-Forwarded-Prefix`.
+A single workspace behind a path prefix works when the proxy strips the prefix, sends
+`X-Forwarded-Prefix` and serves the prefix root with a trailing slash *(`/ws/`)*.
+The sign-in pages and their redirects are relative, so they stay under the prefix.
+With OIDC, also set [`WS_AUTH_OIDC_REDIRECT_URL`](/editor/authentication#registering-the-workspace)
+to the callback under the prefix.
 
 ### Workspace-Managed TLS
 
