@@ -24,7 +24,7 @@ ws-cli feature install image-extras
 
 # Or at boot time
 docker run \
-  -e WS_FEATURES_ADDITIONAL_FEATURES="image-extras" \
+  -e WS_FEATURES_ADDITIONAL="image-extras" \
   ghcr.io/kloudkit/workspace:v0.6.2
 ```
 

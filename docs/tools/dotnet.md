@@ -24,7 +24,7 @@ ws-cli feature install dotnet
 
 # Or at boot time
 docker run \
-  -e WS_FEATURES_ADDITIONAL_FEATURES="dotnet" \
+  -e WS_FEATURES_ADDITIONAL="dotnet" \
   ghcr.io/kloudkit/workspace:v0.6.2
 ```
 
@@ -39,7 +39,7 @@ ws-cli feature install dotnet --opt version=9.0
 
 # Or at boot time
 docker run \
-  -e WS_FEATURES_ADDITIONAL_FEATURES="dotnet" \
+  -e WS_FEATURES_ADDITIONAL="dotnet" \
   -e WS_FEATURES_DOTNET_OPTS="version=9.0" \
   ghcr.io/kloudkit/workspace:v0.6.2
 ```

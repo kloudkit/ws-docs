@@ -19,10 +19,9 @@ To require one, set a password or connect an OpenID Connect identity provider.
 
 ## Password Authentication
 
-Set a password with one of these variables when you deploy the workspace:
+Set a password, or its Argon2 hash, with this variable when you deploy the workspace:
 
 - <EnvVar group="auth" name="password" />
-- <EnvVar group="auth" name="password_hashed" />
 
 ```sh{2}
 docker run \
@@ -48,12 +47,13 @@ $ echo -n super_duper_secret | ws-cli secrets generate login --raw
 $argon2id$v=19$m=65536,t=3,p=4$mfRoKKtjdqmC0fE73vEEfQ$tHJBsv7PlXsUYt/BgOUooS+zUJZgZcd/+/tfAY2t6Q8
 ```
 
-Then set it as `WS_AUTH_PASSWORD_HASHED` on the next container, in single quotes so the shell
-leaves its `$` signs alone:
+Then set it as `WS_AUTH_PASSWORD` on the next container, in single quotes so the shell leaves
+its `$` signs alone.
+A value that starts with `$argon2` is used as the hash; any other value is the plaintext password:
 
 ```sh{2}
 docker run \
-  -e WS_AUTH_PASSWORD_HASHED='$argon2id$v=19$m=65536,t=3,p=4$mfRoKKtjdqmC0fE73vEEfQ$tHJBsv7PlXsUYt/BgOUooS+zUJZgZcd/+/tfAY2t6Q8' \
+  -e WS_AUTH_PASSWORD='$argon2id$v=19$m=65536,t=3,p=4$mfRoKKtjdqmC0fE73vEEfQ$tHJBsv7PlXsUYt/BgOUooS+zUJZgZcd/+/tfAY2t6Q8' \
   ghcr.io/kloudkit/workspace:v0.6.2
 ```
 
@@ -66,8 +66,8 @@ convention path and leave the variable unset.
 
 ```sh{2-3}
 docker run \
-  -e WS_AUTH_PASSWORD_HASHED=file:/run/secrets/workspace/auth/password_hashed \
-  -v ./password_hashed.txt:/run/secrets/workspace/auth/password_hashed:ro \
+  -e WS_AUTH_PASSWORD=file:/run/secrets/workspace/auth/password \
+  -v ./password.txt:/run/secrets/workspace/auth/password:ro \
   ghcr.io/kloudkit/workspace:v0.6.2
 ```
 

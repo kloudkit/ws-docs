@@ -57,7 +57,7 @@ Once Sysbox is installed on the host, run the workspace with its runtime:
 ```sh{2,3}
 docker run \
   --runtime=sysbox-runc \
-  -e WS_DOCKER_ENABLE_CLIENT=1 \
+  -e WS_DOCKER_ENABLE=1 \
   ghcr.io/kloudkit/workspace:v0.6.2
 ```
 
@@ -84,7 +84,7 @@ podman run \
   --runtime /usr/bin/sysbox-runc \
   --userns=auto:size=65536 \
   --cap-add AUDIT_WRITE \
-  -e WS_DOCKER_ENABLE_CLIENT=1 \
+  -e WS_DOCKER_ENABLE=1 \
   ghcr.io/kloudkit/workspace:v0.6.2
 ```
 
@@ -100,7 +100,7 @@ Mount a volume on `/var/lib/docker`:
 docker run \
   --privileged \
   -v /var/lib/docker \
-  -e WS_DOCKER_ENABLE_CLIENT=1 \
+  -e WS_DOCKER_ENABLE=1 \
   ghcr.io/kloudkit/workspace:v0.6.2
 ```
 
@@ -184,7 +184,7 @@ spec:
     - name: workspace
       image: ghcr.io/kloudkit/workspace:v0.6.2
       env:
-        - name: WS_DOCKER_ENABLE_CLIENT
+        - name: WS_DOCKER_ENABLE
           value: "1"
       securityContext:
         privileged: true
@@ -212,7 +212,7 @@ spec:
     - name: workspace
       image: ghcr.io/kloudkit/workspace:v0.6.2
       env:
-        - name: WS_DOCKER_ENABLE_CLIENT
+        - name: WS_DOCKER_ENABLE
           value: "1"
       volumeMounts:
         - name: containers
@@ -234,7 +234,7 @@ spec:
     - name: workspace
       image: ghcr.io/kloudkit/workspace:v0.6.2
       env:
-        - name: WS_DOCKER_ENABLE_CLIENT
+        - name: WS_DOCKER_ENABLE
           value: "1"
       securityContext:
         procMount: Unmasked
@@ -394,7 +394,7 @@ Networks you create with `docker network create` keep 1500 even then.
 
 The Docker daemon inside the workspace starts only when this variable is set:
 
-- <EnvVar group="docker" name="enable_client" />
+- <EnvVar group="docker" name="enable" />
 
 It stays off when the host's socket is mounted *(see [Mount the Host Socket](#mount-the-host-socket))*.
 It also stays off, with a warning in the workspace log, when `sudo` is disabled or the workspace
@@ -410,7 +410,7 @@ Pass extra options to the daemon with either of these:
 ```sh{3,4}
 docker run \
   --privileged -v /var/lib/docker \
-  -e WS_DOCKER_ENABLE_CLIENT=1 \
+  -e WS_DOCKER_ENABLE=1 \
   -e WS_DOCKER_DAEMON_CONFIG='{"mtu": 1400}' \
   ghcr.io/kloudkit/workspace:v0.6.2
 ```
@@ -469,7 +469,7 @@ workspace can use it:
 docker run \
   --group-add=8888 \
   -v /var/run/docker.sock:/var/run/docker.sock:ro \
-  -e WS_DOCKER_ENABLE_CLIENT=1 \
+  -e WS_DOCKER_ENABLE=1 \
   ghcr.io/kloudkit/workspace:v0.6.2
 ```
 
@@ -490,7 +490,7 @@ securityContext:
 # ...
 ```
 
-With `WS_DOCKER_ENABLE_CLIENT` set, the workspace checks at startup that the socket's group ID is one of
+With `WS_DOCKER_ENABLE` set, the workspace checks at startup that the socket's group ID is one of
 your user's groups, as it is after `--group-add`.
 When it is not, the workspace log warns and names the fix: restart with `--group-add`, or give the
 `docker` group the socket's ID:
@@ -579,7 +579,7 @@ Run `sudo podman` for rootful Podman, or `podman` for rootless Podman as `kloud`
 
 ### Rootless Podman Without Sudo <Badge type="info" text="since v0.6.2" /> {#rootless-podman-without-sudo}
 
-With `WS_AUTH_DISABLE_SUDO=1`, rootless Podman maps container IDs only onto the workspace IDs
+With `WS_AUTH_SUDO_DISABLE=1`, rootless Podman maps container IDs only onto the workspace IDs
 `1001` to `65535`, so a container cannot reach the workspace's system IDs.
 That leaves containers the IDs `0` to `64535`, and an image that needs ID `65534` *(`nobody`)*, for
 example a build that runs `chown 65534`, fails.

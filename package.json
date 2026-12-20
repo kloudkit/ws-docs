@@ -2,7 +2,7 @@
   "type": "module",
   "packageManager": "pnpm@12.29.0",
   "scripts": {
-    "prebuild": "pnpm run docs:generate-dynamic",
+    "prebuild": "pnpm run docs:generate-dynamic && node ./scripts/check-env-anchors.mjs",
     "test": "node --test \"scripts/**/*.test.mjs\"",
     "build": "vitepress build",
     "docs:generate-dynamic": "node ./scripts/generate-all.mjs",

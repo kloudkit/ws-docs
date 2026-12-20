@@ -29,7 +29,7 @@ ws-cli feature install rust
 
 # Or at boot time
 docker run \
-  -e WS_FEATURES_ADDITIONAL_FEATURES="rust" \
+  -e WS_FEATURES_ADDITIONAL="rust" \
   ghcr.io/kloudkit/workspace:v0.6.2
 ```
 
@@ -53,7 +53,7 @@ rustup and Cargo live under `~/.local/rustup` and `~/.local/cargo` *(`RUSTUP_HOM
 and `$CARGO_HOME/bin` is on the `PATH`.
 `/home/kloud` is not persistent, so a recreated container loses the toolchain and anything installed with
 `cargo install`.
-Reinstall it at boot through `WS_FEATURES_ADDITIONAL_FEATURES`, as above.
+Reinstall it at boot through `WS_FEATURES_ADDITIONAL`, as above.
 
 ## Projects Below the Workspace Root
 

@@ -190,7 +190,7 @@ docker run \
 
 In trusted network environments, download certificates from *HTTP* or insecure *HTTPS* endpoints:
 
-- <EnvVar group="ca" name="additional_cert_insecure_endpoints" />
+- <EnvVar group="ca" name="additional_insecure_cert_endpoints" />
 
 ::: warning
 This variable supports both *HTTP* and *HTTPS* URLs.
@@ -203,13 +203,13 @@ For *HTTPS* URLs, certificate validation is bypassed using insecure connections.
 
 ```sh{2} [Single]
 docker run \
-  -e WS_CA_ADDITIONAL_CERT_INSECURE_ENDPOINTS="http://corp.com/ca.pem" \
+  -e WS_CA_ADDITIONAL_INSECURE_CERT_ENDPOINTS="http://corp.com/ca.pem" \
   ghcr.io/kloudkit/workspace:v0.6.2
 ```
 
 ```sh{2} [Multiple]
 docker run \
-  -e WS_CA_ADDITIONAL_CERT_INSECURE_ENDPOINTS="http://corp.com/ca.pem https://untrusted.com/root.crt" \
+  -e WS_CA_ADDITIONAL_INSECURE_CERT_ENDPOINTS="http://corp.com/ca.pem https://untrusted.com/root.crt" \
   ghcr.io/kloudkit/workspace:v0.6.2
 ```
 

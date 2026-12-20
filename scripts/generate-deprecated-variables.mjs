@@ -1,6 +1,14 @@
-import { escapePipes, readData, writePartial } from './lib.mjs'
+import { escapeHtml, escapePipes, readData, writePartial } from './lib.mjs'
 
-const cell = text => escapePipes(text.trim().replace(/\s+/g, ' '))
+const cell = text =>
+  escapePipes(
+    text
+      .trim()
+      .replace(/\s+/g, ' ')
+      .split(/(`[^`]*`)/)
+      .map((part, index) => (index % 2 ? part : escapeHtml(part)))
+      .join(''),
+  )
 
 const replacement = (use, message) => {
   if (use) {
@@ -32,5 +40,5 @@ export const render = deprecated => {
 }
 
 export const generate = () => {
-  writePartial('deprecated-variables.md', render(readData('env.reference.yaml').deprecated))
+  writePartial('deprecated-variables.md', render(readData('env.json').deprecated))
 }

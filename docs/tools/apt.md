@@ -87,7 +87,7 @@ Besides the standard sources, Kloud Workspace is set up with a range of addition
 sources, all signed with `gpg` keys.
 To disable repository sources, set:
 
-- <EnvVar group="apt" name="disable_repos" />
+- <EnvVar group="apt" name="disabled_repos" />
 
 It accepts `debian`, `additional` *(every bundled third-party source)*, or `true` to disable
 them all.
@@ -108,14 +108,14 @@ These are grouped by category:
 
 If you need to install a package that pulls in a restricted dependency, opt out with:
 
-- <EnvVar group="apt" name="disable_restrictions" />
+- <EnvVar group="apt" name="disabled_restrictions" />
 
 Lift a single category, useful for installing X11 client libraries while leaving
 mail and printing blocked:
 
 ```sh{2}
 docker run \
-  -e WS_APT_DISABLE_RESTRICTIONS="x11" \
+  -e WS_APT_DISABLED_RESTRICTIONS="x11" \
   -e WS_APT_ADDITIONAL_PACKAGES="libx11-6" \
   ghcr.io/kloudkit/workspace:v0.6.2
 ```
@@ -124,7 +124,7 @@ Lift every restriction at once with `true` *(or `*`)*:
 
 ```sh{2}
 docker run \
-  -e WS_APT_DISABLE_RESTRICTIONS=true \
+  -e WS_APT_DISABLED_RESTRICTIONS=true \
   ghcr.io/kloudkit/workspace:v0.6.2
 ```
 
@@ -140,10 +140,10 @@ ws-cli feature install additional-apt \
 ```
 
 The restrictions are restored when the install completes *(including on failure)*.
-Unlike `disable_restrictions`, the override applies only to this single install.
+Unlike `disabled_restrictions`, the override applies only to this single install.
 For the startup equivalent:
 
-- <EnvVar group="apt" name="override_restrictions" />
+- <EnvVar group="apt" name="restrictions_override" />
 
 ## Default Configurations
 
