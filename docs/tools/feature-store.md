@@ -41,7 +41,7 @@ store serves HTTPS on port `443`:
 
 ```sh{2}
 docker run -d -p 443:443 -v ./tls:/etc/zot/tls:ro \
-  ghcr.io/kloudkit/ws-feature-store:v2026.12
+  ghcr.io/kloudkit/ws-feature-store:v2026.12.21
 ```
 
 Without a certificate it serves HTTP on port `80`, for a proxy or ingress in front that
