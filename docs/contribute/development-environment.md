@@ -73,11 +73,16 @@ prek run --all-files
 
 ## Feature Store *(ws-feature-store)*
 
-The store's downloadable artifacts are listed in `src/artifacts/*.json`.
-After you change one, refresh its checksums:
+Every version the store serves is pinned in `src/store.yaml`.
+The repository's [pixi](https://pixi.sh) tasks build, collect and test it on Linux:
 
 ```sh
-./scripts/update-artifact-checksums.sh
+pixi run build
+pixi run collect
+pixi run publish --oci-layout store
+pixi run test
 ```
 
-Building the store image needs the KloudKIT signing key, so a maintainer builds and publishes it.
+`pixi run test` builds the store image and tests it with Docker, offline.
+`pixi run update` moves the KloudKIT packages to their newest releases and rewrites their
+checksums; CI runs it once a month.
