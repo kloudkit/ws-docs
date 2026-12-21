@@ -170,6 +170,24 @@ To serve the current folder and share it in one step, run `ws-cli serve current 
 While it is shared, dotfiles, folders without an `index.html` and links that leave the folder
 answer `404`.
 
+To let in only the people you give the link to, add `--token`:
+
+```sh
+ws-cli serve current --share --token
+```
+
+The command generates a token and prints each URL with `?token=` on the end.
+Opening that URL in a browser sets a session cookie and drops the token from the address, so
+the rest of the site loads.
+A request without the token, the cookie or an `Authorization: Bearer <token>` header gets `401`.
+`--token` also works without `--share` and on `ws-cli serve metrics`.
+
+To choose the token yourself, pass `--token=file:<path>` and the command reads it from the file.
+`--token=<value>` works too, but every user in the container can read it in `/proc`, so prefer
+`file:`.
+The printed URLs then carry no token, so add `?token=<token>` to the link you share or send the
+header.
+
 In the editor, right-click a port in the **Ports** view and pick **Port Visibility** >
 **Public**.
 A port you make public there stays public until you set it back to **Private**, close the port
