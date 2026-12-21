@@ -47,6 +47,39 @@ has it.
 List the features you always need in `WS_FEATURES_ADDITIONAL` to install them on every new
 container.
 
+### Where Features Come From
+
+Most features install their tools as conda packages with [pixi](https://pixi.sh), as `kloud` with no
+`sudo`.
+Each feature gets its own environment under `~/.local/pixi/envs`, and its commands are linked into
+`~/.local/pixi/bin`, which is on the `PATH`.
+The packages come from the [feature stores](/tools/feature-store#point-the-workspace-at-it) in
+`WS_FEATURES_STORES`, or from the public `conda-forge` channel when none is set.
+A feature whose environment already exists skips the install, so its tools keep working while a store
+is down.
+
+A version line the channels do not carry fails the install with a message that names the package
+and the channels *(e.g. `dotnet 8.0.*`)*.
+At boot, a failed `WS_FEATURES_ADDITIONAL` install stops the startup when
+[`WS_STARTUP_FAIL_ON_ERROR`](/settings/autoload-scripts#when-a-script-fails) is set.
+
+npm and pip features, `tshark` and `additional-apt` install from the internet, store or not.
+
+### Features from the Stores
+
+A store can carry features the image does not ship, each as a `ws-feature-<name>` package that holds
+its playbook.
+When no local playbook has the name, `ws-cli feature install` installs the package from the stores
+and runs the playbook inside it:
+
+```sh
+ws-cli feature install my-tool
+```
+
+A local playbook, built-in or in `~/.ws/features.d`, always wins over a store package, and `--root`
+searches only its own directory.
+Features install from a store package only when `WS_FEATURES_STORES` is set.
+
 ## Find a Feature
 
 `ws-cli` lists the features you can install and the options each one takes:
@@ -58,7 +91,17 @@ ws-cli feature info dotnet
 
 - **`feature list`:** every feature by name, marking your own and overridden playbooks.
 - **`feature info <name>`:** the feature's description and its options with their defaults, skip options included.
-- **`feature store`:** the artifacts in the configured [feature store](/tools/feature-store).
+- **`feature store`:** each configured [feature store](/tools/feature-store) and whether it answers.
+
+Add `--store` to `feature list` or `feature info` to include the features only the stores carry,
+tagged `store`:
+
+```sh
+ws-cli feature list --store
+ws-cli feature info my-tool --store
+```
+
+When the stores cannot be read, `feature list --store` warns and still lists the local features.
 
 The built-in playbooks are in the `/usr/share/workspace/features.d` directory.
 
@@ -68,14 +111,13 @@ Some playbooks accept options, and `ws-cli feature info` lists each one with its
 
 ```text
   Options
-  version          10.0
-  skip_repository  false
+  version  10.0
 ```
 
 Pass a different value with the `--opt` flag *(equivalent to Ansible's `--extra-vars`)*, zero or more times:
 
 ```sh
-ws-cli feature install dotnet --opt version=9.0
+ws-cli feature install dotnet --opt version=11.0
 ```
 
 ### Skipping Sections
@@ -85,7 +127,7 @@ enable a vendor APT repository.
 Skip any of these with the matching flag; the tool itself still installs:
 
 ```sh
-ws-cli feature install bun --skip-extensions --skip-completion
+ws-cli feature install bun --skip-extensions
 ```
 
 | Flag                | Skips                            |
@@ -99,10 +141,10 @@ Passing `--opt skip_extensions=true` does the same as `--skip-extensions`.
 
 ::: warning
 
-`--skip-repository` skips enabling the vendor APT repository the package install
-then reads from.
+`--skip-repository` applies only to `php` with no [feature store](/tools/feature-store) set, the one
+install that still enables a vendor APT repository.
 
-Use it only when the package is already present or mirrored through a [feature store](/tools/feature-store).
+Use it only when the PHP packages are already present or reachable through another APT source.
 
 :::
 
@@ -116,9 +158,9 @@ A skip flag becomes `skip_<section>=true`:
 
 ```sh{2,3}
 docker run \
-  -e WS_FEATURES_DOTNET_OPTS="version=9.0" \
-  -e WS_FEATURES_BUN_OPTS="skip_extensions=true;skip_completion=true" \
-  -e WS_FEATURES_ADDITIONAL="dotnet bun" \
+  -e WS_FEATURES_DOTNET_OPTS="version=11.0" \
+  -e WS_FEATURES_CPP_OPTS="version=15;skip_extensions=true" \
+  -e WS_FEATURES_ADDITIONAL="dotnet cpp" \
   ghcr.io/kloudkit/workspace:v0.6.2
 ```
 
@@ -183,7 +225,10 @@ command.
 To suggest a feature or contribute one, see the [contribution guide](/contribute/).
 :::
 
-A ✅ in the **Store** column marks a feature the [feature store](/tools/feature-store) carries.
+A ✅ in the **Store** column marks a feature whose tools install entirely from a
+[feature store](/tools/feature-store).
+`conan` and `dagger` take `cmake` and the `dagger` CLI from the store, and need the internet for
+their pip packages.
 
 | Feature                                     | Description                                |   Since   | Store |
 | ------------------------------------------- | ------------------------------------------ | :-------: | :---: |
@@ -195,13 +240,13 @@ A ✅ in the **Store** column marks a feature the [feature store](/tools/feature
 | `continue`                                  | cn CLI and continue extension              | *v0.0.21* |       |
 | [**`cpp →`**](/tools/cpp)                   | C++ and related tools                      |           |   ✅   |
 | `dagger`                                    | dagger.io CLI and SDK                      |           |       |
-| `doctl`                                     | DigitalOcean CLI                           | *v0.2.0*  |       |
+| `doctl`                                     | DigitalOcean CLI                           | *v0.2.0*  |   ✅   |
 | [**`dotnet →`**](/tools/dotnet)             | .NET SDK, runtime, and ASP.NET Core        |           |   ✅   |
 | `gcloud`                                    | Google Cloud CLI for GCP                   |           |   ✅   |
 | [**`gh →`**](/tools/github-cli)             | GitHub CLI                                 |           |   ✅   |
 | `glab`                                      | GitLab CLI                                 | *v0.2.0*  |   ✅   |
 | `helm-extras`                               | Helm plugins and related extensions        | *v0.2.0*  |   ✅   |
-| [**`image-extras →`**](/tools/image-extras) | syft, grype, dive, osv-scanner             | *v0.3.0*  |       |
+| [**`image-extras →`**](/tools/image-extras) | syft, grype, dive, osv-scanner             | *v0.3.0*  |   ✅   |
 | `jf`                                        | JFrog CLI                                  |           |   ✅   |
 | `jupyter`                                   | Jupyter packages and related extensions    |           |       |
 | `oc`                                        | OpenShift CLI                              | *v0.2.0*  |   ✅   |
@@ -209,14 +254,15 @@ A ✅ in the **Store** column marks a feature the [feature store](/tools/feature
 | `php`                                       | PHP and related extensions                 |           |   ✅   |
 | `rclone`                                    | rclone CLI                                 |           |   ✅   |
 | `restic`                                    | Restic CLI                                 |           |   ✅   |
-| [**`rust →`**](/tools/rust)                 | Rust and Cargo                             |           |       |
+| [**`rust →`**](/tools/rust)                 | Rust and Cargo                             |           |   ✅   |
 | `snyk`                                      | Snyk CLI and related extension             | *v0.0.20* |       |
 | `sops`                                      | SOPS CLI                                   | *v0.0.21* |   ✅   |
 | `talos`                                     | Talos CLI                                  |           |   ✅   |
 | `terraform`                                 | Terraform packages and related extensions  |           |   ✅   |
-| `tshark`                                    | Wireshark terminal CLI                     | *v0.3.0*  |   ✅   |
+| `tshark`                                    | Wireshark terminal CLI                     | *v0.3.0*  |       |
 
 ## Feature Store
 
-To install features from a mirror on your own network instead of from each vendor, run a
-[feature store](/tools/feature-store) and point the workspace at it.
+To install features from a mirror on your own network instead of from `conda-forge` and each vendor,
+run a [feature store](/tools/feature-store) and
+[point the workspace at it](/tools/feature-store#point-the-workspace-at-it).

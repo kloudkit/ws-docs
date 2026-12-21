@@ -46,7 +46,8 @@ dive ghcr.io/kloudkit/workspace:dev
 
 ## What's Included
 
-The `image-extras` feature installs four CLIs to `/usr/local/bin`:
+The `image-extras` feature installs four CLIs with [pixi](/tools/features#where-features-come-from), linked into
+`~/.local/pixi/bin`:
 
 - **[`syft`](https://github.com/anchore/syft):** Generate a Software Bill of Materials *(SBOM)*
   for a container image, directory, or filesystem.
