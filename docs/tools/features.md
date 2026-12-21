@@ -49,8 +49,9 @@ container.
 
 ### Where Features Come From
 
-Most features install their tools as conda packages with [pixi](https://pixi.sh), as `kloud` with no
-`sudo`.
+Most features install their tools as conda packages with [pixi](https://pixi.sh).
+The pixi step runs as `kloud` with no `sudo`; completions and VS Code extensions still need it, so
+only `gh`, `glab`, `rclone`, `sops`, `gcloud` and `dotnet` install fully without `sudo`.
 Each feature gets its own environment under `~/.local/pixi/envs`, and its commands are linked into
 `~/.local/pixi/bin`, which is on the `PATH`.
 The packages come from the [feature stores](/tools/feature-store#point-the-workspace-at-it) in

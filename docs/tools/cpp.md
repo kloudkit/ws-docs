@@ -48,6 +48,15 @@ Supported versions are **14** *(default)*, **15** and **16**, the lines the
 Without a store, other lines install from `conda-forge` when it has them.
 The unversioned `gcc` and `g++` commands run the version you picked.
 
+One version installs at a time, into `~/.local/pixi/envs/cpp`, and a later install is skipped while that
+environment exists.
+To switch versions, remove it first:
+
+```sh
+pixi global uninstall cpp
+ws-cli feature install cpp --opt version=15
+```
+
 ## Conda's Toolchain
 
 The feature installs GCC from conda with [pixi](/tools/features#where-features-come-from), into
