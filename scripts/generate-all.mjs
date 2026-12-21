@@ -6,7 +6,7 @@ const generators = [
   'environment-variables',
   'extensions',
   'fonts',
-  'fs-manifest',
+  'fs-store',
   'changelog',
 ]
 
