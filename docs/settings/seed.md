@@ -72,7 +72,7 @@ The path under the source maps directly onto the root filesystem:
 ```
 
 A home file therefore lives at `seed.d/home/kloud/<path>`, not at the source root.
-Bare files are copied as they are, with mode `644` *(new directories `744`)*, and never written
+Bare files are copied as they are, with mode `644` *(new directories `755`)*, and never written
 if the destination already exists, unless [forced](#write-if-absent-and-force).
 Files the image already ships, such as `~/.gitconfig`, are skipped for that reason.
 
