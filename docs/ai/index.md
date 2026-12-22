@@ -1,6 +1,8 @@
 ---
 description: "The AI coding agents Kloud Workspace ships or installs on demand, and how they use the workspace's own tools."
 see:
+  - name: Agent Instructions
+    link: /ai/instructions
   - name: MCP Server
     link: /ai/mcp
   - name: Claude Code
@@ -79,3 +81,6 @@ volume.
 Every agent runs inside the workspace container, so it can run the preinstalled CLI tools and `ws-cli`
 in a terminal, as you do.
 To give an agent the workspace's own tools as tool calls, register the [MCP server](/ai/mcp).
+
+Each agent also starts with a short description of the workspace, and you can add to it: see
+[Agent Instructions](/ai/instructions).

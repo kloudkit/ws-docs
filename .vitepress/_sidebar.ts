@@ -38,6 +38,7 @@ export default {
       text: 'AI',
       items: [
         { text: 'Overview', link: '/ai/' },
+        { text: 'Agent Instructions', link: '/ai/instructions' },
         { text: 'MCP Server', link: '/ai/mcp' },
         { text: 'Claude Code', link: '/ai/claude-code' },
       ]
