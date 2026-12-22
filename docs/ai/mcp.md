@@ -88,20 +88,33 @@ the startup log shows a warning.
 
 ## Connect an Agent
 
-Registration is manual.
-Each agent reads the token from `WS_AI_MCP_TOKEN` when it starts, so no config file holds its value:
+When the shared server runs, startup registers it as `ws` with Claude Code, Codex, OpenCode and Copilot CLI.
+Each agent reads the token from `WS_AI_MCP_TOKEN` when it starts, so no config file holds its value.
+
+Startup writes these entries in every new container:
 
 ::: code-group
 
-```sh [Claude Code]
-claude mcp add-json --scope user ws \
-  '{"type": "http", "url": "http://127.0.0.1:7180/", "headers": {"Authorization": "Bearer ${WS_AI_MCP_TOKEN}"}}'
+```json [Claude Code: ~/.claude.json]
+{
+  "mcpServers": {
+    "ws": {
+      "type": "http",
+      "url": "http://127.0.0.1:7180/",
+      "headers": {
+        "Authorization": "Bearer ${WS_AI_MCP_TOKEN}"
+      }
+    }
+  }
+}
 ```
 
 ```toml [Codex: ~/.codex/config.toml]
+# >>> ws >>>
 [mcp_servers.ws]
 url = "http://127.0.0.1:7180/"
 bearer_token_env_var = "WS_AI_MCP_TOKEN"
+# <<< ws <<<
 ```
 
 ```json [OpenCode: ~/.config/opencode/opencode.json]
@@ -136,15 +149,20 @@ bearer_token_env_var = "WS_AI_MCP_TOKEN"
 
 :::
 
-The single quotes keep the shell from expanding `${WS_AI_MCP_TOKEN}`, so Claude Code saves the variable
-name, not the token.
-`--scope user` registers the server for every project.
+The URL follows `WS_AI_MCP_PORT`.
+Startup changes only the `ws` entry and keeps your own servers and settings.
+Codex's entry sits in a marked block at the end of `~/.codex/config.toml`.
+
+A file that does not parse is left alone, with a warning in the startup log.
+So is a Codex config that already has its own `[mcp_servers.ws]` table: remove it to let startup write
+the entry.
+
+Set `WS_AI_SYNC_DISABLE` to stop the registration.
+Startup then removes the `ws` entries it wrote earlier.
 
 Start the agent where `WS_AI_MCP_TOKEN` is set.
 Without it, Claude Code reports a missing variable, Codex skips the server and OpenCode reports that the
 server needs authentication.
-
-Change `7180` when you set `WS_AI_MCP_PORT`.
 
 ## Serve One Agent over Stdio
 
@@ -167,6 +185,10 @@ codex mcp add ws -- ws-cli serve mcp --stdio
 
 Any other MCP client that can start a stdio command can use the same command, `ws-cli serve mcp --stdio`.
 
+Use stdio when the shared server is off.
+When it runs, startup writes its own `ws` entry over a stdio one, except in Codex, where it leaves your
+table and warns.
+
 ::: warning Add --stdio to an Older Registration
 Before v0.8.0, `ws-cli serve mcp` served stdio by default.
 It now starts an HTTP server, so an agent registered with `ws-cli serve mcp` no longer connects.
@@ -180,7 +202,8 @@ Register `ws-cli`, not the `ws` shortcut.
 
 ## Keep the Registration
 
-Both agents save the registration under `/home/kloud`: Claude Code in `~/.claude.json`, Codex in
+Startup registers the shared server in every new container, but not a stdio registration.
+Both agents save that under `/home/kloud`: Claude Code in `~/.claude.json`, Codex in
 `~/.codex/config.toml`.
 `/home/kloud` is lost when the container is recreated, apart from `~/.ws` when it is on a volume
 *(see [Storage](/editor/storage))*.
@@ -194,7 +217,7 @@ seeds:
   ~/.claude.json:
     op: merge
     force: true
-    content: '{"mcpServers": {"ws": {"type": "http", "url": "http://127.0.0.1:7180/", "headers": {"Authorization": "Bearer ${WS_AI_MCP_TOKEN}"}}}}'
+    content: '{"mcpServers": {"ws": {"type": "stdio", "command": "ws-cli", "args": ["serve", "mcp", "--stdio"]}}}'
 ```
 
 Add the entry to your seed manifest, `~/.ws/seed.d/.seed.yaml` by default, and keep `~/.ws` on a volume.
