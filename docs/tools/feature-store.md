@@ -129,7 +129,7 @@ repository.
 
 Store or not, these install over the internet:
 
-- npm and pip features: `codex`, `continue`, `opencode`, `snyk`, `jupyter`, the `conan` CLI and
+- npm and pip features: `codex`, `continue`, `snyk`, `jupyter`, the `conan` CLI and
   the `dagger` SDK;
 - `tshark` and `additional-apt`, from APT;
 - VS Code extensions; pass `--skip-extensions` to leave them out.

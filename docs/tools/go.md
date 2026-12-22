@@ -57,10 +57,7 @@ Kloud Workspace ships these Go tools, all precompiled and on `$PATH`:
 - **dlv:** Delve debugger for Go.
 - **gopls:** The official Go language server, which provides the IDE features.
 - **staticcheck:** Static analysis and linting.
-- **gomodifytags:** Modify struct field tags *(add, remove, clear)*.
-- **gotests:** Generate table-driven tests from function signatures.
 - **impl:** Generate method stubs for implementing interfaces.
-- **go-outline:** Extract a JSON representation of the declarations in a Go source file.
 - **goplay:** Run Go snippets in the Go Playground from the editor.
 
 ## VS Code Integration

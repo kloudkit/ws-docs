@@ -251,7 +251,6 @@ their pip packages.
 | `jf`                                        | JFrog CLI                                  |           |   ✅   |
 | `jupyter`                                   | Jupyter packages and related extensions    |           |       |
 | `oc`                                        | OpenShift CLI                              | *v0.2.0*  |   ✅   |
-| `opencode`                                  | OpenCode CLI and related extension         | *v0.1.1*  |       |
 | `php`                                       | PHP and related extensions                 |           |   ✅   |
 | `rclone`                                    | rclone CLI                                 |           |   ✅   |
 | `restic`                                    | Restic CLI                                 |           |   ✅   |

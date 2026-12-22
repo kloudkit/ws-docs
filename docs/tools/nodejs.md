@@ -1,5 +1,5 @@
 ---
-description: "Kloud Workspace ships Node.js with npm, pnpm and yarn, keeps global packages under ~/.local/npm, and installs extra global packages when a new container starts."
+description: "Kloud Workspace ships Node.js with npm and pnpm, keeps global packages under ~/.local/npm, and installs extra global packages when a new container starts."
 see:
   - name: Tools Overview
     link: /tools/overview
@@ -20,7 +20,7 @@ see:
 Kloud Workspace ships a Node.js toolchain that is ready to use:
 
 - The **Node.js** runtime *(see [Tools Overview](/tools/overview) for the version)*.
-- The `npm`, `pnpm` and `yarn` package managers.
+- The `npm` and `pnpm` package managers.
 - Global packages and their commands under `~/.local/npm`, with `~/.local/npm/bin` on `PATH`.
 - Global packages installed from an environment variable when a new container starts.
 - The active Node.js version in the terminal prompt.

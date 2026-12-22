@@ -13,20 +13,20 @@ see:
 
 ![AI](/icons/ai.svg){.doc-image width=160px}
 
-Kloud Workspace ships one AI coding agent, installs three more on demand, and serves its own tools to
+Kloud Workspace ships two AI coding agents, installs two more on demand, and serves its own tools to
 any of them.
 
 ## Agents
 
-Claude Code is preinstalled.
-Codex, Continue and OpenCode are opt-in [features](/tools/features).
+Claude Code and OpenCode are preinstalled.
+Codex and Continue are opt-in [features](/tools/features).
 
 | Agent                                | Availability           | CLI                        | VS Code Extension       |
 | ------------------------------------ | ---------------------- | -------------------------- | ----------------------- |
 | [**Claude Code →**](/ai/claude-code) | Preinstalled           | `claude`                   | `Anthropic.claude-code` |
 | Codex                                | `codex` *(feature)*    | `@openai/codex` *(npm)*    |                         |
 | Continue                             | `continue` *(feature)* | `@continuedev/cli` *(npm)* | `Continue.continue`     |
-| OpenCode                             | `opencode` *(feature)* | `@opencode/cli` *(npm)*    | `sst-dev.opencode`      |
+| OpenCode                             | Preinstalled           | `opencode`                 | `sst-dev.opencode`      |
 
 The `codex` feature also sets up `zsh` completion for the `codex` command.
 The `continue` feature's CLI is named `cn`.
@@ -39,7 +39,7 @@ To install an agent when a container first starts, list its feature in this vari
 
 ```sh{2}
 docker run \
-  -e WS_FEATURES_ADDITIONAL="codex opencode" \
+  -e WS_FEATURES_ADDITIONAL="codex continue" \
   ghcr.io/kloudkit/workspace:v0.6.2
 ```
 
@@ -49,8 +49,8 @@ To add one to a running workspace, run `ws-cli feature install`:
 ws-cli feature install codex
 ```
 
-These features download their CLI from the npm registry, and Continue and OpenCode download their
-VS Code extension too.
+These features download their CLI from the npm registry, and Continue downloads its VS Code extension
+too.
 The [feature store](/tools/feature-store) does not carry them, so installing one needs
 network access.
 
