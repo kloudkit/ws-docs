@@ -17,16 +17,17 @@ see:
 Install [features](/tools/features) from a store on your own network instead of from each vendor's
 repository or download site.
 
-Some features need packages from third-party repositories *(e.g. `dotnet`, `gcloud`, `php`)* or
-binary releases *(e.g. `gh`, `sops`, `terraform`)*.
-By default, the workspace fetches each of them from its vendor at install time.
-The [ws-feature-store](https://github.com/kloudkit/ws-feature-store) image serves those packages
+Most features install their tools as conda packages with [pixi](https://pixi.sh), by default from
+the public `conda-forge` channel.
+A few *(e.g. `cloudflared`, `doctl`, `php`)* download from their vendor instead.
+The [ws-feature-store](https://github.com/kloudkit/ws-feature-store) image serves all of them
 from one place.
 
 ::: warning
 Store images built after `v2026.11.06` are package registries that Kloud Workspace `v0.7` and
 earlier cannot read.
-Those workspaces use the [APT store](#apt-store): `v2026.11.06` or `latest`.
+Those workspaces read only the APT store image, `v2026.11.06` or `latest`, through
+`WS_FEATURES_STORE_URL`.
 :::
 
 ## Run a Feature Store
@@ -54,6 +55,84 @@ From any machine with [pixi](https://pixi.sh), this installs `gh` from the store
 ```sh
 pixi global install -c oci://<host>/kloudkit -c oci://<host>/conda-forge gh
 ```
+
+## Install Features from the Stores <Badge type="info" text="since v0.8.0" /> {#install-features-from-the-stores}
+
+Point workspaces at one or more stores, and features install their packages from them instead of
+from `conda-forge` or each vendor.
+
+### Point the Workspace at It
+
+List the stores' channels, in priority order, in:
+
+- <EnvVar group="features" name="stores" />
+
+```sh{2-3}
+docker run \
+  -e WS_FEATURES_STORES="oci://fs.internal/kloudkit oci://fs.internal/conda-forge" \
+  -e WS_FEATURES_ADDITIONAL="gh terraform" \
+  ghcr.io/kloudkit/workspace:v0.6.2
+```
+
+Replace `fs.internal` with the host that runs the store.
+At startup the workspace writes the list into `default-channels` in `/etc/pixi/config.toml`.
+Channel priority is strict: the first channel that has a package supplies it, and later channels
+never offer another version of it.
+A list with an entry that is not an `oci://` URL is ignored, with a warning in the startup log.
+
+pixi trusts the system certificates, so a store signed by your own CA needs that CA
+[trusted in the workspace](/settings/tls#enterprise-ca-custom-certificates).
+
+### Sign In to a Private Store
+
+A store that refuses anonymous reads takes credentials from a rattler authentication file, JSON
+keyed by host:
+
+- <EnvVar group="features" name="stores_credentials" />
+
+```json
+{
+  "fs.internal": {
+    "BasicHTTP": {
+      "username": "reader",
+      "password": "<password>"
+    }
+  }
+}
+```
+
+At startup the workspace copies it to `/run/workspace/rattler-auth.json` *(mode `0600`)*, which
+`RATTLER_AUTH_FILE` names, so the secret never lands on a volume.
+A credentials file the workspace cannot read leaves a warning in the startup log.
+
+### Check the Stores
+
+To list the configured channels and whether each registry answers, run:
+
+```sh
+ws-cli feature store
+```
+
+A registry answers when `https://<host>/v2/` replies within 5 seconds, with `200` or `401`.
+
+A store can also carry features the image does not ship; see
+[Features from the Stores](/tools/features#features-from-the-stores).
+
+### Without a Store
+
+With `WS_FEATURES_STORES` unset, features install from `conda-forge` over the internet.
+`cloudflared`, `doctl`, `dagger`, `talos`, `helm-extras` and `php` have packages only in the store's
+`kloudkit` channel, so they keep their vendor install: a download, or for `php` the vendor's APT
+repository.
+
+### What Still Needs the Internet
+
+Store or not, these install over the internet:
+
+- npm and pip features: `codex`, `continue`, `opencode`, `snyk`, `jupyter`, the `conan` CLI and
+  the `dagger` SDK;
+- `tshark` and `additional-apt`, from APT;
+- VS Code extensions; pass `--skip-extensions` to leave them out.
 
 ## What the Store Carries
 
@@ -133,64 +212,3 @@ Each release carries the date it was built:
 - **`vYYYY.MM.DD`:** a dated release *(e.g. `v2026.12.21`)*.
 - **`vYYYY.MM`:** a monthly release *(e.g. `v2026.12`)*.
 - **`latest`:** the APT store `v2026.11.06`, for Kloud Workspace `v0.7` and earlier.
-
-## APT Store
-
-Kloud Workspace `v0.7` and earlier install features from the APT store, a static-asset server
-that listens on port `80`.
-Run it on a host the workspace can reach, here published on port `8081`:
-
-```sh{2}
-docker run -p 8081:80 \
-  ghcr.io/kloudkit/ws-feature-store:v2026.11.06
-```
-
-Browse `http://<host>:8081/manifest.json` to confirm the store is live.
-
-### Point the Workspace at It
-
-Set the store's URL, and the workspace fetches packages and artifacts from it:
-
-- <EnvVar group="features" name="store_url" />
-
-```sh{2-4}
-docker run \
-  -e WS_APT_DISABLED_REPOS="*" \
-  -e WS_FEATURES_STORE_URL="http://feature-store.local:8081" \
-  -e WS_FEATURES_ADDITIONAL="gh terraform" \
-  ghcr.io/kloudkit/workspace:v0.6.2
-```
-
-Replace `feature-store.local` with the host that runs the store.
-
-::: tip
-
-Combine with `WS_APT_DISABLED_REPOS` set to `*`, as above, so APT installs nothing from outside
-the store:
-
-- <EnvVar group="apt" name="disabled_repos" />
-
-Extensions, npm and pip packages and other downloads still use the network; pass
-`--skip-extensions` to leave extensions out.
-
-:::
-
-To list what the configured store carries, run:
-
-```sh
-ws-cli feature store
-```
-
-The **Store** column in [Available Features](/tools/features#available-features) marks the features the
-store carries.
-
-### Drift Resolution
-
-When the workspace image and the feature store are built at different times, their Debian
-package versions can differ.
-At install time the workspace pins or upgrades packages to close the gap where it can; when it
-cannot, the install fails.
-When the store is older than the image or cannot satisfy it, set this variable to `true` to turn a
-disabled `debian.sources` back on for that install:
-
-- <EnvVar group="features" name="store_allow_fallback" />

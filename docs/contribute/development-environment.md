@@ -84,5 +84,7 @@ pixi run test
 ```
 
 `pixi run test` builds the store image and tests it with Docker, offline.
+To try a build in a workspace, run the image as in [Run a Feature Store](/tools/feature-store#run-a-feature-store)
+and list its channels in [`WS_FEATURES_STORES`](/tools/feature-store#point-the-workspace-at-it).
 `pixi run update` moves the KloudKIT packages to their newest releases and rewrites their
 checksums; CI runs it once a month.

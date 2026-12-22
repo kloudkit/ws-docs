@@ -32,7 +32,8 @@ docker run \
   ghcr.io/kloudkit/workspace:v0.6.2
 ```
 
-The `gh` feature is available from the [feature store](/tools/feature-store).
+The `gh` feature installs with [pixi](/tools/features#where-features-come-from), from a
+[feature store](/tools/feature-store) when one is set.
 
 ## Sign In with a Token
 
