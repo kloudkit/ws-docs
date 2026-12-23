@@ -21,6 +21,18 @@ const optionsTable = options => {
   return rows.join('\n')
 }
 
+const guideBlock = guide => {
+  const text = guide
+    .split(/(^```[\s\S]*?^```$)/m)
+    .map((part, index) => (index % 2 ? part : part.replace(/^#+ (.+)$/gm, '**$1**')))
+    .join('')
+
+  return ['::: details Guide', '', text.trim(), '', ':::'].join('\n')
+}
+
+const outputBlock = output =>
+  ['::: code-group', '```text [Output]', output.trimEnd(), '```', ':::'].join('\n')
+
 export const section = command => {
   const badges = []
 
@@ -53,6 +65,14 @@ export const section = command => {
 
   if (command.example) {
     lines.push('```sh', command.example, '```', '')
+  }
+
+  if (command.output) {
+    lines.push(outputBlock(command.output), '')
+  }
+
+  if (command.guide) {
+    lines.push(guideBlock(command.guide), '')
   }
 
   return lines.join('\n').trimEnd()
