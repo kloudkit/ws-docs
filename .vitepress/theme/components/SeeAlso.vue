@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { useData } from 'vitepress'
+import { useData, withBase } from 'vitepress'
 
 const { frontmatter } = useData()
 </script>
@@ -13,7 +13,7 @@ const { frontmatter } = useData()
         <a
           class="see-also-link"
           :class="{'vp-external-link-icon': target === '_blank'}"
-          :href="link"
+          :href="withBase(link)"
           :target="target ?? '_self'"
           v-text="name" />
       </li>

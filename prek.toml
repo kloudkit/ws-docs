@@ -33,7 +33,7 @@ rev = "v1.37.1"
 
 [[repos.hooks]]
 id = "yamllint"
-exclude = '^(\.vitepress/data/(commands|fs-store)\.yaml|pnpm-lock\.yaml)$'
+exclude = '^(\.vitepress/data/(stable/)?(commands|fs-store)\.yaml|pnpm-lock\.yaml)$'
 
 [[repos]]
 repo = "https://github.com/igorshubovych/markdownlint-cli"
@@ -41,3 +41,4 @@ rev = "v0.47.0"
 
 [[repos.hooks]]
 id = "markdownlint"
+exclude = '^docs/v[^/]+/partials/'

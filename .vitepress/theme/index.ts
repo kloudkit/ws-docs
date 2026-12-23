@@ -5,8 +5,11 @@ import DockerIcon     from './components/DockerIcon.vue'
 import EnvVar         from './components/EnvVar.vue'
 import EnvVarSection  from './components/EnvVarSection.vue'
 import Home           from './components/Home.vue'
+import MissingPage    from './components/MissingPage.vue'
 import RepoStars      from './components/RepoStars.vue'
 import SeeAlso        from './components/SeeAlso.vue'
+import VersionBanner  from './components/VersionBanner.vue'
+import VersionMenu    from './components/VersionMenu.vue'
 import './styles.css'
 import './variables.css'
 import '@catppuccin/vitepress/theme/frappe/teal.css'
@@ -26,6 +29,8 @@ export default {
   Layout: () => {
     return h(DefaultTheme.Layout, null, {
       'aside-outline-after': () => h(SeeAlso),
+      'doc-before': () => h(Fragment, null, [h(MissingPage), h(VersionBanner)]),
+      'home-hero-before': () => h(VersionBanner, { class: 'home' }),
       'home-features-after': () => h(Home),
       'nav-bar-content-after': () => h(Fragment, null, [h(DockerIcon), h(RepoStars)])
     })
@@ -33,5 +38,6 @@ export default {
   enhanceApp({ app, router, siteData }) {
     app.component('EnvVar', EnvVar)
     app.component('EnvVarSection', EnvVarSection)
+    app.component('VersionMenu', VersionMenu)
   }
 } satisfies Theme

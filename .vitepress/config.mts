@@ -2,10 +2,20 @@ import { defineConfig, type HeadConfig } from 'vitepress'
 import italicSmallRenderer from './_italicSmallRenderer'
 import llmstxt from 'vitepress-plugin-llms'
 import nav from './_nav'
-import sidebar from './_sidebar'
+import nextSidebar from './_sidebar'
+import { fromRoot, version } from '../scripts/version.mjs'
+import { pathToFileURL } from 'node:url'
 
 const title = 'Kloud Workspace'
 const hostname = 'https://ws.kloudkit.com'
+const siteUrl = hostname + version.base
+const isStable = version.name === 'stable'
+const isNext = version.name === 'next'
+
+const releasedSidebar = async () =>
+  (await import(pathToFileURL(fromRoot(version.data, 'sidebar.ts')).href)).default
+
+const sidebar = isNext ? nextSidebar : await releasedSidebar()
 const description = '🔋 A batteries-included pre-configured development workspace inside a Docker container'
 
 const publisher = {
@@ -18,7 +28,7 @@ const publisher = {
 const website = {
   '@type': 'WebSite',
   name: title,
-  url: `${hostname}/`,
+  url: siteUrl,
   publisher,
 }
 
@@ -27,13 +37,14 @@ export default defineConfig({
   description,
   appearance: 'force-dark',
   cleanUrls: true,
-  lastUpdated: true,
-  srcDir: './docs',
+  lastUpdated: isNext,
+  base: version.base,
+  srcDir: version.docs,
+  outDir: version.outDir,
+  cacheDir: `.vitepress/cache/${version.name}`,
   srcExclude: ['partials/**'],
 
-  sitemap: {
-    hostname
-  },
+  sitemap: isStable ? { hostname } : undefined,
 
   head: [
     ['meta', { name: 'theme-color', content: '#303446' }],
@@ -56,7 +67,7 @@ export default defineConfig({
       pageData.frontmatter.description ||
       description
     const url =
-      `${hostname}/` +
+      siteUrl +
       pageData.relativePath.replace(/(index)?\.md$/, '').replace(/\/$/, '')
     const modified = pageData.lastUpdated
       ? new Date(pageData.lastUpdated).toISOString()
@@ -79,7 +90,7 @@ export default defineConfig({
                 '@type': 'SoftwareApplication',
                 name: title,
                 description,
-                url: `${hostname}/`,
+                url: siteUrl,
                 image: `${hostname}/og-image.png`,
                 applicationCategory: 'DeveloperApplication',
                 operatingSystem: 'Linux (Docker)',
@@ -116,6 +127,8 @@ export default defineConfig({
   themeConfig: {
     nav,
     sidebar,
+    version: version.name,
+    release: version.release,
 
     logo: '/logo-nav.svg',
 
@@ -124,7 +137,7 @@ export default defineConfig({
     search: { provider: 'local' },
 
     editLink: {
-      pattern: 'https://github.com/kloudkit/ws-docs/edit/main/docs/:path',
+      pattern: 'https://github.com/kloudkit/ws-docs/edit/main/' + version.docs + '/:path',
       text: 'Edit this page on GitHub'
     },
 
@@ -155,6 +168,8 @@ export default defineConfig({
   },
 
   vite: {
+    publicDir: fromRoot('docs/public'),
+
     plugins: [
       llmstxt({
         title,

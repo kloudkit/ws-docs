@@ -31,6 +31,8 @@ docker run -p 8088:80 ghcr.io/kloudkit/ws-docs
 
 Then open `http://localhost:8088` in your browser.
 
+The image holds the stable docs only.
+
 On a network that pulls from your own mirrors, point the docs at them when the container starts:
 
 ```sh
@@ -56,6 +58,39 @@ Browsers keep the site's scripts for up to 3 days, so a changed value can take t
 
 The rewrite rules are written to `/var/cache/nginx` at startup.
 With `--read-only`, mount writable `/var/cache/nginx` and `/var/run` *(e.g. `--tmpfs /var/cache/nginx --tmpfs /var/run`)*.
+
+### Versions
+
+The site serves these versions, all built from `main` on every push:
+
+| Version  | Address    | Pages          | Data                      | Sidebar                             |
+| -------- | ---------- | -------------- | ------------------------- | ----------------------------------- |
+| `stable` | `/`        | `docs/stable/` | `.vitepress/data/stable/` | `.vitepress/data/stable/sidebar.ts` |
+| `next`   | `/next/`   | `docs/next/`   | `.vitepress/data/`        | `.vitepress/_sidebar.ts`            |
+| `vX.Y.Z` | `/vX.Y.Z/` | `docs/vX.Y.Z/` | `.vitepress/data/vX.Y.Z/` | `.vitepress/data/vX.Y.Z/sidebar.ts` |
+
+They share the theme, the scripts and `docs/public/`.
+An archived version keeps its generated tables as committed partials, and only `env.json` as data.
+
+- Document unreleased changes in `docs/next/`.
+- Fix the released docs in `docs/stable/`, and in `docs/next/` too when the fix still applies there.
+- Leave `docs/vX.Y.Z/` alone, except to fix what breaks its build. To stop serving a version, delete its two folders.
+- Keep an image in `docs/public/` while any version uses it.
+- Run `pnpm docs:dev` for `next` and `pnpm docs:dev:stable` for `stable`.
+
+When a workspace version ships, copy `next` over `stable`:
+
+```sh
+pnpm docs:release 0.8.0
+```
+
+It keeps the previous `stable` as `docs/vX.Y.Z/`, freezes its tables and takes the data from the `ws-meta` tag of that version.
+It stops if a fix exists only in `stable`.
+For a patch release, when `docs/next/` already describes the version after it, add `--data-only` to keep the stable pages.
+
+The offline image, `ghcr.io/kloudkit/ws-docs`, holds `stable` only.
+It is tagged `latest` and with the workspace version it describes, such as `v0.8.0`.
+CI publishes it when that version first reaches `main`, and refreshes it monthly.
 
 ## Issues & Project Management
 

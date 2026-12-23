@@ -13,8 +13,7 @@
   "regexManagers": [
     {
       "fileMatch": [
-        "^\\.vitepress\\/.*\\.(?:vue|ts|mts)$",
-        "^docs\\/.*\\.md$",
+        "^docs\\/next\\/.*\\.md$",
         "^README\\.md$"
       ],
       "matchStrings": [
@@ -33,7 +32,7 @@
       "versioningTemplate": "semver"
     },
     {
-      "fileMatch": [ "^docs\\/.*\\.md$" ],
+      "fileMatch": [ "^docs\\/(?:next|stable)\\/.*\\.md$" ],
       "matchStrings": [
         "(?<depName>ghcr\\.io\\/kloudkit\\/ws-feature-store):(?<currentValue>v\\d{4}\\.\\d{2}(?:\\.\\d{2})?)"
       ],

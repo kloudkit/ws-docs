@@ -2,6 +2,7 @@
 import { data as envData } from '../../data/envs.data'
 import type { EnvVar } from '../../data/envs.data'
 import { computed } from 'vue'
+import { withBase } from 'vitepress'
 
 const DELIMITER_LABELS: Record<string, string> = {
   ' ': 'space',
@@ -57,7 +58,7 @@ const delimiterLabel = computed(() =>
 
   <div v-if="env.example" v-html="env.md.example" />
 
-  <a v-if="env.reference" :href="env.reference">
+  <a v-if="env.reference" :href="withBase(env.reference)">
     <strong>Read More →</strong>
   </a>
 </template>

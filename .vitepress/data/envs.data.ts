@@ -1,7 +1,7 @@
 import { createMarkdownRenderer, defineLoader } from 'vitepress'
 import type { MarkdownRenderer } from 'vitepress'
 import fs from 'node:fs'
-import { resolve } from 'node:path'
+import { fromRoot, version } from '../../scripts/version.mjs'
 
 export interface EnvVar {
   type: string
@@ -25,7 +25,7 @@ export interface EnvVar {
 declare const data: Record<string, Record<string, EnvVar>>
 export { data }
 
-const file = resolve(__dirname, './env.json')
+const file = fromRoot(version.data, 'env.json')
 
 function toExampleMd(key: string, example: string): string {
   const MAX = 66
@@ -70,7 +70,7 @@ function toEnv(meta: Omit<EnvVar, 'md' | 'key'>, md: MarkdownRenderer): EnvVar {
 export default defineLoader({
   watch: [file],
   async load(): Promise<typeof data> {
-    const md = await createMarkdownRenderer(".")
+    const md = await createMarkdownRenderer(".", {}, version.base)
 
     const configs = JSON.parse(fs.readFileSync(file, 'utf8')) as {
       envs: Record<string, { name?: string, properties: Record<string, EnvVar> }>

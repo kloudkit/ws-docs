@@ -1,7 +1,17 @@
+<script setup lang="ts">
+import NavBadge from './NavBadge.vue'
+import { github } from '../icons'
+import { useSite } from '../versions'
+
+const site = useSite()
+</script>
+
 <template>
-  <a alt="GitHub repository" href="https://github.com/kloudkit/ws-meta">
-    <img style="margin-left: 15px"
-      alt="Stars Badge"
-      src="https://img.shields.io/github/stars/kloudkit?style=for-the-badge&logo=github&logoColor=c6d0f5&labelColor=414559&color=yellow">
-  </a>
+  <NavBadge
+    v-if="site?.stars"
+    :icon="github"
+    :value="site.stars"
+    label="Stars"
+    link="https://github.com/kloudkit/ws-meta"
+  />
 </template>

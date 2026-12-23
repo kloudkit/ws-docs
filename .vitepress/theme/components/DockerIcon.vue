@@ -1,14 +1,20 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import { useData, withBase } from 'vitepress'
+import NavBadge from './NavBadge.vue'
+import { docker } from '../icons'
 
-const image = "ghcr.io/kloudkit/workspace:v0.6.2"
+const { theme } = useData()
 
-const tag = computed(() => image.split(":")[1])
+const tag = computed(() => (theme.value.version === 'next' ? 'dev' : `v${theme.value.release}`))
 </script>
 
 <template>
-  <a alt="Docker Repo" href="https://github.com/orgs/kloudkit/packages/container/package/workspace">
-    <img style="margin-left: 15px" alt="Docker Badge"
-      :src="`https://img.shields.io/badge/${tag}-a?style=for-the-badge&logo=docker&logoColor=c6d0f5&label=docker&labelColor=414559&color=ef9f76`">
-  </a>
+  <NavBadge
+    :icon="docker"
+    :link="withBase('/changelog')"
+    :title="`ghcr.io/kloudkit/workspace:${tag}`"
+    :value="tag"
+    label="Docker"
+  />
 </template>
