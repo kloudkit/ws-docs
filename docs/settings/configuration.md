@@ -122,8 +122,8 @@ containers:
 :::
 
 ::: tip
-To see where a value came from, run `ws-cli show env` with its dotted key, such as
-`ws-cli show env server.port` for `WS_SERVER_PORT`.
+To see where a value came from, run `ws-cli config show` with its dotted key, such as
+`ws-cli config show server.port` for `WS_SERVER_PORT`.
 The source reads `process` *(the environment)*, `file` *(a `file:` path)*, `mount`
 *(the `/run/secrets/workspace` convention)*, `alias` *(a deprecated name)* or `declared`
 *(the default)*.

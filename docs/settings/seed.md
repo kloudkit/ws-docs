@@ -308,7 +308,7 @@ A write into `~/.ws/{startup.d,ca.d,session.d,features.d}` is allowed and logs a
 seed your own startup scripts.
 Bare files are written with mode `644`, so give a script `mode: "0o755"` in the manifest to make it
 executable.
-Write the `0o` prefix: `"0755"` is read as decimal and rejected.
+Write the `0o` prefix: a mode without it, such as `"0755"`, is rejected.
 
 :::
 
@@ -328,7 +328,7 @@ ws-cli seed apply --force
 ws-cli seed apply ~/.ssh/config
 
 # List the resolved plan
-ws-cli seed ls
+ws-cli seed list
 ```
 
 A named destination matches its entry regardless of `~`, `$HOME` or absolute form, and a name with

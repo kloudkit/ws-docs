@@ -5,14 +5,14 @@ import { render } from './generate-mcp-tools.mjs'
 const root = {
   commands: [
     {
-      name: 'ws-cli show',
+      name: 'ws-cli config',
       since: '0.1.0',
       commands: [
         {
-          name: 'ws-cli show env',
+          name: 'ws-cli config show',
           since: '0.1.0',
           description: 'Resolve a setting by its dotted key. Prints its source.',
-          mcp: { name: 'show_env', access: 'read' },
+          mcp: { name: 'config_show', access: 'read' },
         },
       ],
     },
@@ -21,10 +21,10 @@ const root = {
       since: '0.1.0',
       commands: [
         {
-          name: 'ws-cli feature store',
+          name: 'ws-cli feature stores',
           since: '0.1.0',
           description: 'List the artifacts | in the store.',
-          mcp: { name: 'feature_store', access: 'read', when: ['features.store_url'] },
+          mcp: { name: 'feature_stores', access: 'read', when: ['features.stores'] },
         },
         {
           name: 'ws-cli feature open',
@@ -41,8 +41,8 @@ const root = {
 test('lists read tools by name with their group and first sentence', () => {
   const { read } = render(root)
 
-  assert.ok(read.includes('| `show` | `show_env` | Resolve a setting by its dotted key |'))
-  assert.ok(read.indexOf('feature_store') < read.indexOf('show_env'))
+  assert.ok(read.includes('| `config` | `config_show` | Resolve a setting by its dotted key |'))
+  assert.ok(read.indexOf('config_show') < read.indexOf('feature_stores'))
 })
 
 test('puts write tools in their own table', () => {
@@ -55,7 +55,7 @@ test('puts write tools in their own table', () => {
 test('names the variable a conditional tool needs and escapes pipes', () => {
   const { read } = render(root)
 
-  assert.ok(read.includes('List the artifacts \\| in the store *(only with `WS_FEATURES_STORE_URL` set)*'))
+  assert.ok(read.includes('List the artifacts \\| in the store *(only with `WS_FEATURES_STORES` set)*'))
 })
 
 test('skips commands without a tool', () => {

@@ -20,7 +20,7 @@ see:
 
 `ws-cli` groups the workspace's helper commands, to:
 
-- Inspect the running workspace *(`info`, `show`)* and read its logs *(`logs`)*.
+- Inspect the running workspace *(`info`, `config`)* and read its logs *(`logs`)*.
 - Install [features](/tools/features) *(`feature`)*.
 - Share and list the workspace's [ports](/editor/port-forwarding) *(`port`)*.
 - Manage [secrets](/settings/secrets), [seed](/settings/seed) content and configuration templates
@@ -31,7 +31,7 @@ see:
 The startup scripts call most of them, and all of them work in your terminal:
 
 ```sh
-ws-cli info version --all
+ws-cli info version
 ```
 
 ## The `ws` Shortcut

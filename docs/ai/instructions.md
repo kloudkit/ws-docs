@@ -65,7 +65,7 @@ In a container with one volume and a proxy domain, it looks like this:
 You are in a Docker container: Debian GNU/Linux 13 (trixie), x86_64.
 It is not the user's computer: `localhost`, paths and volumes are the container's own, and its IP is 172.17.0.2.
 
-- **`ws-cli`:** inspects this workspace with `info`, `show`, `logs` and `port list`.
+- **`ws-cli`:** inspects this workspace with `info`, `config`, `logs` and `port list`.
 - **Install:** check `ws-cli feature list` first, then use `sudo apt`, `uv tool` or `npm -g`.
 - **Persistent.** Everything else is lost on recreate, including installs and the rest of `~`:
   - `/workspace`: the user's projects

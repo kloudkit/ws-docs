@@ -43,7 +43,7 @@ Generate the hash with `ws-cli` in a terminal of any running workspace, replacin
 `super_duper_secret` with your password:
 
 ```sh
-$ echo -n super_duper_secret | ws-cli secrets generate login --raw
+$ echo -n super_duper_secret | ws-cli secrets hash-password --raw
 $argon2id$v=19$m=65536,t=3,p=4$mfRoKKtjdqmC0fE73vEEfQ$tHJBsv7PlXsUYt/BgOUooS+zUJZgZcd/+/tfAY2t6Q8
 ```
 

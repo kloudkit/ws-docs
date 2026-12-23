@@ -87,19 +87,19 @@ Features install from a store package only when `WS_FEATURES_STORES` is set.
 
 ```sh
 ws-cli feature list
-ws-cli feature info dotnet
+ws-cli feature show dotnet
 ```
 
 - **`feature list`:** every feature by name, marking your own and overridden playbooks.
-- **`feature info <name>`:** the feature's description and its options with their defaults, skip options included.
-- **`feature store`:** each configured [feature store](/tools/feature-store) and whether it answers.
+- **`feature show <name>`:** the feature's description and its options with their defaults, skip options included.
+- **`feature stores`:** each configured [feature store](/tools/feature-store) and whether it answers.
 
-Add `--store` to `feature list` or `feature info` to include the features only the stores carry,
+Add `--store` to `feature list` or `feature show` to include the features only the stores carry,
 tagged `store`:
 
 ```sh
 ws-cli feature list --store
-ws-cli feature info my-tool --store
+ws-cli feature show my-tool --store
 ```
 
 When the stores cannot be read, `feature list --store` warns and still lists the local features.
@@ -108,7 +108,7 @@ The built-in playbooks are in the `/usr/share/workspace/features.d` directory.
 
 ## Optional Variables
 
-Some playbooks accept options, and `ws-cli feature info` lists each one with its default:
+Some playbooks accept options, and `ws-cli feature show` lists each one with its default:
 
 ```text
   Options
@@ -137,7 +137,7 @@ ws-cli feature install bun --skip-extensions
 | `--skip-completion` | Shell completion setup           |
 | `--skip-repository` | Vendor APT repository enablement |
 
-`ws-cli feature info` lists the sections a feature has as `skip_*` options, each `false` by default.
+`ws-cli feature show` lists the sections a feature has as `skip_*` options, each `false` by default.
 Passing `--opt skip_extensions=true` does the same as `--skip-extensions`.
 
 ::: warning
@@ -176,8 +176,8 @@ so you can override a shipped feature by dropping a same-named playbook there.
 Scaffold a starting playbook with `ws-cli feature new` and redirect it into place.
 Keep `hosts: workspace` and `gather_facts: false` unchanged, then extend the
 `tasks:` block.
-Declare the options your playbook accepts under `vars:`, and `ws-cli feature info` lists each one with its default.
-A variable whose name starts with `_` stays internal: `feature info` does not list it.
+Declare the options your playbook accepts under `vars:`, and `ws-cli feature show` lists each one with its default.
+A variable whose name starts with `_` stays internal: `feature show` does not list it.
 
 ::: code-group
 

@@ -110,7 +110,7 @@ A credentials file the workspace cannot read leaves a warning in the startup log
 To list the configured channels and whether each registry answers, run:
 
 ```sh
-ws-cli feature store
+ws-cli feature stores
 ```
 
 A registry answers when `https://<host>/v2/` replies within 5 seconds, with `200` or `401`.

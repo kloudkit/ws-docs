@@ -166,14 +166,14 @@ terminal.
 
 ![Sharing port 8000 until Ctrl+C](/editor/port-forwarding/port-share.gif)
 
-To serve the current folder and share it in one step, run `ws-cli serve current --share`.
+To serve the current folder and share it in one step, run `ws-cli serve dir --share`.
 While it is shared, dotfiles, folders without an `index.html` and links that leave the folder
 answer `404`.
 
 To let in only the people you give the link to, add `--token`:
 
 ```sh
-ws-cli serve current --share --token
+ws-cli serve dir --share --token
 ```
 
 The command generates a token and prints each URL with `?token=` on the end.
@@ -199,7 +199,7 @@ of them private.
 
 `ws-cli port list` shows the listening ports, which are public, their URLs and their state in
 the **Ports** view.
-`ws-cli port clear` closes the ports in the **Ports** view whose process has exited.
+`ws-cli port prune` closes the ports in the **Ports** view whose process has exited.
 
 Every port is private again when the workspace restarts.
 The workspace never shares its own port, and public ports log each change in the workspace

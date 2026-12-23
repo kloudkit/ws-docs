@@ -225,13 +225,13 @@ Add the entry to your seed manifest, `~/.ws/seed.d/.seed.yaml` by default, and k
 ## Tools
 
 Each tool runs one `ws-cli` command and returns its output.
-A tool is named after its command path, joined with `_`: `ws-cli show env` is the tool `show_env`.
+A tool is named after its command path, joined with `_`: `ws-cli config show` is the tool `config_show`.
 
 By default the server lists only tools that read:
 
 <!--@include: ../partials/mcp-read-tools.md-->
 
-`show_env` never returns the value of a secret setting: it shows `<redacted>` in its place.
+`config_show` never returns the value of a secret setting: it shows `<redacted>` in its place.
 That includes `WS_AI_MCP_TOKEN`.
 
 The `editor_*` tools act on the browser editor, so they fail when the agent runs in an SSH session:
@@ -279,11 +279,11 @@ To serve fewer tools, name the ones to keep in this variable:
 Each entry is a group or a tool name from the tables above.
 The default, `*`, serves every tool.
 
-To serve the `info` and `editor` groups and the single tool `show_env`:
+To serve the `info` and `editor` groups and the single tool `config_show`:
 
 ```sh{2}
 docker run \
-  -e WS_AI_MCP_TOOLS="info,show_env,editor" \
+  -e WS_AI_MCP_TOOLS="info,config_show,editor" \
   ghcr.io/kloudkit/workspace:v0.6.2
 ```
 
