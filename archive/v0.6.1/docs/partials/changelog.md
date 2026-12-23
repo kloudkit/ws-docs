@@ -1,6 +1,4 @@
-# Changelog
-
-## [0.6.1] — 2026-11-08
+## [0.6.1] - 2026-11-08
 
 ### Added
 
@@ -26,7 +24,7 @@
 
 - ⬆️ Bump ws-cli to `7438ab3`
 
-## [0.6.0] — 2026-11-05
+## [0.6.0] - 2026-11-05
 
 ### Added
 
@@ -62,7 +60,7 @@
 
 - 🔒 Refuse `/\` and control characters in login return targets, closing an open redirect *(ws-server)*
 
-## [0.5.4] — 2026-11-03
+## [0.5.4] - 2026-11-03
 
 ### Changed
 
@@ -76,7 +74,7 @@
 - ⬆️ Bump ansible-core to 2.22.0
 - ⬆️ Bump claude-code to 2.1.317, uv to 0.13.7, buildx to 0.38.1, compose to 5.7.0, helm to 4.3.1 and starship to 1.27.0
 
-## [0.5.3] — 2026-11-01
+## [0.5.3] - 2026-11-01
 
 ### Added
 
@@ -110,7 +108,7 @@
 - 🏠 Own `~/.ws` for `kloud` when it is a mounted volume *(#782)*
 - 🧷 Render a `&` in `WS_AUTH_OIDC_FORBIDDEN_MESSAGE` literally
 
-## [0.5.2] — 2026-10-07
+## [0.5.2] - 2026-10-07
 
 ### Breaking
 
@@ -139,7 +137,7 @@
 - 🔐 Fix startup feature installs and `WS_NPM_ADDITIONAL_PACKAGES` failing TLS behind a custom root CA *(#777)*
 - 🤖 Point Renovate at the features.d playbook pins
 
-## [0.5.1] — 2026-10-05
+## [0.5.1] - 2026-10-05
 
 ### Dependencies
 
@@ -153,7 +151,7 @@
 - 📋 Bump go-task to 3.54.0
 - ⚡ Bump ws-cli to Go 1.27.1 and its latest modules
 
-## [0.5.0] — 2026-10-05
+## [0.5.0] - 2026-10-05
 
 ### Breaking
 
@@ -207,7 +205,7 @@
 - 🛡️ Trust custom CAs in git, cargo & aws via CA-bundle env vars
 - 🐋 Install `docker compose`/`buildx` from upstream releases *(#724)*
 
-## [0.4.0] — 2026-06-23
+## [0.4.0] - 2026-06-23
 
 ### Breaking
 
@@ -245,7 +243,7 @@
 - 🐛 Fixed renovate syntax
 - 🐛 Own proxy-domain {{port}} prefix in startup, reject wildcards
 
-## [0.3.0] — 2026-06-01
+## [0.3.0] - 2026-06-01
 
 ### Added
 
@@ -293,13 +291,13 @@
 - ⬆️ Bump `ws-cli`
 - ⬆️ Bump `ansible-core` to `v2.21.0`
 
-## [0.2.1] — 2026-05-05
+## [0.2.1] - 2026-05-05
 
 ### Dependencies
 
 - ⬆️ Bump `kubectl`
 
-## [0.2.0] — 2026-04-27
+## [0.2.0] - 2026-04-27
 
 ### Added
 

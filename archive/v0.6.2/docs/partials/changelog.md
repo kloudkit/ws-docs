@@ -1,6 +1,65 @@
-# Changelog
+## [0.6.2] - 2026-12-01
 
-## [0.6.0] — 2026-11-05
+### Added
+
+- ✨ Harden public ports and move to VS Code 1.148 *(#884)*
+- ✨ Run Docker and Podman nested in the workspace *(#883)*
+- ✨ Add `WS_SERVER_PROXY_ALLOW_PUBLIC` for public ports *(#860)*
+- ✨ Add the `ai` env group for the `ws-cli` MCP server *(#859)*
+- ✨ Add prek beside pre-commit in the image
+
+### Breaking
+
+- 💥 Slim the image with zstd layers and dpkg path excludes *(#882)*
+
+### Changed
+
+- ♻️ Use testshed 0.0.26 helpers in the tests
+
+### Dependencies
+
+- ⬆️ Bump `ws-server` and `ws-cli` for public ports *(#881)*
+
+### Fixed
+
+- 🐛 Resolve ws-cli's positional since markers on release
+
+### Performance
+
+- ⚡️ Copy ws-server right before the extensions install
+- ⚡️ Stamp the manifest last, pin ws-server by digest, move to prek *(#843)*
+
+### Removed
+
+- 🔥 Drop asset and manifest asserts ws-server's component tier holds
+
+## [0.6.1] - 2026-11-08
+
+### Added
+
+- ✨ Download a file or a zipped folder through the browser with `ws-cli editor download` *(ws-cli, ws-server)*
+- ✨ Reveal a file in the Explorer with `ws-cli editor reveal` *(ws-cli, ws-server)*
+- ✨ Open an editor terminal with `ws-cli editor terminal` *(ws-cli, ws-server)*
+- ✨ Open a file in a centered overlay with `ws-cli editor open --modal` *(ws-cli, ws-server)*
+
+### Fixed
+
+- 🐛 Keep the user `settings.json` when `WS_EDITOR_SETTINGS_OVERRIDE` holds invalid JSON
+- 🐛 Warn when `WS_EDITOR_SETTINGS_OVERRIDE_FILE` or `WS_EDITOR_SETTINGS_MERGE_FILE` is missing
+- 🐛 Install clippy with the Rust feature, so rust-analyzer's checks run
+- 🐛 Start the cloudflared tunnel after `ws feature install cloudflared` in a running workspace
+- 🐛 Fix `ws-cli feature store`, which returned 404 *(ws-cli)*
+- 🐛 Correct seven variable descriptions and the dead docs links in the env reference
+
+### Security
+
+- 🔒 Stop the container when a built-in startup script fails under `WS_STARTUP_FAIL_ON_ERROR`, not run on with sudo
+
+### Dependencies
+
+- ⬆️ Bump ws-cli to `7438ab3`
+
+## [0.6.0] - 2026-11-05
 
 ### Added
 
@@ -36,7 +95,7 @@
 
 - 🔒 Refuse `/\` and control characters in login return targets, closing an open redirect *(ws-server)*
 
-## [0.5.4] — 2026-11-03
+## [0.5.4] - 2026-11-03
 
 ### Changed
 
@@ -50,7 +109,7 @@
 - ⬆️ Bump ansible-core to 2.22.0
 - ⬆️ Bump claude-code to 2.1.317, uv to 0.13.7, buildx to 0.38.1, compose to 5.7.0, helm to 4.3.1 and starship to 1.27.0
 
-## [0.5.3] — 2026-11-01
+## [0.5.3] - 2026-11-01
 
 ### Added
 
@@ -84,7 +143,7 @@
 - 🏠 Own `~/.ws` for `kloud` when it is a mounted volume *(#782)*
 - 🧷 Render a `&` in `WS_AUTH_OIDC_FORBIDDEN_MESSAGE` literally
 
-## [0.5.2] — 2026-10-07
+## [0.5.2] - 2026-10-07
 
 ### Breaking
 
@@ -113,7 +172,7 @@
 - 🔐 Fix startup feature installs and `WS_NPM_ADDITIONAL_PACKAGES` failing TLS behind a custom root CA *(#777)*
 - 🤖 Point Renovate at the features.d playbook pins
 
-## [0.5.1] — 2026-10-05
+## [0.5.1] - 2026-10-05
 
 ### Dependencies
 
@@ -127,7 +186,7 @@
 - 📋 Bump go-task to 3.54.0
 - ⚡ Bump ws-cli to Go 1.27.1 and its latest modules
 
-## [0.5.0] — 2026-10-05
+## [0.5.0] - 2026-10-05
 
 ### Breaking
 
@@ -181,7 +240,7 @@
 - 🛡️ Trust custom CAs in git, cargo & aws via CA-bundle env vars
 - 🐋 Install `docker compose`/`buildx` from upstream releases *(#724)*
 
-## [0.4.0] — 2026-06-23
+## [0.4.0] - 2026-06-23
 
 ### Breaking
 
@@ -219,7 +278,7 @@
 - 🐛 Fixed renovate syntax
 - 🐛 Own proxy-domain {{port}} prefix in startup, reject wildcards
 
-## [0.3.0] — 2026-06-01
+## [0.3.0] - 2026-06-01
 
 ### Added
 
@@ -267,13 +326,13 @@
 - ⬆️ Bump `ws-cli`
 - ⬆️ Bump `ansible-core` to `v2.21.0`
 
-## [0.2.1] — 2026-05-05
+## [0.2.1] - 2026-05-05
 
 ### Dependencies
 
 - ⬆️ Bump `kubectl`
 
-## [0.2.0] — 2026-04-27
+## [0.2.0] - 2026-04-27
 
 ### Added
 

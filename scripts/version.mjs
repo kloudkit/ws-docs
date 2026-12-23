@@ -48,6 +48,7 @@ export const select = (name = 'next', archive = archived()) => {
       base: `/${name}/`,
       data: `${ARCHIVE}/${name}/data`,
       docs: `${ARCHIVE}/${name}/docs`,
+      frozen: true,
       label: name,
       outDir: `.vitepress/dist-${name}`,
       release: name.slice(1),

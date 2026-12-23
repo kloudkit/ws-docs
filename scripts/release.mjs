@@ -79,6 +79,35 @@ const markdown = dir =>
     .filter(name => name.endsWith('.md'))
     .map(name => join(dir, name))
 
+export const unusedPartials = (names, pages) =>
+  names.filter(name => !pages.some(text => text.includes(`partials/${name}`)))
+
+const freeze = target => {
+  const partials = resolve(ROOT, 'stable/docs/partials')
+  const frozen = join(target, 'docs/partials')
+
+  execFileSync('node', ['scripts/generate-all.mjs'], {
+    cwd: ROOT,
+    env: { ...process.env, DOCS_VERSION: 'stable' },
+  })
+
+  const generated = fs.readFileSync(join(partials, '.gitignore'), 'utf8').split('\n').filter(Boolean)
+
+  for (const name of generated) {
+    fs.copyFileSync(join(partials, name), join(frozen, name))
+  }
+
+  const pages = markdown(join(target, 'docs')).map(file => fs.readFileSync(file, 'utf8'))
+
+  for (const name of ['.gitignore', ...unusedPartials(generated, pages)]) {
+    fs.rmSync(join(frozen, name))
+  }
+
+  for (const name of fs.readdirSync(join(target, 'data')).filter(name => name !== 'env.json')) {
+    fs.rmSync(join(target, 'data', name))
+  }
+}
+
 const archiveStable = previous => {
   const target = resolve(ROOT, ARCHIVE, `v${previous}`)
 
@@ -91,6 +120,8 @@ const archiveStable = previous => {
       fs.cpSync(resolve(ROOT, file), resolve(target, relative('stable', file)))
     }
   }
+
+  freeze(target)
 }
 
 const replacePages = () => {

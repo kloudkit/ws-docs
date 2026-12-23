@@ -1,3 +1,5 @@
+import { version } from './version.mjs'
+
 const generators = [
   'dependencies',
   'deprecated-variables',
@@ -10,7 +12,7 @@ const generators = [
   'changelog',
 ]
 
-for (const name of generators) {
+for (const name of version.frozen ? [] : generators) {
   const { generate } = await import(`./generate-${name}.mjs`)
 
   generate()

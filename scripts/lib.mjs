@@ -17,7 +17,7 @@ export const readData = name => {
 }
 
 export const writePartial = (name, text, note) => {
-  fs.writeFileSync(resolve(ROOT, version.docs, 'partials', name), text)
+  fs.writeFileSync(resolve(ROOT, version.docs, 'partials', name), `${text.trimEnd()}\n`)
   console.log(`✔ ${version.docs}/partials/${name} updated${note ? ` (${note})` : ''}`)
 }
 

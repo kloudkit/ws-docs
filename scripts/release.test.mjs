@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { dataFiles, parse, pin, stableOnly } from './release.mjs'
+import { dataFiles, parse, pin, stableOnly, unusedPartials } from './release.mjs'
 
 test('takes a version with or without the v', () => {
   assert.equal(parse(['v0.8.0']).version, '0.8.0')
@@ -37,4 +37,10 @@ test('pins the workspace image only', () => {
     pin('ghcr.io/kloudkit/workspace:v0.6.2 ghcr.io/kloudkit/ws-feature-store:v2026.12.21', '0.8.0'),
     'ghcr.io/kloudkit/workspace:v0.8.0 ghcr.io/kloudkit/ws-feature-store:v2026.12.21',
   )
+})
+
+test('finds the partials no page includes', () => {
+  const pages = ['<!-- @include: ../partials/fonts.md -->', 'text']
+
+  assert.deepEqual(unusedPartials(['fonts.md', 'fs-store.md'], pages), ['fs-store.md'])
 })
