@@ -16,8 +16,7 @@ onMounted(async () => {
     v-if="stars"
     :icon="github"
     :value="stars"
-    color="#dfb317"
-    label="stars"
+    label="Stars"
     link="https://github.com/kloudkit/ws-meta"
   />
 </template>

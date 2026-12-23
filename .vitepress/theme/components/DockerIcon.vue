@@ -15,7 +15,6 @@ const tag = computed(() => (theme.value.version === 'next' ? 'dev' : `v${theme.v
     :link="withBase('/changelog')"
     :title="`ghcr.io/kloudkit/workspace:${tag}`"
     :value="tag"
-    color="#ef9f76"
-    label="docker"
+    label="Docker"
   />
 </template>
