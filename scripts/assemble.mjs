@@ -6,6 +6,12 @@ const SITE = fromRoot('.vitepress/site')
 const STARS = 'https://img.shields.io/github/stars/kloudkit.json'
 const [next, stable, ...archive] = all()
 
+const pagesOf = outDir =>
+  fs.readdirSync(fromRoot(outDir), { recursive: true })
+    .filter(file => file.endsWith('.html') && file !== '404.html')
+    .map(file => file.replace(/(^|\/)index\.html$/, '$1').replace(/\.html$/, ''))
+    .sort()
+
 const fetchStars = async () => {
   try {
     const response = await fetch(STARS, { signal: AbortSignal.timeout(10_000) })
@@ -20,7 +26,7 @@ const fetchStars = async () => {
 const stars = await fetchStars()
 const versions = [[next, stable], archive]
   .filter(group => group.length)
-  .map(group => group.map(({ label, base }) => ({ label, path: base })))
+  .map(group => group.map(({ label, base, outDir }) => ({ label, path: base, pages: pagesOf(outDir) })))
 
 fs.rmSync(SITE, { recursive: true, force: true })
 

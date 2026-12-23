@@ -1,21 +1,16 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
 import NavBadge from './NavBadge.vue'
 import { github } from '../icons'
-import { loadSite } from '../versions'
+import { useSite } from '../versions'
 
-const stars = ref<string>()
-
-onMounted(async () => {
-  stars.value = (await loadSite())?.stars
-})
+const site = useSite()
 </script>
 
 <template>
   <NavBadge
-    v-if="stars"
+    v-if="site?.stars"
     :icon="github"
-    :value="stars"
+    :value="site.stars"
     label="Stars"
     link="https://github.com/kloudkit/ws-meta"
   />

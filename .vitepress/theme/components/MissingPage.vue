@@ -1,24 +1,26 @@
 <script setup lang="ts">
-import { onMounted, ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useData, useRoute } from 'vitepress'
-import { takeMissingPage } from '../versions'
+import { missingPage, useSite } from '../versions'
 
-const { theme } = useData()
+const { site: { value: { base } }, theme } = useData()
 const route = useRoute()
-const missing = ref<ReturnType<typeof takeMissingPage>>(null)
+const site = useSite()
+const left = ref(false)
 
-onMounted(() => {
-  missing.value = takeMissingPage()
-})
+const from = computed(() =>
+  site.value && !left.value && missingPage(site.value.versions.flat(), base, document.referrer)
+    ? document.referrer
+    : undefined)
 
 watch(() => route.path, () => {
-  missing.value = null
+  left.value = true
 })
 </script>
 
 <template>
-  <div v-if="missing" class="version-notice" role="status">
-    The {{ theme.version }} docs have no "{{ missing.title }}" page.
-    <a :href="missing.url" target="_self">Go back to it</a>
+  <div v-if="from" class="version-notice" role="status">
+    The {{ theme.version }} docs do not have the page you came from.
+    <a :href="from" target="_self">Go back to it</a>
   </div>
 </template>

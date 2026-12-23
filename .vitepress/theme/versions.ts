@@ -1,61 +1,59 @@
-import { useData, useRoute } from 'vitepress'
+import { onMounted, shallowRef } from 'vue'
+import { useData } from 'vitepress'
 
 export interface Version {
   label: string
+  pages: string[]
   path: string
 }
 
-export interface Site {
+interface Site {
   stars?: string
   versions: Version[][]
 }
 
-interface MissingPage {
-  title: string
-  url: string
-}
+const FALLBACK = 'pages/'
 
-const KEY = 'ws-docs-missing-page'
+const site = shallowRef<Site>()
 
-let site: Promise<Site | null> | undefined
+let request: Promise<void> | undefined
 
-const fetchSite = async (): Promise<Site | null> => {
+const load = async () => {
   const response = await fetch('/site.json', { cache: 'no-cache' }).catch(() => null)
 
-  return response?.ok ? response.json().catch(() => null) : null
+  if (response?.ok) {
+    site.value = await response.json().catch(() => undefined)
+  }
 }
 
-export const loadSite = () => (site ??= fetchSite())
+export const useSite = () => {
+  onMounted(() => (request ??= load()))
 
-export const useVersions = () => {
-  const { page, site } = useData()
-  const route = useRoute()
+  return site
+}
 
-  const pageIn = (root: string) => root + route.path.slice(site.value.base.length)
+export const useVersionLink = () => {
+  const { hash, page } = useData()
 
-  const open = async (root: string) => {
-    const target = pageIn(root)
-    const response = await fetch(target, { method: 'HEAD' }).catch(() => null)
+  return ({ pages, path }: Version) => {
+    const current = page.value.relativePath.replace(/(^|\/)index\.md$/, '$1').replace(/\.md$/, '')
 
-    if (response?.ok) {
-      location.href = target + location.hash
-      return
-    }
+    return location.origin + path + (pages.includes(current) ? current + hash.value : FALLBACK)
+  }
+}
 
-    if (!page.value.isNotFound) {
-      sessionStorage.setItem(KEY, JSON.stringify({ title: page.value.title, url: location.href }))
-    }
+export const missingPage = (versions: Version[], base: string, from: string) => {
+  const { origin, pathname } = from ? new URL(from) : location
+  const to = versions.find(({ path }) => path === base)
+  const source = versions
+    .filter(({ path }) => pathname.startsWith(path))
+    .sort((a, b) => b.path.length - a.path.length)[0]
 
-    location.href = `${root}pages/`
+  if (!to || !source || source === to || origin !== location.origin) {
+    return false
   }
 
-  return { open, pageIn }
-}
+  const name = pathname.slice(source.path.length)
 
-export const takeMissingPage = (): MissingPage | null => {
-  const saved = sessionStorage.getItem(KEY)
-
-  sessionStorage.removeItem(KEY)
-
-  return saved ? JSON.parse(saved) : null
+  return location.pathname === base + FALLBACK && source.pages.includes(name) && !to.pages.includes(name)
 }
