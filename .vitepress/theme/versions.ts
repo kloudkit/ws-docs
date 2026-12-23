@@ -5,6 +5,11 @@ export interface Version {
   path: string
 }
 
+export interface Site {
+  stars?: string
+  versions: Version[][]
+}
+
 interface MissingPage {
   title: string
   url: string
@@ -12,17 +17,21 @@ interface MissingPage {
 
 const KEY = 'ws-docs-missing-page'
 
+let site: Promise<Site | null> | undefined
+
+const fetchSite = async (): Promise<Site | null> => {
+  const response = await fetch('/site.json', { cache: 'no-cache' }).catch(() => null)
+
+  return response?.ok ? response.json().catch(() => null) : null
+}
+
+export const loadSite = () => (site ??= fetchSite())
+
 export const useVersions = () => {
   const { page, site } = useData()
   const route = useRoute()
 
   const pageIn = (root: string) => root + route.path.slice(site.value.base.length)
-
-  const load = async (): Promise<Version[]> => {
-    const response = await fetch('/versions.json', { cache: 'no-cache' }).catch(() => null)
-
-    return response?.ok ? response.json().catch(() => []) : []
-  }
 
   const open = async (root: string) => {
     const target = pageIn(root)
@@ -40,7 +49,7 @@ export const useVersions = () => {
     location.href = `${root}pages/`
   }
 
-  return { load, open, pageIn }
+  return { open, pageIn }
 }
 
 export const takeMissingPage = (): MissingPage | null => {
