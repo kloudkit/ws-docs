@@ -10,19 +10,36 @@ const isFile = path => fs.statSync(path, { throwIfNoEntry: false })?.isFile() ??
 
 export const check = root => {
   const errors = new Set()
+  const pages = new Map()
   let checked = 0
+
+  const idsOf = page => {
+    if (!pages.has(page)) {
+      const html = fs.readFileSync(page, 'utf8')
+
+      pages.set(page, new Set([...html.matchAll(/\sid="([^"]+)"/g)].map(([, id]) => id)))
+    }
+
+    return pages.get(page)
+  }
 
   for (const file of fs.readdirSync(root, { recursive: true }).filter(name => name.endsWith('.html'))) {
     const base = baseOf(`/${file}`)
     const html = fs.readFileSync(join(root, file), 'utf8')
 
-    for (const [, link] of html.matchAll(/\s(?:href|src)="(\/(?!\/)[^"#?]*)/g)) {
+    for (const [, link, anchor] of html.matchAll(/\s(?:href|src)="(?=[/#])(?!\/\/)([^"#?]*)[^"#]*#?([^"]*)"/g)) {
       checked++
 
-      if (!TARGETS.some(suffix => isFile(join(root, decodeURI(link) + suffix)))) {
+      const target = link
+        ? TARGETS.map(suffix => join(root, decodeURI(link) + suffix)).find(isFile)
+        : join(root, file)
+
+      if (!target) {
         errors.add(`${file}: ${link} does not exist`)
-      } else if (link !== '/' && baseOf(link) !== base) {
+      } else if (link && link !== '/' && baseOf(link) !== base) {
         errors.add(`${file}: ${link} leaves ${base}`)
+      } else if (anchor && !idsOf(target).has(decodeURIComponent(anchor))) {
+        errors.add(`${file}: ${link}#${anchor} has no matching section`)
       }
     }
   }

@@ -21,7 +21,7 @@ const run = (t, files) => {
 test('passes links that stay in their version', t => {
   assert.deepEqual(run(t, {
     'index.html': '<a href="/tools/git#x">',
-    'tools/git.html': '<img src="/logo.png">',
+    'tools/git.html': '<img src="/logo.png"> <h2 id="x"> <a href="#x">',
     'logo.png': '',
     'next/index.html': '<a href="/next/"> <a href="/">',
   }), [])
@@ -40,5 +40,12 @@ test('names a link that leaves its version', t => {
 test('keeps archived releases apart', t => {
   assert.deepEqual(run(t, { 'v0.6.1/git.html': '', 'v0.6.2/index.html': '<a href="/v0.6.1/git">' }), [
     'v0.6.2/index.html: /v0.6.1/git leaves /v0.6.2/',
+  ])
+})
+
+test('names a link to a missing section, on another page or its own', t => {
+  assert.deepEqual(run(t, { 'git.html': '<h2 id="x"> <a href="#z">', 'index.html': '<a href="/git#y">' }).sort(), [
+    'git.html: #z has no matching section',
+    'index.html: /git#y has no matching section',
   ])
 })

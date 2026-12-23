@@ -4,7 +4,7 @@
   "scripts": {
     "test": "node --test \"scripts/**/*.test.mjs\"",
     "build": "node ./scripts/build.mjs && pnpm run build:site",
-    "build:version": "pnpm run docs:generate-dynamic && node ./scripts/check-env-anchors.mjs && vitepress build",
+    "build:version": "pnpm run docs:generate-dynamic && vitepress build",
     "build:site": "node ./scripts/assemble.mjs && node ./scripts/check-links.mjs .vitepress/site",
     "docs:generate-dynamic": "node ./scripts/generate-all.mjs",
     "docs:dev": "vitepress dev",
