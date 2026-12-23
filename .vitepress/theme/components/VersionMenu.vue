@@ -14,19 +14,14 @@ const versions = ref<Version[]>([])
 
 const text = computed(() => (theme.value.version === 'next' ? 'next' : `v${theme.value.release}`))
 
-const items = computed(() => [
-  ...versions.value.map(({ label, path }) => ({
+const items = computed(() =>
+  versions.value.map(({ label, path }) => ({
     text: label,
     link: new URL(pageIn(path), location.origin).href,
     activeMatch: path === site.value.base ? '/' : undefined,
     target: '_self',
     noIcon: true,
-  })),
-  {
-    text: 'Docker Image',
-    link: 'https://github.com/orgs/kloudkit/packages/container/package/workspace',
-  },
-])
+  })))
 
 onMounted(async () => {
   versions.value = await load()
@@ -51,7 +46,7 @@ function choose(event: MouseEvent) {
 </script>
 
 <template>
-  <div class="version-menu" @click.capture="choose">
+  <div v-if="versions.length" class="version-menu" @click.capture="choose">
     <VPNavScreenMenuGroup v-if="screenMenu" :text="text" :items="items" />
     <VPFlyout v-else :button="text" :items="items" label="Docs version" />
   </div>
