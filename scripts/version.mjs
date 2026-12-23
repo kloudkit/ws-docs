@@ -3,7 +3,7 @@ import { resolve } from 'node:path'
 
 const ROOT = process.cwd()
 
-export const ARCHIVE = 'archive'
+const DATA = '.vitepress/data'
 
 export const fromRoot = (...path) => resolve(ROOT, ...path)
 
@@ -12,18 +12,17 @@ export const isRelease = name => /^v\d+\.\d+\.\d+$/.test(name)
 export const newestFirst = names =>
   names.filter(isRelease).sort((a, b) => b.localeCompare(a, 'en', { numeric: true }))
 
-export const archived = () =>
-  fs.existsSync(fromRoot(ARCHIVE)) ? newestFirst(fs.readdirSync(fromRoot(ARCHIVE))) : []
+export const archived = () => newestFirst(fs.readdirSync(fromRoot('docs')))
 
-const release = () => JSON.parse(fs.readFileSync(fromRoot('stable/release.json'), 'utf8')).version
+const release = () => JSON.parse(fs.readFileSync(fromRoot(DATA, 'stable/release.json'), 'utf8')).version
 
 export const select = (name = 'next', archive = archived()) => {
   if (name === 'next') {
     return {
       name,
       base: '/next/',
-      data: '.vitepress/data',
-      docs: 'docs',
+      data: DATA,
+      docs: 'docs/next',
       label: 'next (unreleased)',
       outDir: '.vitepress/dist-next',
       release: release(),
@@ -34,8 +33,8 @@ export const select = (name = 'next', archive = archived()) => {
     return {
       name,
       base: '/',
-      data: 'stable/data',
-      docs: 'stable/docs',
+      data: `${DATA}/stable`,
+      docs: 'docs/stable',
       label: `v${release()} (stable)`,
       outDir: '.vitepress/dist',
       release: release(),
@@ -46,8 +45,8 @@ export const select = (name = 'next', archive = archived()) => {
     return {
       name,
       base: `/${name}/`,
-      data: `${ARCHIVE}/${name}/data`,
-      docs: `${ARCHIVE}/${name}/docs`,
+      data: `${DATA}/${name}`,
+      docs: `docs/${name}`,
       frozen: true,
       label: name,
       outDir: `.vitepress/dist-${name}`,

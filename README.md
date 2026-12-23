@@ -63,18 +63,18 @@ With `--read-only`, mount writable `/var/cache/nginx` and `/var/run` *(e.g. `--t
 
 The site serves these versions, all built from `main` on every push:
 
-| Version    | Address    | Pages                  | Data                   | Sidebar                     |
-| ---------- | ---------- | ---------------------- | ---------------------- | --------------------------- |
-| `stable`   | `/`        | `stable/docs/`         | `stable/data/`         | `stable/sidebar.ts`         |
-| `next`     | `/next/`   | `docs/`                | `.vitepress/data/`     | `.vitepress/_sidebar.ts`    |
-| `vX.Y.Z`   | `/vX.Y.Z/` | `archive/vX.Y.Z/docs/` | `archive/vX.Y.Z/data/` | `archive/vX.Y.Z/sidebar.ts` |
+| Version  | Address    | Pages          | Data                      | Sidebar                             |
+| -------- | ---------- | -------------- | ------------------------- | ----------------------------------- |
+| `stable` | `/`        | `docs/stable/` | `.vitepress/data/stable/` | `.vitepress/data/stable/sidebar.ts` |
+| `next`   | `/next/`   | `docs/next/`   | `.vitepress/data/`        | `.vitepress/_sidebar.ts`            |
+| `vX.Y.Z` | `/vX.Y.Z/` | `docs/vX.Y.Z/` | `.vitepress/data/vX.Y.Z/` | `.vitepress/data/vX.Y.Z/sidebar.ts` |
 
 They share the theme, the scripts and `docs/public/`.
 An archived version keeps its generated tables as committed partials, and only `env.json` as data.
 
-- Document unreleased changes in `docs/`.
-- Fix the released docs in `stable/docs/`, and in `docs/` too when the fix still applies there.
-- Leave `archive/` alone, except to fix what breaks its build; delete a folder to stop serving that version.
+- Document unreleased changes in `docs/next/`.
+- Fix the released docs in `docs/stable/`, and in `docs/next/` too when the fix still applies there.
+- Leave `docs/vX.Y.Z/` alone, except to fix what breaks its build. To stop serving a version, delete its two folders.
 - Keep an image in `docs/public/` while any version uses it.
 - Run `pnpm docs:dev` for `next` and `pnpm docs:dev:stable` for `stable`.
 
@@ -84,9 +84,9 @@ When a workspace version ships, copy `next` over `stable`:
 pnpm docs:release 0.8.0
 ```
 
-It moves the previous `stable` to `archive/`, freezes its tables and takes the data from the `ws-meta` tag of that version.
+It keeps the previous `stable` as `docs/vX.Y.Z/`, freezes its tables and takes the data from the `ws-meta` tag of that version.
 It stops if a fix exists only in `stable`.
-For a patch release, when `docs/` already describes the version after it, add `--data-only` to keep the stable pages.
+For a patch release, when `docs/next/` already describes the version after it, add `--data-only` to keep the stable pages.
 
 The offline image, `ghcr.io/kloudkit/ws-docs`, holds `stable` only.
 It is tagged `latest` and with the workspace version it describes, such as `v0.8.0`.

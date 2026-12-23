@@ -4,22 +4,22 @@ import { newestFirst, select } from './version.mjs'
 
 test('defaults to next', () => {
   assert.equal(select().name, 'next')
-  assert.equal(select().docs, 'docs')
+  assert.equal(select().docs, 'docs/next')
 })
 
 test('reads stable from its own folder and serves it at the root', () => {
   const stable = select('stable')
 
   assert.equal(stable.base, '/')
-  assert.equal(stable.docs, 'stable/docs')
-  assert.equal(stable.data, 'stable/data')
+  assert.equal(stable.docs, 'docs/stable')
+  assert.equal(stable.data, '.vitepress/data/stable')
 })
 
 test('serves an archived release under its own path', () => {
   const old = select('v0.6.2', ['v0.6.2'])
 
   assert.equal(old.base, '/v0.6.2/')
-  assert.equal(old.docs, 'archive/v0.6.2/docs')
+  assert.equal(old.docs, 'docs/v0.6.2')
   assert.equal(old.release, '0.6.2')
 })
 

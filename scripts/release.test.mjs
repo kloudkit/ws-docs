@@ -24,10 +24,10 @@ test('takes the data files of ws-docs, without the feature store', () => {
 })
 
 test('finds the commits that only stable has', () => {
-  const both = { files: ['docs/a.md', 'stable/docs/a.md'] }
-  const data = { files: ['stable/data/fs-store.yaml'] }
-  const fix = { files: ['stable/docs/a.md'] }
-  const previous = { files: ['stable/docs/a.md', 'stable/release.json'] }
+  const both = { files: ['docs/next/a.md', 'docs/stable/a.md'] }
+  const data = { files: ['.vitepress/data/stable/fs-store.yaml'] }
+  const fix = { files: ['docs/stable/a.md'] }
+  const previous = { files: ['docs/stable/a.md', '.vitepress/data/stable/release.json'] }
 
   assert.deepEqual(stableOnly([both, data, fix, previous]), [fix])
 })

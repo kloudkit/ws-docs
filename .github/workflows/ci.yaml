@@ -118,7 +118,7 @@ jobs:
         env:
           IMAGE: ghcr.io/${{ github.repository }}
         run: |
-          tag="v$(jq -er .version stable/release.json)"
+          tag="v$(jq -er .version .vitepress/data/stable/release.json)"
           publish=true
           if [ "$GITHUB_EVENT_NAME" = push ] \
             && docker manifest inspect "$IMAGE:$tag" > /dev/null; then

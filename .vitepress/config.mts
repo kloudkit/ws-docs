@@ -3,7 +3,6 @@ import italicSmallRenderer from './_italicSmallRenderer'
 import llmstxt from 'vitepress-plugin-llms'
 import nav from './_nav'
 import nextSidebar from './_sidebar'
-import stableSidebar from '../stable/sidebar'
 import { fromRoot, version } from '../scripts/version.mjs'
 import { pathToFileURL } from 'node:url'
 
@@ -13,10 +12,10 @@ const siteUrl = hostname + version.base
 const isStable = version.name === 'stable'
 const isNext = version.name === 'next'
 
-const archivedSidebar = async () =>
-  (await import(pathToFileURL(fromRoot(version.docs, '../sidebar.ts')).href)).default
+const releasedSidebar = async () =>
+  (await import(pathToFileURL(fromRoot(version.data, 'sidebar.ts')).href)).default
 
-const sidebar = isNext ? nextSidebar : isStable ? stableSidebar : await archivedSidebar()
+const sidebar = isNext ? nextSidebar : await releasedSidebar()
 const description = '🔋 A batteries-included pre-configured development workspace inside a Docker container'
 
 const publisher = {
