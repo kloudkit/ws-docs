@@ -2,8 +2,9 @@ import fs from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { readData } from './lib.mjs'
+import { version } from './version.mjs'
 
-const DOCS = resolve(import.meta.dirname, '../docs')
+const DOCS = resolve(import.meta.dirname, '..', version.docs)
 
 export const slugify = text =>
   text

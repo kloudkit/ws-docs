@@ -2,13 +2,18 @@
   "type": "module",
   "packageManager": "pnpm@12.29.0",
   "scripts": {
-    "prebuild": "pnpm run docs:generate-dynamic && node ./scripts/check-env-anchors.mjs",
     "test": "node --test \"scripts/**/*.test.mjs\"",
-    "build": "vitepress build",
+    "build": "pnpm run build:stable && pnpm run build:next && pnpm run build:site",
+    "build:stable": "DOCS_VERSION=stable pnpm run build:version",
+    "build:next": "DOCS_VERSION=next pnpm run build:version",
+    "build:version": "pnpm run docs:generate-dynamic && node ./scripts/check-env-anchors.mjs && vitepress build",
+    "build:site": "node ./scripts/assemble.mjs && node ./scripts/check-links.mjs .vitepress/site",
     "docs:generate-dynamic": "node ./scripts/generate-all.mjs",
     "docs:dev": "vitepress dev",
+    "docs:dev:stable": "DOCS_VERSION=stable vitepress dev",
     "docs:build": "pnpm run build",
     "docs:preview": "vitepress preview",
+    "docs:release": "node ./scripts/release.mjs",
     "visuals": "node scripts/visuals/run.mjs"
   },
   "devDependencies": {

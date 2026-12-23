@@ -64,6 +64,12 @@ jobs:
           name: build
           path: .vitepress/dist
 
+      - name: 🔼 Upload Site
+        uses: actions/upload-artifact@v7
+        with:
+          name: site
+          path: .vitepress/site
+
   docker-check:
     name: 🔁 Docker Rewrite Check
     runs-on: ubuntu-latest
@@ -146,8 +152,8 @@ jobs:
       - name: 🔽 Download Artifact
         uses: actions/download-artifact@v8
         with:
+          name: site
           path: build
-          merge-multiple: true
 
       - name: ⛅ Deploy to Cloudflare
         uses: cloudflare/wrangler-action@v4

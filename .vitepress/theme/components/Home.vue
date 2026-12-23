@@ -1,3 +1,9 @@
+<script setup lang="ts">
+import { useData, withBase } from 'vitepress'
+
+const { theme } = useData()
+</script>
+
 <template>
   <div class="vp-doc container">
     <div class="language-sh">
@@ -5,7 +11,7 @@
       <span class="lang">sh</span>
       <pre
         class="shiki catppuccin-frappe vp-code"><code><span class="line"><span style="color:#737994;font-style:italic;"># TL;DR: pull the workspace image</span></span>
-<span class="line"></span><span class="line"><span style="color:#8CAAEE;font-style:italic;">docker</span><span style="color:#A6D189;"> pull</span><span style="color:#A6D189;"> ghcr.io/kloudkit/workspace:v0.6.2</span></span></code></pre>
+<span class="line"></span><span class="line"><span style="color:#8CAAEE;font-style:italic;">docker</span><span style="color:#A6D189;"> pull</span><span style="color:#A6D189;"> ghcr.io/kloudkit/workspace:v{{ theme.release }}</span></span></code></pre>
     </div>
   </div>
 
@@ -20,9 +26,9 @@
         </p>
 
         <ul>
-          <li>Deploy with <a href="/pages/getting-started#installation">Helm →</a></li>
-          <li>Extend with <a href="/tools/features">features →</a></li>
-          <li>Manage everything from the <a href="/tools/ws-cli">CLI →</a></li>
+          <li>Deploy with <a :href="withBase('/pages/getting-started#installation')">Helm →</a></li>
+          <li>Extend with <a :href="withBase('/tools/features')">features →</a></li>
+          <li>Manage everything from the <a :href="withBase('/tools/ws-cli')">CLI →</a></li>
         </ul>
       </div>
 
@@ -52,7 +58,7 @@
           so you can start coding without setting up a machine.
         </p>
 
-        <a href="/tools/overview">More →</a>
+        <a :href="withBase('/tools/overview')">More →</a>
 
         <h3>Languages</h3>
 
@@ -80,7 +86,7 @@
           k9s and vim share one palette, Catppuccin Frappé.
         </p>
 
-        <a href="/editor/theme-and-fonts#theme">More →</a>
+        <a :href="withBase('/editor/theme-and-fonts#theme')">More →</a>
 
         <h3>Hand-Picked Fonts</h3>
 
@@ -99,7 +105,7 @@
           <li>Victor Mono for comments</li>
         </ul>
 
-        <a href="/editor/theme-and-fonts#fonts">More →</a>
+        <a :href="withBase('/editor/theme-and-fonts#fonts')">More →</a>
       </div>
 
       <img src="/home/design.png">

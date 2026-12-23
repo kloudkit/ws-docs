@@ -30,8 +30,9 @@ pnpm docs:generate-dynamic
 pnpm docs:dev
 ```
 
-Pages live in `docs/`, the site config in `.vitepress/` and the table generators in `scripts/`.
-Files in `.vitepress/data/` are synced from other repositories; don't edit them by hand.
+Pages for the next release live in `docs/`, and pages for the current release in `stable/docs/`.
+The site config lives in `.vitepress/` and the table generators in `scripts/`.
+Files in `.vitepress/data/` and `stable/data/` are synced from other repositories; don't edit them by hand.
 
 ::: tip
 `pnpm docs:dev` does not regenerate the generated tables.

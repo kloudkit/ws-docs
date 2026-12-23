@@ -1,9 +1,10 @@
 import fs from 'node:fs'
 import { resolve } from 'node:path'
 import { load } from 'js-yaml'
+import { version } from './version.mjs'
 
 const ROOT = resolve(import.meta.dirname, '..')
-const dataPath = name => resolve(ROOT, '.vitepress/data', name)
+const dataPath = name => resolve(ROOT, version.data, name)
 
 export const hasData = name => fs.existsSync(dataPath(name))
 
@@ -16,8 +17,8 @@ export const readData = name => {
 }
 
 export const writePartial = (name, text, note) => {
-  fs.writeFileSync(resolve(ROOT, 'docs/partials', name), text)
-  console.log(`✔ docs/partials/${name} updated${note ? ` (${note})` : ''}`)
+  fs.writeFileSync(resolve(ROOT, version.docs, 'partials', name), text)
+  console.log(`✔ ${version.docs}/partials/${name} updated${note ? ` (${note})` : ''}`)
 }
 
 export const escapeHtml = value =>

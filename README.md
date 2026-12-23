@@ -31,6 +31,8 @@ docker run -p 8088:80 ghcr.io/kloudkit/ws-docs
 
 Then open `http://localhost:8088` in your browser.
 
+The image holds the stable docs only.
+
 On a network that pulls from your own mirrors, point the docs at them when the container starts:
 
 ```sh
@@ -56,6 +58,30 @@ Browsers keep the site's scripts for up to 3 days, so a changed value can take t
 
 The rewrite rules are written to `/var/cache/nginx` at startup.
 With `--read-only`, mount writable `/var/cache/nginx` and `/var/run` *(e.g. `--tmpfs /var/cache/nginx --tmpfs /var/run`)*.
+
+### Versions
+
+The site serves two versions, both built from `main` on every push:
+
+| Version  | Address  | Pages          | Data              | Sidebar                  |
+| -------- | -------- | -------------- | ----------------- | ------------------------ |
+| `stable` | `/`      | `stable/docs/` | `stable/data/`    | `stable/sidebar.ts`      |
+| `next`   | `/next/` | `docs/`        | `.vitepress/data/`| `.vitepress/_sidebar.ts` |
+
+They share the theme, the scripts and `docs/public/`.
+
+- Document unreleased changes in `docs/`.
+- Fix the released docs in `stable/docs/`, and in `docs/` too when the fix still applies there.
+- Run `pnpm docs:dev` for `next` and `pnpm docs:dev:stable` for `stable`.
+
+When a workspace version ships, copy `next` over `stable`:
+
+```sh
+pnpm docs:release 0.8.0
+```
+
+It takes the data from the `ws-meta` tag of that version, and stops if a fix exists only in `stable`.
+For a patch release, when `docs/` already describes the version after it, add `--data-only` to keep the stable pages.
 
 ## Issues & Project Management
 

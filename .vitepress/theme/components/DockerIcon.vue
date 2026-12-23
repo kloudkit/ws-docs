@@ -1,14 +1,12 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { useData } from 'vitepress'
 
-const image = "ghcr.io/kloudkit/workspace:v0.6.2"
-
-const tag = computed(() => image.split(":")[1])
+const { theme } = useData()
 </script>
 
 <template>
   <a alt="Docker Repo" href="https://github.com/orgs/kloudkit/packages/container/package/workspace">
     <img style="margin-left: 15px" alt="Docker Badge"
-      :src="`https://img.shields.io/badge/${tag}-a?style=for-the-badge&logo=docker&logoColor=c6d0f5&label=docker&labelColor=414559&color=ef9f76`">
+      :src="`https://img.shields.io/badge/v${theme.release}-a?style=for-the-badge&logo=docker&logoColor=c6d0f5&label=docker&labelColor=414559&color=ef9f76`">
   </a>
 </template>
