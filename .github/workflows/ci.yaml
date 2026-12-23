@@ -97,7 +97,7 @@ jobs:
     name: 🐳 Docker Build
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    if: github.event_name == 'workflow_dispatch' || github.event_name == 'schedule'
+    if: github.event_name != 'pull_request'
     needs:
       - build
       - docker-check
@@ -106,14 +106,6 @@ jobs:
       - name: 📥 Checkout repository
         uses: actions/checkout@v7
 
-      - name: 🔽 Download Artifact
-        uses: actions/download-artifact@v8
-        with:
-          name: build
-          path: .vitepress/dist
-
-      - uses: docker/setup-buildx-action@v4
-
       - name: 🔑 Login to GHCR
         uses: docker/login-action@v4
         with:
@@ -121,7 +113,32 @@ jobs:
           username: ${{ github.repository_owner }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: 🏷️ Read Stable Version
+        id: stable
+        env:
+          IMAGE: ghcr.io/${{ github.repository }}
+        run: |
+          tag="v$(jq -er .version stable/release.json)"
+          publish=true
+          if [ "$GITHUB_EVENT_NAME" = push ] \
+            && docker manifest inspect "$IMAGE:$tag" > /dev/null; then
+            publish=false
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "publish=$publish" >> "$GITHUB_OUTPUT"
+
+      - name: 🔽 Download Artifact
+        if: steps.stable.outputs.publish == 'true'
+        uses: actions/download-artifact@v8
+        with:
+          name: build
+          path: .vitepress/dist
+
+      - uses: docker/setup-buildx-action@v4
+        if: steps.stable.outputs.publish == 'true'
+
       - name: 📃 Docker metadata
+        if: steps.stable.outputs.publish == 'true'
         id: meta
         uses: docker/metadata-action@v6
         with:
@@ -130,9 +147,10 @@ jobs:
             latest=false
           tags: |
             type=raw,value=latest
-            type=raw,value=v{{date 'YYYY.MM'}}
+            type=raw,value=${{ steps.stable.outputs.tag }}
 
       - name: 🐳 Docker Build & Push
+        if: steps.stable.outputs.publish == 'true'
         uses: docker/build-push-action@v7
         id: docker_build
         with:
