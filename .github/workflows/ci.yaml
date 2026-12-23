@@ -88,7 +88,7 @@ jobs:
           path: .vitepress/dist
 
       - name: 🐳 Build Image
-        run: docker build -t ws-docs:check .
+        run: docker build -f docker/Dockerfile -t ws-docs:check .
 
       - name: 🔁 Check Rewrites
         run: scripts/check-docker-rewrite.sh ws-docs:check
@@ -155,6 +155,7 @@ jobs:
         id: docker_build
         with:
           context: .
+          file: docker/Dockerfile
           labels: ${{ steps.meta.outputs.labels }}
           push: true
           tags: ${{ steps.meta.outputs.tags }}
