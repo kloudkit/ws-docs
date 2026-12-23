@@ -25,6 +25,7 @@ export default {
       items: [
         { text: 'Aliases', link: '/editor/aliases' },
         { text: 'Authentication', link: '/editor/authentication' },
+        { text: 'Editor Server', link: '/editor/server' },
         { text: 'Editor Settings', link: '/editor/settings' },
         { text: 'Extensions', link: '/editor/extensions' },
         { text: 'Metrics', link: '/editor/metrics' },
