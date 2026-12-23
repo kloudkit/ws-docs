@@ -1,14 +1,14 @@
 import { h, Fragment } from 'vue'
 import type { Theme } from 'vitepress'
 import DefaultTheme   from 'vitepress/theme-without-fonts'
-import DockerIcon     from './components/DockerIcon.vue'
 import EnvVar         from './components/EnvVar.vue'
 import EnvVarSection  from './components/EnvVarSection.vue'
 import Home           from './components/Home.vue'
+import MissingPage    from './components/MissingPage.vue'
 import NextBanner     from './components/NextBanner.vue'
 import RepoStars      from './components/RepoStars.vue'
 import SeeAlso        from './components/SeeAlso.vue'
-import VersionSwitcher from './components/VersionSwitcher.vue'
+import VersionMenu    from './components/VersionMenu.vue'
 import './styles.css'
 import './variables.css'
 import '@catppuccin/vitepress/theme/frappe/teal.css'
@@ -28,14 +28,15 @@ export default {
   Layout: () => {
     return h(DefaultTheme.Layout, null, {
       'aside-outline-after': () => h(SeeAlso),
-      'doc-before': () => h(NextBanner),
+      'doc-before': () => h(Fragment, null, [h(MissingPage), h(NextBanner)]),
       'home-hero-before': () => h(NextBanner, { class: 'home' }),
       'home-features-after': () => h(Home),
-      'nav-bar-content-after': () => h(Fragment, null, [h(VersionSwitcher), h(DockerIcon), h(RepoStars)])
+      'nav-bar-content-after': () => h(RepoStars)
     })
   },
   enhanceApp({ app, router, siteData }) {
     app.component('EnvVar', EnvVar)
     app.component('EnvVarSection', EnvVarSection)
+    app.component('VersionMenu', VersionMenu)
   }
 } satisfies Theme

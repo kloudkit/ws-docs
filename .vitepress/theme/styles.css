@@ -108,3 +108,16 @@ aside.VPSidebar,
   font-style: italic;
   color: var(--vp-c-text-3);
 }
+
+.version-notice {
+  margin-bottom: 24px;
+  padding: 8px 16px;
+  border-radius: 8px;
+  background: var(--vp-c-warning-soft);
+  font-size: 14px;
+}
+
+.version-notice a {
+  color: var(--vp-c-brand-1);
+  text-decoration: underline;
+}

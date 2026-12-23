@@ -8,5 +8,6 @@ export default [
       { text: 'Development Environment', link: '/contribute/development-environment' },
       { text: 'Security Advisory', link: '/contribute/security-advisory' }
     ]
-  }
+  },
+  { component: 'VersionMenu' }
 ]
