@@ -1,9 +1,10 @@
 import fs from 'node:fs'
 import { execFileSync } from 'node:child_process'
-import { basename, join, resolve } from 'node:path'
+import { basename, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 import { load } from 'js-yaml'
+import { ARCHIVE } from './version.mjs'
 
 const ROOT = resolve(import.meta.dirname, '..')
 const RAW = 'https://raw.githubusercontent.com/kloudkit/ws-meta'
@@ -78,6 +79,20 @@ const markdown = dir =>
     .filter(name => name.endsWith('.md'))
     .map(name => join(dir, name))
 
+const archiveStable = previous => {
+  const target = resolve(ROOT, ARCHIVE, `v${previous}`)
+
+  if (fs.existsSync(target)) {
+    throw new Error(`${ARCHIVE}/v${previous} already exists`)
+  }
+
+  for (const file of git('ls-files', '-z', 'stable').split('\0').filter(Boolean)) {
+    if (file !== 'stable/release.json') {
+      fs.cpSync(resolve(ROOT, file), resolve(target, relative('stable', file)))
+    }
+  }
+}
+
 const replacePages = () => {
   fs.rmSync(resolve(ROOT, 'stable/docs'), { recursive: true })
 
@@ -131,6 +146,10 @@ const release = async options => {
     commands.text = nextCommands
   }
 
+  if (version !== state.version) {
+    archiveStable(state.version)
+  }
+
   if (!options['data-only']) {
     replacePages()
   }
@@ -151,7 +170,7 @@ const release = async options => {
   const source = options['data-only'] ? state.source : git('rev-parse', 'HEAD').trim()
 
   fs.writeFileSync(resolve(ROOT, 'stable/release.json'), `${JSON.stringify({ version, source }, null, 2)}\n`)
-  console.log(`✔ stable is ${tag}; run pnpm build, then commit stable/`)
+  console.log(`✔ stable is ${tag}; run pnpm build, then commit stable/ and ${ARCHIVE}/`)
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

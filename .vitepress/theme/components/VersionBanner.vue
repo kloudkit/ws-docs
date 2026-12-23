@@ -7,8 +7,10 @@ const { open } = useVersions()
 </script>
 
 <template>
-  <div v-if="theme.version === 'next'" class="version-notice">
-    These docs describe the next release.
+  <div v-if="theme.version !== 'stable'" class="version-notice">
+    <template v-if="theme.version === 'next'">These docs describe the next release.</template>
+    <template v-else>These docs describe {{ theme.version }}, an older release.</template>
+    {{ ' ' }}
     <a href="/" target="_self" @click.prevent="open('/')">Read the stable docs</a>
   </div>
 </template>

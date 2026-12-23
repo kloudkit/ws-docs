@@ -6,9 +6,9 @@ import EnvVar         from './components/EnvVar.vue'
 import EnvVarSection  from './components/EnvVarSection.vue'
 import Home           from './components/Home.vue'
 import MissingPage    from './components/MissingPage.vue'
-import NextBanner     from './components/NextBanner.vue'
 import RepoStars      from './components/RepoStars.vue'
 import SeeAlso        from './components/SeeAlso.vue'
+import VersionBanner  from './components/VersionBanner.vue'
 import VersionMenu    from './components/VersionMenu.vue'
 import './styles.css'
 import './variables.css'
@@ -29,8 +29,8 @@ export default {
   Layout: () => {
     return h(DefaultTheme.Layout, null, {
       'aside-outline-after': () => h(SeeAlso),
-      'doc-before': () => h(Fragment, null, [h(MissingPage), h(NextBanner)]),
-      'home-hero-before': () => h(NextBanner, { class: 'home' }),
+      'doc-before': () => h(Fragment, null, [h(MissingPage), h(VersionBanner)]),
+      'home-hero-before': () => h(VersionBanner, { class: 'home' }),
       'home-features-after': () => h(Home),
       'nav-bar-content-after': () => h(Fragment, null, [h(DockerIcon), h(RepoStars)])
     })

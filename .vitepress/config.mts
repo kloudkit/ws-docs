@@ -5,12 +5,18 @@ import nav from './_nav'
 import nextSidebar from './_sidebar'
 import stableSidebar from '../stable/sidebar'
 import { fromRoot, version } from '../scripts/version.mjs'
-import { version as release } from '../stable/release.json'
+import { pathToFileURL } from 'node:url'
 
 const title = 'Kloud Workspace'
 const hostname = 'https://ws.kloudkit.com'
 const siteUrl = hostname + version.base
 const isStable = version.name === 'stable'
+const isNext = version.name === 'next'
+
+const archivedSidebar = async () =>
+  (await import(pathToFileURL(fromRoot(version.docs, '../sidebar.ts')).href)).default
+
+const sidebar = isNext ? nextSidebar : isStable ? stableSidebar : await archivedSidebar()
 const description = '🔋 A batteries-included pre-configured development workspace inside a Docker container'
 
 const publisher = {
@@ -32,7 +38,7 @@ export default defineConfig({
   description,
   appearance: 'force-dark',
   cleanUrls: true,
-  lastUpdated: !isStable,
+  lastUpdated: isNext,
   base: version.base,
   srcDir: version.docs,
   outDir: version.outDir,
@@ -121,9 +127,9 @@ export default defineConfig({
 
   themeConfig: {
     nav,
-    sidebar: isStable ? stableSidebar : nextSidebar,
+    sidebar,
     version: version.name,
-    release,
+    release: version.release,
 
     logo: '/logo-nav.svg',
 

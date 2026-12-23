@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { select } from './version.mjs'
+import { newestFirst, select } from './version.mjs'
 
 test('defaults to next', () => {
   assert.equal(select().name, 'next')
@@ -15,7 +15,19 @@ test('reads stable from its own folder and serves it at the root', () => {
   assert.equal(stable.data, 'stable/data')
 })
 
+test('serves an archived release under its own path', () => {
+  const old = select('v0.6.2', ['v0.6.2'])
+
+  assert.equal(old.base, '/v0.6.2/')
+  assert.equal(old.docs, 'archive/v0.6.2/docs')
+  assert.equal(old.release, '0.6.2')
+})
+
 test('rejects an unknown version', () => {
-  assert.throws(() => select('0.7'), /must be next or stable/)
-  assert.throws(() => select('toString'), /must be next or stable/)
+  assert.throws(() => select('v0.6.2', []), /must be next, stable/)
+  assert.throws(() => select('toString', []), /must be next, stable/)
+})
+
+test('sorts releases by number and skips other names', () => {
+  assert.deepEqual(newestFirst(['v0.9.0', 'v0.10.0', '.DS_Store', 'v0.9.1']), ['v0.10.0', 'v0.9.1', 'v0.9.0'])
 })

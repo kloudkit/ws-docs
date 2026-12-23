@@ -3,9 +3,7 @@
   "packageManager": "pnpm@12.29.0",
   "scripts": {
     "test": "node --test \"scripts/**/*.test.mjs\"",
-    "build": "pnpm run build:stable && pnpm run build:next && pnpm run build:site",
-    "build:stable": "DOCS_VERSION=stable pnpm run build:version",
-    "build:next": "DOCS_VERSION=next pnpm run build:version",
+    "build": "node ./scripts/build.mjs && pnpm run build:site",
     "build:version": "pnpm run docs:generate-dynamic && node ./scripts/check-env-anchors.mjs && vitepress build",
     "build:site": "node ./scripts/assemble.mjs && node ./scripts/check-links.mjs .vitepress/site",
     "docs:generate-dynamic": "node ./scripts/generate-all.mjs",

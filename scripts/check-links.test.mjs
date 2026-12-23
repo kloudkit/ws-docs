@@ -36,3 +36,9 @@ test('names a link that leaves its version', t => {
     'next/index.html: /git leaves /next/',
   ])
 })
+
+test('keeps archived releases apart', t => {
+  assert.deepEqual(run(t, { 'v0.6.1/git.html': '', 'v0.6.2/index.html': '<a href="/v0.6.1/git">' }), [
+    'v0.6.2/index.html: /v0.6.1/git leaves /v0.6.2/',
+  ])
+})

@@ -61,17 +61,20 @@ With `--read-only`, mount writable `/var/cache/nginx` and `/var/run` *(e.g. `--t
 
 ### Versions
 
-The site serves two versions, both built from `main` on every push:
+The site serves these versions, all built from `main` on every push:
 
-| Version  | Address  | Pages          | Data              | Sidebar                  |
-| -------- | -------- | -------------- | ----------------- | ------------------------ |
-| `stable` | `/`      | `stable/docs/` | `stable/data/`    | `stable/sidebar.ts`      |
-| `next`   | `/next/` | `docs/`        | `.vitepress/data/`| `.vitepress/_sidebar.ts` |
+| Version    | Address    | Pages                  | Data                   | Sidebar                     |
+| ---------- | ---------- | ---------------------- | ---------------------- | --------------------------- |
+| `stable`   | `/`        | `stable/docs/`         | `stable/data/`         | `stable/sidebar.ts`         |
+| `next`     | `/next/`   | `docs/`                | `.vitepress/data/`     | `.vitepress/_sidebar.ts`    |
+| `vX.Y.Z`   | `/vX.Y.Z/` | `archive/vX.Y.Z/docs/` | `archive/vX.Y.Z/data/` | `archive/vX.Y.Z/sidebar.ts` |
 
 They share the theme, the scripts and `docs/public/`.
 
 - Document unreleased changes in `docs/`.
 - Fix the released docs in `stable/docs/`, and in `docs/` too when the fix still applies there.
+- Leave `archive/` alone, except to fix what breaks its build; delete a folder to stop serving that version.
+- Keep an image in `docs/public/` while any version uses it.
 - Run `pnpm docs:dev` for `next` and `pnpm docs:dev:stable` for `stable`.
 
 When a workspace version ships, copy `next` over `stable`:
@@ -80,7 +83,8 @@ When a workspace version ships, copy `next` over `stable`:
 pnpm docs:release 0.8.0
 ```
 
-It takes the data from the `ws-meta` tag of that version, and stops if a fix exists only in `stable`.
+It moves the previous `stable` to `archive/` and takes the data from the `ws-meta` tag of that version.
+It stops if a fix exists only in `stable`.
 For a patch release, when `docs/` already describes the version after it, add `--data-only` to keep the stable pages.
 
 ## Issues & Project Management

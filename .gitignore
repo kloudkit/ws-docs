@@ -2,7 +2,7 @@ CLAUDE.md
 
 .vitepress/cache
 .vitepress/dist
-.vitepress/dist-next
+.vitepress/dist-*
 .vitepress/site
 
 node_modules/
