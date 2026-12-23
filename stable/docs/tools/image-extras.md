@@ -24,7 +24,7 @@ ws-cli feature install image-extras
 
 # Or at boot time
 docker run \
-  -e WS_FEATURES_ADDITIONAL="image-extras" \
+  -e WS_FEATURES_ADDITIONAL_FEATURES="image-extras" \
   ghcr.io/kloudkit/workspace:v0.7.0
 ```
 
@@ -46,8 +46,7 @@ dive ghcr.io/kloudkit/workspace:dev
 
 ## What's Included
 
-The `image-extras` feature installs four CLIs with [pixi](/tools/features#where-features-come-from), linked into
-`~/.local/pixi/bin`:
+The `image-extras` feature installs four CLIs to `/usr/local/bin`:
 
 - **[`syft`](https://github.com/anchore/syft):** Generate a Software Bill of Materials *(SBOM)*
   for a container image, directory, or filesystem.

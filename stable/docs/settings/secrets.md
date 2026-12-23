@@ -27,17 +27,17 @@ A master key is required to encrypt and decrypt secrets.
 
 ```sh
 # Standard master key
-ws-cli secrets new-key --output .master.key --mode 0o600
+ws-cli secrets generate master --output .master.key --mode 0o600
 
 # Replace it with a longer 64-byte key
-ws-cli secrets new-key --length 64 --output .master.key --force
+ws-cli secrets generate master --length 64 --output .master.key --force
 
 # Output to stdout (CI/CD)
-ws-cli secrets new-key --raw
+ws-cli secrets generate master --raw
 ```
 
 The `--mode` flag sets file permissions *(e.g., `0o600` for owner-only access)*.
-Write octal with the `0o` prefix; a value without it is rejected.
+Write octal with the `0o` prefix; a value without it is read as decimal.
 
 ### Master Key Lookup
 
@@ -109,14 +109,14 @@ values in templated entries, and whole files marked `secret: true`.
 Generate *Argon2id* password hashes for workspace login:
 
 ```sh
-PASSWORD=$(echo -n "password" | ws-cli secrets hash-password --raw)
+PASSWORD=$(echo -n "password" | ws-cli secrets generate login --raw)
 ```
 
 Use in Docker deployments:
 
 ```sh
 docker run \
-  -e WS_AUTH_PASSWORD="$PASSWORD" \
+  -e WS_AUTH_PASSWORD_HASHED="$PASSWORD" \
   ghcr.io/kloudkit/workspace:v0.7.0
 ```
 
@@ -126,6 +126,6 @@ docker run \
 
 - **`--master <key>`:** Master key, or the path to a file holding it.
 - **`--output <file>`:** Write to file.
-- **`--mode <perm>`:** File permissions, as `0o`-prefixed octal *(default `0o600`)*.
+- **`--mode <perm>`:** File permissions, as `0o`-prefixed octal or decimal *(default `0o600`)*.
 - **`--raw`:** Disable styling.
 - **`--force`:** Overwrite existing files.

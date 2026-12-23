@@ -1,8 +1,6 @@
 ---
 description: "The AI coding agents Kloud Workspace ships or installs on demand, and how they use the workspace's own tools."
 see:
-  - name: Agent Instructions
-    link: /ai/instructions
   - name: MCP Server
     link: /ai/mcp
   - name: Claude Code
@@ -15,20 +13,20 @@ see:
 
 ![AI](/icons/ai.svg){.doc-image width=160px}
 
-Kloud Workspace ships two AI coding agents, installs two more on demand, and serves its own tools to
+Kloud Workspace ships one AI coding agent, installs three more on demand, and serves its own tools to
 any of them.
 
 ## Agents
 
-Claude Code and OpenCode are preinstalled.
-Codex and Continue are opt-in [features](/tools/features).
+Claude Code is preinstalled.
+Codex, Continue and OpenCode are opt-in [features](/tools/features).
 
 | Agent                                | Availability           | CLI                        | VS Code Extension       |
 | ------------------------------------ | ---------------------- | -------------------------- | ----------------------- |
 | [**Claude Code →**](/ai/claude-code) | Preinstalled           | `claude`                   | `Anthropic.claude-code` |
 | Codex                                | `codex` *(feature)*    | `@openai/codex` *(npm)*    |                         |
 | Continue                             | `continue` *(feature)* | `@continuedev/cli` *(npm)* | `Continue.continue`     |
-| OpenCode                             | Preinstalled           | `opencode`                 | `sst-dev.opencode`      |
+| OpenCode                             | `opencode` *(feature)* | `@opencode/cli` *(npm)*    | `sst-dev.opencode`      |
 
 The `codex` feature also sets up `zsh` completion for the `codex` command.
 The `continue` feature's CLI is named `cn`.
@@ -37,11 +35,11 @@ The `continue` feature's CLI is named `cn`.
 
 To install an agent when a container first starts, list its feature in this variable:
 
-- <EnvVar group="features" name="additional" />
+- <EnvVar group="features" name="additional_features" />
 
 ```sh{2}
 docker run \
-  -e WS_FEATURES_ADDITIONAL="codex continue" \
+  -e WS_FEATURES_ADDITIONAL_FEATURES="codex opencode" \
   ghcr.io/kloudkit/workspace:v0.7.0
 ```
 
@@ -51,8 +49,8 @@ To add one to a running workspace, run `ws-cli feature install`:
 ws-cli feature install codex
 ```
 
-These features download their CLI from the npm registry, and Continue downloads its VS Code extension
-too.
+These features download their CLI from the npm registry, and Continue and OpenCode download their
+VS Code extension too.
 The [feature store](/tools/feature-store) does not carry them, so installing one needs
 network access.
 
@@ -81,6 +79,3 @@ volume.
 Every agent runs inside the workspace container, so it can run the preinstalled CLI tools and `ws-cli`
 in a terminal, as you do.
 To give an agent the workspace's own tools as tool calls, register the [MCP server](/ai/mcp).
-
-Each agent also starts with a short description of the workspace, and you can add to it: see
-[Agent Instructions](/ai/instructions).

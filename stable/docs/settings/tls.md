@@ -30,11 +30,7 @@ workspaces.
 Give each workspace its own host name, such as one subdomain per workspace under that wildcard cert.
 Never serve several workspaces under different paths of one host.
 They share one browser origin, so their sign-in cookies collide and each can act on the others' pages.
-A single workspace behind a path prefix works when the proxy strips the prefix, sends
-`X-Forwarded-Prefix` and serves the prefix root with a trailing slash *(`/ws/`)*.
-The sign-in pages and their redirects are relative, so they stay under the prefix.
-With OIDC, also set [`WS_AUTH_OIDC_REDIRECT_URL`](/editor/authentication#registering-the-workspace)
-to the callback under the prefix.
+A single workspace behind a path prefix works when the proxy sends `X-Forwarded-Prefix`.
 
 ### Workspace-Managed TLS
 
@@ -194,7 +190,7 @@ docker run \
 
 In trusted network environments, download certificates from *HTTP* or insecure *HTTPS* endpoints:
 
-- <EnvVar group="ca" name="additional_insecure_cert_endpoints" />
+- <EnvVar group="ca" name="additional_cert_insecure_endpoints" />
 
 ::: warning
 This variable supports both *HTTP* and *HTTPS* URLs.
@@ -207,13 +203,13 @@ For *HTTPS* URLs, certificate validation is bypassed using insecure connections.
 
 ```sh{2} [Single]
 docker run \
-  -e WS_CA_ADDITIONAL_INSECURE_CERT_ENDPOINTS="http://corp.com/ca.pem" \
+  -e WS_CA_ADDITIONAL_CERT_INSECURE_ENDPOINTS="http://corp.com/ca.pem" \
   ghcr.io/kloudkit/workspace:v0.7.0
 ```
 
 ```sh{2} [Multiple]
 docker run \
-  -e WS_CA_ADDITIONAL_INSECURE_CERT_ENDPOINTS="http://corp.com/ca.pem https://untrusted.com/root.crt" \
+  -e WS_CA_ADDITIONAL_CERT_INSECURE_ENDPOINTS="http://corp.com/ca.pem https://untrusted.com/root.crt" \
   ghcr.io/kloudkit/workspace:v0.7.0
 ```
 

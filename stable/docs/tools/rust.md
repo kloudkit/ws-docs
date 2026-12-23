@@ -1,5 +1,5 @@
 ---
-description: "Add Rust to Kloud Workspace with the opt-in rust feature: rustc, cargo, clippy, rustfmt, and the rust-analyzer extension."
+description: "Add Rust to Kloud Workspace with the opt-in rust feature: rustup, cargo, and the rust-analyzer extension."
 see:
   - name: Features
     link: /tools/features
@@ -29,23 +29,31 @@ ws-cli feature install rust
 
 # Or at boot time
 docker run \
-  -e WS_FEATURES_ADDITIONAL="rust" \
+  -e WS_FEATURES_ADDITIONAL_FEATURES="rust" \
   ghcr.io/kloudkit/workspace:v0.7.0
 ```
 
-The feature installs the `rust` and `rust-src` conda packages with [pixi](/tools/features#where-features-come-from)
-into `~/.local/pixi/envs/rust`, and links `rustc`, `cargo` and the other tools into `~/.local/pixi/bin`.
-The toolchain is the newest `rust` in the channels, with `clippy`, which the editor's rust-analyzer runs for its
-checks, and `rustfmt`.
+The toolchain uses rustup's `minimal` profile plus `clippy`, which the editor's rust-analyzer runs for its checks.
+`rustfmt` is not included, so add it after installing, or install with `--opt profile=default`:
 
-There is no rustup, so `rustup` commands are not available and a project's `rust-toolchain.toml` does not switch
-toolchains.
+```sh
+rustup component add rustfmt
+```
 
-Cargo keeps its registry cache and `cargo install` binaries under `~/.local/cargo` *(`CARGO_HOME`)*, and
-`$CARGO_HOME/bin` is on the `PATH`.
+Pick a different toolchain with the `toolchain` option *(default `stable`)*:
+
+```sh
+ws-cli feature install rust --opt toolchain=nightly
+```
+
+The `profile` and `toolchain` options apply only when rustup is not installed yet.
+Afterward, manage toolchains with rustup itself, such as `rustup toolchain install nightly`.
+
+rustup and Cargo live under `~/.local/rustup` and `~/.local/cargo` *(`RUSTUP_HOME` and `CARGO_HOME`)*,
+and `$CARGO_HOME/bin` is on the `PATH`.
 `/home/kloud` is not persistent, so a recreated container loses the toolchain and anything installed with
 `cargo install`.
-Reinstall it at boot through `WS_FEATURES_ADDITIONAL`, as above.
+Reinstall it at boot through `WS_FEATURES_ADDITIONAL_FEATURES`, as above.
 
 ## Projects Below the Workspace Root
 
@@ -72,11 +80,9 @@ Use it only for projects that belong together.
 
 The `rust` feature installs and configures:
 
-- **rustc:** The Rust compiler.
+- **rustup:** The official Rust toolchain installer and version manager.
 - **cargo:** The Rust package manager and build system.
 - **clippy:** The Rust linter, which rust-analyzer runs on save.
-- **rustfmt:** The Rust code formatter.
-- **rust-src:** The standard library's source, which rust-analyzer reads.
 - **rust-analyzer:** Language server providing IDE features
   *(completion, go-to-definition, refactoring, inline type hints)*.
 

@@ -24,7 +24,7 @@ ws-cli feature install dotnet
 
 # Or at boot time
 docker run \
-  -e WS_FEATURES_ADDITIONAL="dotnet" \
+  -e WS_FEATURES_ADDITIONAL_FEATURES="dotnet" \
   ghcr.io/kloudkit/workspace:v0.7.0
 ```
 
@@ -35,36 +35,36 @@ Choose a different band with the [`version` opt](/tools/features#optional-variab
 
 ```sh
 # Manual installation
-ws-cli feature install dotnet --opt version=11.0
+ws-cli feature install dotnet --opt version=9.0
 
 # Or at boot time
 docker run \
-  -e WS_FEATURES_ADDITIONAL="dotnet" \
-  -e WS_FEATURES_DOTNET_OPTS="version=11.0" \
+  -e WS_FEATURES_ADDITIONAL_FEATURES="dotnet" \
+  -e WS_FEATURES_DOTNET_OPTS="version=9.0" \
   ghcr.io/kloudkit/workspace:v0.7.0
 ```
 
-Supported versions are **10.0** *(default)* and **11.0**, the bands the [feature store](/tools/feature-store) carries.
-Without a store, other bands install from `conda-forge` when it has them.
-A band the channels do not carry fails the install with a message that names it, such as `dotnet 8.0.*`.
+Supported versions are **8.0**, **9.0** and **10.0** *(default)*.
 
-One band installs at a time, into `~/.local/pixi/envs/dotnet`, and a later install is skipped while that
-environment exists.
-To switch bands, remove it first:
+Each band installs side-by-side, so you can select several by installing the feature more than once.
+List the installed SDKs with `dotnet --list-sdks`.
 
-```sh
-pixi global uninstall dotnet
-ws-cli feature install dotnet --opt version=11.0
-```
+::: warning
+
+The Microsoft trixie feed publishes **8.0** and **9.0** for `amd64` only,
+so on `arm64` the feature supports **10.0** only.
+On an `arm64` workspace, requesting `version=8.0` or `version=9.0` fails at once with a message that says so.
+
+:::
 
 ## What's Included
 
-The feature installs the `dotnet` conda package with [pixi](/tools/features#where-features-come-from), which
-brings:
+Each version band installs:
 
-- **`dotnet-sdk`:** The .NET SDK, with everything needed to build and run .NET apps.
-- **`dotnet-runtime`:** The .NET runtime for running console and library apps.
-- **`dotnet-aspnetcore`:** The ASP.NET Core runtime for running web apps and services.
+- **`dotnet-sdk-<version>`:** The .NET SDK, with everything needed to build and run .NET apps
+  *(includes the runtime)*.
+- **`dotnet-runtime-<version>`:** The .NET runtime for running console and library apps.
+- **`aspnetcore-runtime-<version>`:** The ASP.NET Core runtime for running web apps and services.
 
 ## Configuration
 

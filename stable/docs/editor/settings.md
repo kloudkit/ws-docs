@@ -76,7 +76,9 @@ file.
 ### Available Variables
 
 - <EnvVar group="editor" name="settings_merge" />
+- <EnvVar group="editor" name="settings_merge_file" />
 - <EnvVar group="editor" name="settings_override" />
+- <EnvVar group="editor" name="settings_override_file" />
 
 ### Merge vs Override
 
@@ -93,7 +95,7 @@ docker run \
 
 ```sh{2,3} [File]
 docker run \
-  -e WS_EDITOR_SETTINGS_MERGE=file:/workspace/.settings-merge.json \
+  -e WS_EDITOR_SETTINGS_MERGE_FILE=/workspace/.settings-merge.json \
   -v /path/to/my-settings.json:/workspace/.settings-merge.json \
   ghcr.io/kloudkit/workspace:v0.7.0
 ```
@@ -118,7 +120,7 @@ docker run \
 
 ```sh{2,3} [File]
 docker run \
-  -e WS_EDITOR_SETTINGS_OVERRIDE=file:/workspace/.settings.json \
+  -e WS_EDITOR_SETTINGS_OVERRIDE_FILE=/workspace/.settings.json \
   -v /path/to/my-settings.json:/workspace/.settings.json \
   ghcr.io/kloudkit/workspace:v0.7.0
 ```
@@ -127,8 +129,10 @@ docker run \
 
 ### Precedence
 
-Set only one of the two variables.
-If both are set, only `WS_EDITOR_SETTINGS_OVERRIDE` applies, and a warning is logged.
+Set only one of the four variables.
+If several are set, only the first of `WS_EDITOR_SETTINGS_OVERRIDE`,
+`WS_EDITOR_SETTINGS_OVERRIDE_FILE`, `WS_EDITOR_SETTINGS_MERGE` and
+`WS_EDITOR_SETTINGS_MERGE_FILE` applies, and a warning is logged.
 
 The result is written into the user settings once, when the container is first created.
 [Workspace settings](#workspace-settings) *(`.vscode/settings.json`)* still take precedence
@@ -138,7 +142,7 @@ over it.
 
 A value that is not valid JSON is skipped with a warning in the startup log, and the user
 settings stay as they were.
-A `file:` value that points at a missing file logs a warning and changes nothing.
+A `*_FILE` variable that points at a missing file logs a warning and changes nothing.
 
 ## Editor Variables
 
@@ -149,24 +153,20 @@ These variables change the editor itself rather than its `settings.json`.
 To stop files moving between the editor and your computer, set either variable to `1` or
 `true`:
 
-- <EnvVar group="editor" name="file_downloads_disable" />
-- <EnvVar group="editor" name="file_uploads_disable" />
+- <EnvVar group="editor" name="disable_file_downloads" />
+- <EnvVar group="editor" name="disable_file_uploads" />
 
 ```sh{2-3}
 docker run \
-  -e WS_EDITOR_FILE_DOWNLOADS_DISABLE=true \
-  -e WS_EDITOR_FILE_UPLOADS_DISABLE=true \
+  -e WS_EDITOR_DISABLE_FILE_DOWNLOADS=true \
+  -e WS_EDITOR_DISABLE_FILE_UPLOADS=true \
   ghcr.io/kloudkit/workspace:v0.7.0
 ```
 
-Downloads off hides the Explorer's `Download...` action and refuses its command and
-`ws-cli editor download`.
-The editor then serves the browser only extension and editor files: workspace and home files
-answer `403`, so images of workspace files in hovers, chat and notifications stop loading.
-Previews, webviews and notebooks keep working.
+Downloads off hides the Explorer's `Download...` action and refuses `ws-cli editor download`.
 Uploads off hides the Explorer's `Upload...` action and ignores files dragged in from your
 computer.
-Neither is a data-loss control: the terminal still reads any file.
+Neither is a data-loss control: the editor still serves workspace files to the browser.
 
 While downloads are on, `ws-cli editor download` sends a file to your computer from the terminal:
 

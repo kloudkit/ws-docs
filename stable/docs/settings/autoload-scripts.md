@@ -62,7 +62,7 @@ executed in lexicographical order to initialize the workspace environment.
 
 ![Startup order](/settings/startup-order.png)
 
-With `WS_AUTH_SUDO_DISABLE` set, `sudo` is already disabled when your scripts run.
+With `WS_AUTH_DISABLE_SUDO` set, `sudo` is already disabled when your scripts run.
 
 Your scripts are executed as follows:
 

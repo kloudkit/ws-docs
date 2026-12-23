@@ -53,11 +53,7 @@ Those are listed under [Global Variables](#global-variables).
 :::
 
 ::: tip Boolean Values
-Set a boolean environment variable to `1` or `true` to turn it on, and to `0` or `false` to turn it off, in any case.
-An empty value keeps the default.
-Any other value, such as `yes` or `on`, is invalid.
-Set on the container, it stops the workspace from starting and names the variable.
-Set later, such as in a shell, the command or script that reads it fails.
+To enable a boolean environment variable, set it to a *truthy* value, either `1` or `true`.
 :::
 
 ## Resolving Secret Values
@@ -66,6 +62,7 @@ These variables hold secrets, so each one can also be read from a file, and the 
 across Docker and Kubernetes without `_FILE` companion variables:
 
 - <EnvVar group="auth" name="password" />
+- <EnvVar group="auth" name="password_hashed" />
 - <EnvVar group="auth" name="github_token" />
 - <EnvVar group="auth" name="oidc_client_secret" />
 - <EnvVar group="auth" name="oidc_cookie_secret" />
@@ -122,8 +119,8 @@ containers:
 :::
 
 ::: tip
-To see where a value came from, run `ws-cli config show` with its dotted key, such as
-`ws-cli config show server.port` for `WS_SERVER_PORT`.
+To see where a value came from, run `ws-cli show env` with its dotted key, such as
+`ws-cli show env server.port` for `WS_SERVER_PORT`.
 The source reads `process` *(the environment)*, `file` *(a `file:` path)*, `mount`
 *(the `/run/secrets/workspace` convention)*, `alias` *(a deprecated name)* or `declared`
 *(the default)*.

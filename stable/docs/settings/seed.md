@@ -72,7 +72,7 @@ The path under the source maps directly onto the root filesystem:
 ```
 
 A home file therefore lives at `seed.d/home/kloud/<path>`, not at the source root.
-Bare files are copied as they are, with mode `644` *(new directories `755`)*, and never written
+Bare files are copied as they are, with mode `644` *(new directories `744`)*, and never written
 if the destination already exists, unless [forced](#write-if-absent-and-force).
 Files the image already ships, such as `~/.gitconfig`, are skipped for that reason.
 
@@ -308,7 +308,7 @@ A write into `~/.ws/{startup.d,ca.d,session.d,features.d}` is allowed and logs a
 seed your own startup scripts.
 Bare files are written with mode `644`, so give a script `mode: "0o755"` in the manifest to make it
 executable.
-Write the `0o` prefix: a mode without it, such as `"0755"`, is rejected.
+Write the `0o` prefix: `"0755"` is read as decimal and rejected.
 
 :::
 
@@ -328,7 +328,7 @@ ws-cli seed apply --force
 ws-cli seed apply ~/.ssh/config
 
 # List the resolved plan
-ws-cli seed list
+ws-cli seed ls
 ```
 
 A named destination matches its entry regardless of `~`, `$HOME` or absolute form, and a name with

@@ -27,14 +27,6 @@ your app.
 The workspace also drops any session cookie your app sends back in a response.
 The one exception is a port you [make public](#public-ports) on its subdomain.
 
-The proxy reaches only a server that listens on the workspace's own address.
-A server bound to `127.0.0.1` alone stays private to the workspace, so start a dev server on
-`0.0.0.0` instead:
-
-```sh
-npx vite --host 0.0.0.0
-```
-
 ## Subpath Access
 
 Subpath access is enabled by default: every published port is available at `/proxy/<port>/`.
@@ -139,7 +131,6 @@ Call the other port on its subdomain instead.
 Make a port public to show a page, a container or a dev server to someone without a workspace
 account.
 A public port answers on its subdomain without the sign-in for as long as you keep it public.
-Its websockets do not end with a session; they close when the port stops being public.
 
 Allow public ports and set a proxy domain:
 
@@ -166,27 +157,9 @@ terminal.
 
 ![Sharing port 8000 until Ctrl+C](/editor/port-forwarding/port-share.gif)
 
-To serve the current folder and share it in one step, run `ws-cli serve dir --share`.
+To serve the current folder and share it in one step, run `ws-cli serve current --share`.
 While it is shared, dotfiles, folders without an `index.html` and links that leave the folder
 answer `404`.
-
-To let in only the people you give the link to, add `--token`:
-
-```sh
-ws-cli serve dir --share --token
-```
-
-The command generates a token and prints each URL with `?token=` on the end.
-Opening that URL in a browser sets a session cookie and drops the token from the address, so
-the rest of the site loads.
-A request without the token, the cookie or an `Authorization: Bearer <token>` header gets `401`.
-`--token` also works without `--share` and on `ws-cli serve metrics`.
-
-To choose the token yourself, pass `--token=file:<path>` and the command reads it from the file.
-`--token=<value>` works too, but every user in the container can read it in `/proc`, so prefer
-`file:`.
-The printed URLs then carry no token, so add `?token=<token>` to the link you share or send the
-header.
 
 In the editor, right-click a port in the **Ports** view and pick **Port Visibility** >
 **Public**.
@@ -199,7 +172,7 @@ of them private.
 
 `ws-cli port list` shows the listening ports, which are public, their URLs and their state in
 the **Ports** view.
-`ws-cli port prune` closes the ports in the **Ports** view whose process has exited.
+`ws-cli port clear` closes the ports in the **Ports** view whose process has exited.
 
 Every port is private again when the workspace restarts.
 The workspace never shares its own port, and public ports log each change in the workspace

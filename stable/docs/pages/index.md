@@ -33,7 +33,7 @@ The image is based on Debian 13 and runs as the user `kloud` *(uid 1000)*.
 | Sign-in with a password or OIDC, once you set one                  | [Authentication](/editor/authentication)       |
 | Persistent files, on volumes for `/workspace` and `~/.ws`          | [Storage](/editor/storage)                     |
 | Preinstalled tools: Python, Go, Docker, Helm and more              | [Tools Overview](/tools/overview)              |
-| Node.js with npm and pnpm                                          | [Node.js](/tools/nodejs)                       |
+| Node.js with npm, pnpm and Yarn                                    | [Node.js](/tools/nodejs)                       |
 | `kubectl`, `k9s` and `kube-linter` for your clusters               | [Kubernetes](/tools/kubernetes)                |
 | More tools on demand, such as C/C++, .NET and Rust                 | [Features](/tools/features)                    |
 | The GitHub CLI, installed as a feature                             | [GitHub CLI](/tools/github-cli)                |

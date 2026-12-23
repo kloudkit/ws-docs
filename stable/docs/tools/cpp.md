@@ -23,81 +23,50 @@ ws-cli feature install cpp
 
 # Or at boot time
 docker run \
-  -e WS_FEATURES_ADDITIONAL="cpp" \
+  -e WS_FEATURES_ADDITIONAL_FEATURES="cpp" \
   ghcr.io/kloudkit/workspace:v0.7.0
 ```
 
 ## Selecting a Compiler Version
 
-By default the `cpp` feature installs GCC **14**.
+By default the `cpp` feature installs `gcc-14` and `g++-14`.
 Choose a different major with the [`version` opt](/tools/features#optional-variables):
 
 ```sh
 # Manual installation
-ws-cli feature install cpp --opt version=15
+ws-cli feature install cpp --opt version=13
 
 # Or at boot time
 docker run \
-  -e WS_FEATURES_ADDITIONAL="cpp" \
-  -e WS_FEATURES_CPP_OPTS="version=15" \
+  -e WS_FEATURES_ADDITIONAL_FEATURES="cpp" \
+  -e WS_FEATURES_CPP_OPTS="version=13" \
   ghcr.io/kloudkit/workspace:v0.7.0
 ```
 
-Supported versions are **14** *(default)*, **15** and **16**, the lines the
-[feature store](/tools/feature-store) carries.
-Without a store, other lines install from `conda-forge` when it has them.
-The unversioned `gcc` and `g++` commands run the version you picked.
-
-One version installs at a time, into `~/.local/pixi/envs/cpp`, and a later install is skipped while that
-environment exists.
-To switch versions, remove it first:
-
-```sh
-pixi global uninstall cpp
-ws-cli feature install cpp --opt version=15
-```
-
-## Conda's Toolchain
-
-The feature installs GCC from conda with [pixi](/tools/features#where-features-come-from), into
-`~/.local/pixi/envs/cpp`.
-Once it is installed, conda's `gcc`, `g++` and `cc` come first on the `PATH` and take over every build in
-the workspace, `cgo` and `node-gyp` included.
+Supported versions are **13** and **14** *(default)*.
 
 ::: warning
 
-Conda's compilers search only the conda environment for headers and libraries, never `/usr/include`, so
-libraries from APT `-dev` packages are not found.
-Add libraries from conda to the `cpp` environment instead:
+With `version=13`, the unversioned `gcc` and `g++` commands still resolve to
+gcc-14 *(the Debian trixie default)*.
 
-```sh
-pixi global add --environment cpp zlib
-```
+Invoke `gcc-13` and `g++-13` directly.
 
 :::
 
-A Node.js addon built with conda's `g++` can need a newer `libstdc++` than `node` loads, and then fails
-to load with an error that a `GLIBCXX` version is not found.
-Rebuild it with Debian's compiler:
-
-```sh
-CXX=/usr/bin/g++ npm rebuild <pkg>
-```
-
 ## What's Included
 
+The default `gcc`, `g++` and `make` are already in the image *(from `build-essential`)*.
 The `cpp` feature installs:
 
-- **gcc:** The GNU C compiler.
-- **g++:** The GNU C++ compiler front-end.
+- **cmake:** Cross-platform build system generator, used for configuring C/C++ projects.
+- **gcc-14:** The GNU C compiler *(`gcc-13` with `version=13`)*.
+- **g++-14:** The GNU C++ compiler front-end *(`g++-13` with `version=13`)*.
 - **gdb:** The GNU debugger for stepping through and inspecting running programs.
-  It has its own `gdb` environment, so its libraries never constrain the compiler's.
 - **gdbserver:** Remote debugging server, useful for debugging programs running in
   separate processes or containers.
 - **make:** Classic build automation tool that drives Makefile-based builds.
-- **ninja:** A fast, minimal build system often used as a CMake backend.
-- **cmake:** Cross-platform build system generator, used for configuring C/C++ projects.
-  It has its own `cmake` environment, which the `conan` feature shares.
+- **ninja-build:** A fast, minimal build system often used as a CMake backend.
 
 ## VS Code Integration
 

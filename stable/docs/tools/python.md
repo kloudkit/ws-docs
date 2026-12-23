@@ -1,5 +1,5 @@
 ---
-description: "Kloud Workspace ships Python 3.14 with pip, uv, pixi, ruff, the Pyrefly language server, and automatic venv activation."
+description: "Kloud Workspace ships Python 3.13 with pip, uv, pixi, ruff, the Pyrefly language server, and automatic venv activation."
 see:
   - name: Features
     link: /tools/features
@@ -15,7 +15,7 @@ see:
 
 Kloud Workspace ships a Python toolchain that is ready to use:
 
-- **Python 3.14** runtime.
+- **Python 3.13** runtime.
 - Both `pip` and the `uv` package manager.
 - The `pixi` package manager for conda and PyPI environments.
 - Automatic virtual environment activation when you `cd` into a project directory.
@@ -38,27 +38,6 @@ docker run \
   -e WS_PIP_ADDITIONAL_PACKAGES="httpx==0.27.0 rich" \
   -e WS_UV_ADDITIONAL_TOOLS="poetry==1.8.0 cookiecutter" \
   ghcr.io/kloudkit/workspace:v0.7.0
-```
-
-## Additional Python Versions <Badge type="info" text="since v0.8.0" />
-
-To install more Python versions when a new container starts, list them in:
-
-- <EnvVar group="python" name="additional_versions" />
-
-It accepts a **space-delimited** list of minor versions.
-Each one runs as `python3.<minor>` for every user, and `python3` stays the default:
-
-```sh{2}
-docker run \
-  -e WS_PYTHON_ADDITIONAL_VERSIONS="3.12 3.13" \
-  ghcr.io/kloudkit/workspace:v0.7.0
-```
-
-Create a virtual environment for a project that needs one of them:
-
-```sh
-uv venv --python 3.12
 ```
 
 ## Package Management with `uv`

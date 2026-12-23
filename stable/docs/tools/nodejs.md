@@ -1,5 +1,5 @@
 ---
-description: "Kloud Workspace ships Node.js with npm and pnpm, keeps global packages under ~/.local/npm, and installs extra global packages when a new container starts."
+description: "Kloud Workspace ships Node.js with npm, pnpm and yarn, keeps global packages under ~/.local, and installs extra global packages when a new container starts."
 see:
   - name: Tools Overview
     link: /tools/overview
@@ -20,8 +20,8 @@ see:
 Kloud Workspace ships a Node.js toolchain that is ready to use:
 
 - The **Node.js** runtime *(see [Tools Overview](/tools/overview) for the version)*.
-- The `npm` and `pnpm` package managers.
-- Global packages and their commands under `~/.local/npm`, with `~/.local/npm/bin` on `PATH`.
+- The `npm`, `pnpm` and `yarn` package managers.
+- Global packages and their commands under `~/.local`, with `~/.local/bin` on `PATH`.
 - Global packages installed from an environment variable when a new container starts.
 - The active Node.js version in the terminal prompt.
 
@@ -42,43 +42,12 @@ docker run \
 
 A package that fails to install logs a warning, and the container keeps starting.
 
-npm runs the install scripts of the packages you list, but not of their dependencies.
-To skip them too, set:
-
-- <EnvVar group="npm" name="additional_packages_allow_scripts" />
-
-```sh{3}
-docker run \
-  -e WS_NPM_ADDITIONAL_PACKAGES="prettier@3.2.5" \
-  -e WS_NPM_ADDITIONAL_PACKAGES_ALLOW_SCRIPTS=false \
-  ghcr.io/kloudkit/workspace:v0.7.0
-```
-
-## Additional Node.js Versions <Badge type="info" text="since v0.8.0" /> {#additional-nodejs-versions}
-
-To install more Node.js versions when a new container starts, list them in:
-
-- <EnvVar group="nodejs" name="additional_versions" />
-
-It accepts a **space-delimited** list of major versions.
-Each one runs as `node<major>` for every user, and `node` stays the default:
-
-```sh{2}
-docker run \
-  -e WS_NODEJS_ADDITIONAL_VERSIONS="22 24" \
-  ghcr.io/kloudkit/workspace:v0.7.0
-```
-
-```sh
-node22 --version
-```
-
 ## Global Packages and Persistence
 
-The workspace's `~/.npmrc` sets the npm prefix to `~/.local/npm` and the cache to `~/.cache/npm`,
-so `npm install -g` needs no `sudo` and its commands land in `~/.local/npm/bin`.
-`pnpm` keeps its own: `PNPM_HOME` is `~/.local/share/pnpm`, and its global commands go to
-`~/.local/share/pnpm/bin`, which is on `PATH` too.
+The workspace's `~/.npmrc` sets the npm prefix to `~/.local` and the cache to `~/.cache/npm`,
+so `npm install -g` needs no `sudo` and its commands land in `~/.local/bin`.
+`pnpm` follows the same layout:
+its global commands go to `~/.local/bin`, its store to `~/.local/pnpm`, and `PNPM_HOME` is `~/.local/share/pnpm`.
 
 ::: warning
 `/home/kloud` is not persistent, so packages you install globally by hand are lost when the container is

@@ -39,11 +39,11 @@ When a container first starts, Kloud Workspace installs the `.vsix` files in
 
 At the same first start, it also installs extensions by marketplace ID:
 
-- <EnvVar group="editor" name="additional_extensions" />
+- <EnvVar group="editor" name="additional_vs_extensions" />
 
 ```sh{2}
 docker run \
-  -e WS_EDITOR_ADDITIONAL_EXTENSIONS="dbaeumer.vscode-eslint esbenp.prettier-vscode" \
+  -e WS_EDITOR_ADDITIONAL_VS_EXTENSIONS="dbaeumer.vscode-eslint esbenp.prettier-vscode" \
   ghcr.io/kloudkit/workspace:v0.7.0
 ```
 

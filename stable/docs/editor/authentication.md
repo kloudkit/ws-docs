@@ -19,9 +19,10 @@ To require one, set a password or connect an OpenID Connect identity provider.
 
 ## Password Authentication
 
-Set a password, or its Argon2 hash, with this variable when you deploy the workspace:
+Set a password with one of these variables when you deploy the workspace:
 
 - <EnvVar group="auth" name="password" />
+- <EnvVar group="auth" name="password_hashed" />
 
 ```sh{2}
 docker run \
@@ -43,17 +44,16 @@ Generate the hash with `ws-cli` in a terminal of any running workspace, replacin
 `super_duper_secret` with your password:
 
 ```sh
-$ echo -n super_duper_secret | ws-cli secrets hash-password --raw
+$ echo -n super_duper_secret | ws-cli secrets generate login --raw
 $argon2id$v=19$m=65536,t=3,p=4$mfRoKKtjdqmC0fE73vEEfQ$tHJBsv7PlXsUYt/BgOUooS+zUJZgZcd/+/tfAY2t6Q8
 ```
 
-Then set it as `WS_AUTH_PASSWORD` on the next container, in single quotes so the shell leaves
-its `$` signs alone.
-A value that starts with `$argon2` is used as the hash; any other value is the plaintext password:
+Then set it as `WS_AUTH_PASSWORD_HASHED` on the next container, in single quotes so the shell
+leaves its `$` signs alone:
 
 ```sh{2}
 docker run \
-  -e WS_AUTH_PASSWORD='$argon2id$v=19$m=65536,t=3,p=4$mfRoKKtjdqmC0fE73vEEfQ$tHJBsv7PlXsUYt/BgOUooS+zUJZgZcd/+/tfAY2t6Q8' \
+  -e WS_AUTH_PASSWORD_HASHED='$argon2id$v=19$m=65536,t=3,p=4$mfRoKKtjdqmC0fE73vEEfQ$tHJBsv7PlXsUYt/BgOUooS+zUJZgZcd/+/tfAY2t6Q8' \
   ghcr.io/kloudkit/workspace:v0.7.0
 ```
 
@@ -66,8 +66,8 @@ convention path and leave the variable unset.
 
 ```sh{2-3}
 docker run \
-  -e WS_AUTH_PASSWORD=file:/run/secrets/workspace/auth/password \
-  -v ./password.txt:/run/secrets/workspace/auth/password:ro \
+  -e WS_AUTH_PASSWORD_HASHED=file:/run/secrets/workspace/auth/password_hashed \
+  -v ./password_hashed.txt:/run/secrets/workspace/auth/password_hashed:ro \
   ghcr.io/kloudkit/workspace:v0.7.0
 ```
 
@@ -85,9 +85,6 @@ Behind a reverse proxy, every user shares the proxy's address and its limit.
 A password session renews on every request, so it stays open while you work.
 It ends `WS_AUTH_SESSION_TTL` after your last request or `WS_AUTH_SESSION_MAX_TTL` after you
 signed in, whichever comes first, and the next page load asks for the password again.
-An open editor closes its connection when the session ends and reconnects at once: it stays
-connected while you have been working, and otherwise the page asks for the password again.
-Over plain HTTP the extension host's own connection stays open until the page reloads.
 Changing the password signs everyone out.
 
 - <EnvVar group="auth" name="session_ttl" />
@@ -102,7 +99,6 @@ and checks every request except static assets and `/healthz`, forwarded ports in
 The one exception is a port you make [public](/editor/port-forwarding#public-ports) on its
 subdomain.
 The workspace refuses to start when a required setting is missing or a password is also set.
-It also refuses to start when `WS_AUTH_MODE` is anything other than `password` or `oidc`.
 
 - <EnvVar group="auth" name="mode" />
 - <EnvVar group="auth" name="oidc_issuer" />
@@ -133,8 +129,7 @@ uses `https`.
 
 Register the workspace with your identity provider as a *confidential* client:
 
-- Redirect URI: `https://<workspace-host>/oauth2/callback`, or behind a path prefix
-  `https://<workspace-host>/<prefix>/oauth2/callback`.
+- Redirect URI: `https://<workspace-host>/oauth2/callback`.
 - PKCE: allow `S256`.
 
 The workspace requests the `openid email profile` scopes; `openid` is always added:
@@ -145,9 +140,7 @@ The issuer URL must resolve to the same host from your browser and from inside t
 workspace container.
 By default the callback is derived from the host users browse to.
 To pin it, for example behind a proxy that rewrites the `Host` header, set one callback per
-proxy domain.
-Behind a proxy that strips a path prefix, set it with the prefix; each path must end in
-`/oauth2/callback`:
+proxy domain:
 
 - <EnvVar group="auth" name="oidc_redirect_url" />
 
@@ -204,8 +197,6 @@ Prefer a dedicated subdomain such as `*.ws.example.com`.
 A session lasts `WS_AUTH_SESSION_TTL` from sign-in and is not extended while you work.
 When it ends, the next page load signs you in again, without a prompt while your identity
 provider session is still open.
-An open editor closes its connection at the same moment and signs in again when it reloads.
-Over plain HTTP the extension host's own connection stays open until the page reloads.
 
 - <EnvVar group="auth" name="session_ttl" />
 
