@@ -1,6 +1,6 @@
 {
   "type": "module",
-  "packageManager": "pnpm@12.29.0",
+  "packageManager": "pnpm@12.31.0",
   "scripts": {
     "test": "node --test \"scripts/**/*.test.mjs\"",
     "build": "node ./scripts/build.mjs && pnpm run build:site",
