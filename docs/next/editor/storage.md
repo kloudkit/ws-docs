@@ -30,7 +30,7 @@ To keep it *(or to share it between containers)*, mount a named volume on each d
 docker run \
   -v ws:/home/kloud/.ws \
   -v workspace:/workspace \
-  ghcr.io/kloudkit/workspace:v0.6.2
+  ghcr.io/kloudkit/workspace:v0.7.0
 ```
 
 In the command above:
@@ -89,7 +89,7 @@ docker run \
   -v data:/data \
   -v models:/mnt/models \
   -e WS_SERVER_ROOT_MOUNTS="/data models=/mnt/models" \
-  ghcr.io/kloudkit/workspace:v0.6.2
+  ghcr.io/kloudkit/workspace:v0.7.0
 ```
 
 The command above creates `/workspace/.mounts/data` and `/workspace/.mounts/models`.

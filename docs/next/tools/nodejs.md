@@ -37,7 +37,7 @@ install a scoped package:
 ```sh{2}
 docker run \
   -e WS_NPM_ADDITIONAL_PACKAGES="prettier@3.2.5 @angular/cli" \
-  ghcr.io/kloudkit/workspace:v0.6.2
+  ghcr.io/kloudkit/workspace:v0.7.0
 ```
 
 A package that fails to install logs a warning, and the container keeps starting.
@@ -51,7 +51,7 @@ To skip them too, set:
 docker run \
   -e WS_NPM_ADDITIONAL_PACKAGES="prettier@3.2.5" \
   -e WS_NPM_ADDITIONAL_PACKAGES_ALLOW_SCRIPTS=false \
-  ghcr.io/kloudkit/workspace:v0.6.2
+  ghcr.io/kloudkit/workspace:v0.7.0
 ```
 
 ## Additional Node.js Versions <Badge type="info" text="since v0.8.0" /> {#additional-nodejs-versions}
@@ -66,7 +66,7 @@ Each one runs as `node<major>` for every user, and `node` stays the default:
 ```sh{2}
 docker run \
   -e WS_NODEJS_ADDITIONAL_VERSIONS="22 24" \
-  ghcr.io/kloudkit/workspace:v0.6.2
+  ghcr.io/kloudkit/workspace:v0.7.0
 ```
 
 ```sh
@@ -107,7 +107,7 @@ Each keeps a value you set on the container, so you can turn either message back
 ```sh{2}
 docker run \
   -e NPM_CONFIG_UPDATE_NOTIFIER=true \
-  ghcr.io/kloudkit/workspace:v0.6.2
+  ghcr.io/kloudkit/workspace:v0.7.0
 ```
 
 ## Custom Certificates

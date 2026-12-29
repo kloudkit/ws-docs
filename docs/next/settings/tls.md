@@ -47,7 +47,7 @@ docker run -d \
   -v $(pwd)/certs:/certs:ro \
   -e WS_SERVER_SSL_KEY=file:/certs/tls.key \
   -e WS_SERVER_SSL_CERT=file:/certs/tls.crt \
-  ghcr.io/kloudkit/workspace:v0.6.2
+  ghcr.io/kloudkit/workspace:v0.7.0
 ```
 
 ::: tip
@@ -80,7 +80,7 @@ docker run -d \
   -p 8443:8080 \
   -e WS_AUTH_PASSWORD=change-me \
   -e WS_SERVER_SSL_HOSTS="devbox.lan 192.168.1.50" \
-  ghcr.io/kloudkit/workspace:v0.6.2
+  ghcr.io/kloudkit/workspace:v0.7.0
 ```
 
 Open `https://devbox.lan:8443` and accept the browser's warning.
@@ -134,13 +134,13 @@ container:
 ```sh{2} [Single]
 docker run \
   -v /path/on-host/ca.crt:/usr/local/share/ca-certificates/workspace/ca.crt \
-  ghcr.io/kloudkit/workspace:v0.6.2
+  ghcr.io/kloudkit/workspace:v0.7.0
 ```
 
 ```sh{2} [Multiple]
 docker run \
   -v /folder/on-host:/usr/local/share/ca-certificates/workspace \
-  ghcr.io/kloudkit/workspace:v0.6.2
+  ghcr.io/kloudkit/workspace:v0.7.0
 ```
 
 :::
@@ -162,7 +162,7 @@ The file extension **must** be `.crt`.
 ```sh
 docker run \
   -v $(pwd)/corp-ca.crt:/home/kloud/.ws/ca.d/corp-ca.crt \
-  ghcr.io/kloudkit/workspace:v0.6.2
+  ghcr.io/kloudkit/workspace:v0.7.0
 ```
 
 It uses the same persisted volume as [autoload scripts](/settings/autoload-scripts),
@@ -179,13 +179,13 @@ Or download your company's root CA from one or more secure *HTTPS* endpoints, se
 ```sh{2} [Single]
 docker run \
   -e WS_CA_ADDITIONAL_CERT_ENDPOINTS="https://corp.com/ca.pem" \
-  ghcr.io/kloudkit/workspace:v0.6.2
+  ghcr.io/kloudkit/workspace:v0.7.0
 ```
 
 ```sh{2} [Multiple]
 docker run \
   -e WS_CA_ADDITIONAL_CERT_ENDPOINTS="https://corp.com/ca.pem https://alt.com/root.crt" \
-  ghcr.io/kloudkit/workspace:v0.6.2
+  ghcr.io/kloudkit/workspace:v0.7.0
 ```
 
 :::
@@ -208,13 +208,13 @@ For *HTTPS* URLs, certificate validation is bypassed using insecure connections.
 ```sh{2} [Single]
 docker run \
   -e WS_CA_ADDITIONAL_INSECURE_CERT_ENDPOINTS="http://corp.com/ca.pem" \
-  ghcr.io/kloudkit/workspace:v0.6.2
+  ghcr.io/kloudkit/workspace:v0.7.0
 ```
 
 ```sh{2} [Multiple]
 docker run \
   -e WS_CA_ADDITIONAL_INSECURE_CERT_ENDPOINTS="http://corp.com/ca.pem https://untrusted.com/root.crt" \
-  ghcr.io/kloudkit/workspace:v0.6.2
+  ghcr.io/kloudkit/workspace:v0.7.0
 ```
 
 :::

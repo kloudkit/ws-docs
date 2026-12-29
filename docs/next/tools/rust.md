@@ -30,7 +30,7 @@ ws-cli feature install rust
 # Or at boot time
 docker run \
   -e WS_FEATURES_ADDITIONAL="rust" \
-  ghcr.io/kloudkit/workspace:v0.6.2
+  ghcr.io/kloudkit/workspace:v0.7.0
 ```
 
 The feature installs the `rust` and `rust-src` conda packages with [pixi](/tools/features#where-features-come-from)

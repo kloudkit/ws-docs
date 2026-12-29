@@ -25,7 +25,7 @@ Pass variables to the container with `-e`:
 docker run \
   -e WS_METRICS_ENABLE=true \
   -e TZ=Europe/London \
-  ghcr.io/kloudkit/workspace:v0.6.2
+  ghcr.io/kloudkit/workspace:v0.7.0
 ```
 
 To keep them in a file, write one `NAME=value` per line, such as this `workspace.env`:
@@ -38,7 +38,7 @@ TZ=Europe/London
 Then pass the file with `--env-file`:
 
 ```sh
-docker run --env-file workspace.env ghcr.io/kloudkit/workspace:v0.6.2
+docker run --env-file workspace.env ghcr.io/kloudkit/workspace:v0.7.0
 ```
 
 Docker skips lines that start with `#` and keeps quotes as part of the value, so leave values
@@ -93,14 +93,14 @@ strips one trailing newline.
 ```sh [Literal Value]
 docker run \
   -e WS_AUTH_PASSWORD=super_duper_secret \
-  ghcr.io/kloudkit/workspace:v0.6.2
+  ghcr.io/kloudkit/workspace:v0.7.0
 ```
 
 ```sh [file: Prefix]
 docker run \
   -e WS_AUTH_PASSWORD=file:/run/secrets/workspace/auth/password \
   -v ./password.txt:/run/secrets/workspace/auth/password:ro \
-  ghcr.io/kloudkit/workspace:v0.6.2
+  ghcr.io/kloudkit/workspace:v0.7.0
 ```
 
 ```yaml [Kubernetes]

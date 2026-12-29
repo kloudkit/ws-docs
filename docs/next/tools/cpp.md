@@ -24,7 +24,7 @@ ws-cli feature install cpp
 # Or at boot time
 docker run \
   -e WS_FEATURES_ADDITIONAL="cpp" \
-  ghcr.io/kloudkit/workspace:v0.6.2
+  ghcr.io/kloudkit/workspace:v0.7.0
 ```
 
 ## Selecting a Compiler Version
@@ -40,7 +40,7 @@ ws-cli feature install cpp --opt version=15
 docker run \
   -e WS_FEATURES_ADDITIONAL="cpp" \
   -e WS_FEATURES_CPP_OPTS="version=15" \
-  ghcr.io/kloudkit/workspace:v0.6.2
+  ghcr.io/kloudkit/workspace:v0.7.0
 ```
 
 Supported versions are **14** *(default)*, **15** and **16**, the lines the

@@ -117,7 +117,7 @@ Use in Docker deployments:
 ```sh
 docker run \
   -e WS_AUTH_PASSWORD="$PASSWORD" \
-  ghcr.io/kloudkit/workspace:v0.6.2
+  ghcr.io/kloudkit/workspace:v0.7.0
 ```
 
 ## Quick Reference

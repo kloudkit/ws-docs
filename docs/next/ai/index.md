@@ -42,7 +42,7 @@ To install an agent when a container first starts, list its feature in this vari
 ```sh{2}
 docker run \
   -e WS_FEATURES_ADDITIONAL="codex continue" \
-  ghcr.io/kloudkit/workspace:v0.6.2
+  ghcr.io/kloudkit/workspace:v0.7.0
 ```
 
 To add one to a running workspace, run `ws-cli feature install`:

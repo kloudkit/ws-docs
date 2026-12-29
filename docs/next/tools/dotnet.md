@@ -25,7 +25,7 @@ ws-cli feature install dotnet
 # Or at boot time
 docker run \
   -e WS_FEATURES_ADDITIONAL="dotnet" \
-  ghcr.io/kloudkit/workspace:v0.6.2
+  ghcr.io/kloudkit/workspace:v0.7.0
 ```
 
 ## Selecting a .NET Version
@@ -41,7 +41,7 @@ ws-cli feature install dotnet --opt version=11.0
 docker run \
   -e WS_FEATURES_ADDITIONAL="dotnet" \
   -e WS_FEATURES_DOTNET_OPTS="version=11.0" \
-  ghcr.io/kloudkit/workspace:v0.6.2
+  ghcr.io/kloudkit/workspace:v0.7.0
 ```
 
 Supported versions are **10.0** *(default)* and **11.0**, the bands the [feature store](/tools/feature-store) carries.

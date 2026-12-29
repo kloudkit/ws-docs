@@ -39,7 +39,7 @@ It comes after the workspace's own text:
 ```sh{2}
 docker run \
   -e WS_AI_INSTRUCTIONS="Run the tests before every commit." \
-  ghcr.io/kloudkit/workspace:v0.6.2
+  ghcr.io/kloudkit/workspace:v0.7.0
 ```
 
 For longer text, point the variable at a file inside the container:
@@ -48,7 +48,7 @@ For longer text, point the variable at a file inside the container:
 docker run \
   -v "$PWD/instructions.md:/instructions.md:ro" \
   -e WS_AI_INSTRUCTIONS=file:/instructions.md \
-  ghcr.io/kloudkit/workspace:v0.6.2
+  ghcr.io/kloudkit/workspace:v0.7.0
 ```
 
 To give one agent its own instructions, write them in that agent's file, outside the workspace's block.
@@ -96,7 +96,7 @@ To write the whole text yourself, set `WS_AI_INSTRUCTIONS_OVERRIDE`:
 ```sh{2}
 docker run \
   -e WS_AI_INSTRUCTIONS_OVERRIDE='You are in a ${ws_container}. Its IP is ${ws_ip}.' \
-  ghcr.io/kloudkit/workspace:v0.6.2
+  ghcr.io/kloudkit/workspace:v0.7.0
 ```
 
 It also accepts `file:<path>`, and `WS_AI_INSTRUCTIONS` still follows it.
@@ -128,7 +128,7 @@ To keep the workspace's text out of the agents' files:
 ```sh{2}
 docker run \
   -e WS_AI_SYNC_DISABLE=true \
-  ghcr.io/kloudkit/workspace:v0.6.2
+  ghcr.io/kloudkit/workspace:v0.7.0
 ```
 
 `WS_AI_INSTRUCTIONS` and `WS_AI_INSTRUCTIONS_OVERRIDE` then have no effect.
