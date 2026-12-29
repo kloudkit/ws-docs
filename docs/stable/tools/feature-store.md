@@ -30,7 +30,7 @@ Run it on a host the workspace can reach, here published on port `8081`:
 
 ```sh{2}
 docker run -p 8081:80 \
-  ghcr.io/kloudkit/ws-feature-store:v2026.11.06
+  ghcr.io/kloudkit/ws-feature-store:v2026.12.21
 ```
 
 Browse `http://<host>:8081/manifest.json` to confirm the store is live.
