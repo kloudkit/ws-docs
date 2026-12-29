@@ -38,7 +38,7 @@ Turn it on with these variables:
 ```sh{2}
 docker run \
   -e WS_AI_MCP_ENABLE=true \
-  ghcr.io/kloudkit/workspace:v0.6.2
+  ghcr.io/kloudkit/workspace:v0.7.0
 ```
 
 The server listens on `http://127.0.0.1:7180/`, or on the port in `WS_AI_MCP_PORT`.
@@ -250,7 +250,7 @@ The server lists them only when this variable is `true`:
 ```sh{2}
 docker run \
   -e WS_AI_MCP_ALLOW_WRITE=true \
-  ghcr.io/kloudkit/workspace:v0.6.2
+  ghcr.io/kloudkit/workspace:v0.7.0
 ```
 
 A stdio server reads its settings from its own environment, so you can also set a variable for one
@@ -284,7 +284,7 @@ To serve the `info` and `editor` groups and the single tool `config_show`:
 ```sh{2}
 docker run \
   -e WS_AI_MCP_TOOLS="info,config_show,editor" \
-  ghcr.io/kloudkit/workspace:v0.6.2
+  ghcr.io/kloudkit/workspace:v0.7.0
 ```
 
 An entry that names no group or tool is ignored with a warning.

@@ -26,7 +26,7 @@ Set a password, or its Argon2 hash, with this variable when you deploy the works
 ```sh{2}
 docker run \
   -e WS_AUTH_PASSWORD=super_duper_secret \
-  ghcr.io/kloudkit/workspace:v0.6.2
+  ghcr.io/kloudkit/workspace:v0.7.0
 ```
 
 ::: info
@@ -54,7 +54,7 @@ A value that starts with `$argon2` is used as the hash; any other value is the p
 ```sh{2}
 docker run \
   -e WS_AUTH_PASSWORD='$argon2id$v=19$m=65536,t=3,p=4$mfRoKKtjdqmC0fE73vEEfQ$tHJBsv7PlXsUYt/BgOUooS+zUJZgZcd/+/tfAY2t6Q8' \
-  ghcr.io/kloudkit/workspace:v0.6.2
+  ghcr.io/kloudkit/workspace:v0.7.0
 ```
 
 ### File-Based Passwords
@@ -68,7 +68,7 @@ convention path and leave the variable unset.
 docker run \
   -e WS_AUTH_PASSWORD=file:/run/secrets/workspace/auth/password \
   -v ./password.txt:/run/secrets/workspace/auth/password:ro \
-  ghcr.io/kloudkit/workspace:v0.6.2
+  ghcr.io/kloudkit/workspace:v0.7.0
 ```
 
 See [Resolving Secret Values](/settings/configuration#resolving-secret-values)
@@ -119,7 +119,7 @@ docker run \
   -e WS_AUTH_OIDC_CLIENT_SECRET=file:/run/secrets/workspace/auth/oidc_client_secret \
   -v ./oidc_client_secret:/run/secrets/workspace/auth/oidc_client_secret:ro \
   -e WS_AUTH_OIDC_ALLOWED_EMAILS="alice@example.com *@team.example.com" \
-  ghcr.io/kloudkit/workspace:v0.6.2
+  ghcr.io/kloudkit/workspace:v0.7.0
 ```
 
 ::: tip

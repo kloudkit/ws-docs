@@ -23,13 +23,13 @@ then open `http://localhost:8080`.
 ::: code-group
 
 ```sh [Docker]
-docker run -p 127.0.0.1:8080:8080 ghcr.io/kloudkit/workspace:v0.6.2
+docker run -p 127.0.0.1:8080:8080 ghcr.io/kloudkit/workspace:v0.7.0
 ```
 
 ```yaml [Compose]
 services:
   workspace:
-    image: ghcr.io/kloudkit/workspace:v0.6.2
+    image: ghcr.io/kloudkit/workspace:v0.7.0
     ports:
       - 127.0.0.1:8080:8080
 ```
@@ -50,7 +50,7 @@ spec:
     spec:
       containers:
         - name: workspace
-          image: ghcr.io/kloudkit/workspace:v0.6.2
+          image: ghcr.io/kloudkit/workspace:v0.7.0
           ports:
             - containerPort: 8080
 ```
@@ -64,7 +64,7 @@ The Docker and Compose examples publish the port on `127.0.0.1` only.
 Before you expose the workspace to other machines, set a password:
 
 ```sh
-docker run -p 8080:8080 -e WS_AUTH_PASSWORD=change-me ghcr.io/kloudkit/workspace:v0.6.2
+docker run -p 8080:8080 -e WS_AUTH_PASSWORD=change-me ghcr.io/kloudkit/workspace:v0.7.0
 ```
 
 See [Authentication](/editor/authentication) for hashed passwords and OIDC sign-in.
@@ -118,13 +118,13 @@ and one on `/home/kloud/.ws` for your shell history and startup scripts:
 docker run -p 127.0.0.1:8080:8080 \
   -v workspace:/workspace \
   -v ws:/home/kloud/.ws \
-  ghcr.io/kloudkit/workspace:v0.6.2
+  ghcr.io/kloudkit/workspace:v0.7.0
 ```
 
 ```yaml [Compose]
 services:
   workspace:
-    image: ghcr.io/kloudkit/workspace:v0.6.2
+    image: ghcr.io/kloudkit/workspace:v0.7.0
     ports:
       - 127.0.0.1:8080:8080
     volumes:

@@ -31,7 +31,7 @@ For example, set your commit identity:
 docker run \
   -e GIT_COMMITTER_NAME="Alice" \
   -e GIT_COMMITTER_EMAIL="alice@example.com" \
-  ghcr.io/kloudkit/workspace:v0.6.2
+  ghcr.io/kloudkit/workspace:v0.7.0
 ```
 
 ### Environment Variables
@@ -109,7 +109,7 @@ To commit notebooks without their cell outputs and execution counts, set:
 ```sh{2}
 docker run \
   -e WS_GIT_CLEAR_NOTEBOOK_OUTPUT=true \
-  ghcr.io/kloudkit/workspace:v0.6.2
+  ghcr.io/kloudkit/workspace:v0.7.0
 ```
 
 The filter runs when you stage a `.ipynb` file and leaves the notebook on disk unchanged.

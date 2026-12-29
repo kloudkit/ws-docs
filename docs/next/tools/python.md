@@ -37,7 +37,7 @@ Use `pip` to install importable libraries into the user site, and `uv` to instal
 docker run \
   -e WS_PIP_ADDITIONAL_PACKAGES="httpx==0.27.0 rich" \
   -e WS_UV_ADDITIONAL_TOOLS="poetry==1.8.0 cookiecutter" \
-  ghcr.io/kloudkit/workspace:v0.6.2
+  ghcr.io/kloudkit/workspace:v0.7.0
 ```
 
 ## Additional Python Versions <Badge type="info" text="since v0.8.0" />
@@ -52,7 +52,7 @@ Each one runs as `python3.<minor>` for every user, and `python3` stays the defau
 ```sh{2}
 docker run \
   -e WS_PYTHON_ADDITIONAL_VERSIONS="3.12 3.13" \
-  ghcr.io/kloudkit/workspace:v0.6.2
+  ghcr.io/kloudkit/workspace:v0.7.0
 ```
 
 Create a virtual environment for a project that needs one of them:

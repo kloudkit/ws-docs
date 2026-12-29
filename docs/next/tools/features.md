@@ -31,7 +31,7 @@ When a container first starts, Kloud Workspace installs the *features* listed in
 ```sh{2}
 docker run \
   -e WS_FEATURES_ADDITIONAL="dotnet jupyter" \
-  ghcr.io/kloudkit/workspace:v0.6.2
+  ghcr.io/kloudkit/workspace:v0.7.0
 ```
 
 ### Manual Installation
@@ -162,7 +162,7 @@ docker run \
   -e WS_FEATURES_DOTNET_OPTS="version=11.0" \
   -e WS_FEATURES_CPP_OPTS="version=15;skip_extensions=true" \
   -e WS_FEATURES_ADDITIONAL="dotnet cpp" \
-  ghcr.io/kloudkit/workspace:v0.6.2
+  ghcr.io/kloudkit/workspace:v0.7.0
 ```
 
 ## Custom Features

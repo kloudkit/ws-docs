@@ -36,7 +36,7 @@ Mount your kubeconfig read-only and point `KUBECONFIG` at it:
 docker run \
   -e KUBECONFIG=/run/kubeconfig \
   -v ~/.kube/config:/run/kubeconfig:ro \
-  ghcr.io/kloudkit/workspace:v0.6.2
+  ghcr.io/kloudkit/workspace:v0.7.0
 ```
 
 The workspace runs as the `kloud` user *(UID 1000)*, so the file must be readable by that UID.
@@ -69,7 +69,7 @@ volume.
 docker run \
   -e KUBECONFIG=/home/kloud/.ws/kube/config \
   -v ws:/home/kloud/.ws \
-  ghcr.io/kloudkit/workspace:v0.6.2
+  ghcr.io/kloudkit/workspace:v0.7.0
 ```
 
 ## k9s
@@ -106,5 +106,5 @@ ws-cli feature install oc
 # Or at boot time
 docker run \
   -e WS_FEATURES_ADDITIONAL="oc talos" \
-  ghcr.io/kloudkit/workspace:v0.6.2
+  ghcr.io/kloudkit/workspace:v0.7.0
 ```

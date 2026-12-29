@@ -91,7 +91,7 @@ To use it, publish the port when you create the container:
 ```sh{2}
 docker run \
   -p 2222:2222 \
-  ghcr.io/kloudkit/workspace:v0.6.2
+  ghcr.io/kloudkit/workspace:v0.7.0
 ```
 
 Then add your public key to `~/.ssh/authorized_keys` and start the server:

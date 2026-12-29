@@ -88,14 +88,14 @@ preserving any defaults not explicitly specified:
 ```sh{2} [Inline]
 docker run \
   -e WS_EDITOR_SETTINGS_MERGE='{"editor.fontSize": 16, "[python]": {"editor.tabSize": 4}}' \
-  ghcr.io/kloudkit/workspace:v0.6.2
+  ghcr.io/kloudkit/workspace:v0.7.0
 ```
 
 ```sh{2,3} [File]
 docker run \
   -e WS_EDITOR_SETTINGS_MERGE=file:/workspace/.settings-merge.json \
   -v /path/to/my-settings.json:/workspace/.settings-merge.json \
-  ghcr.io/kloudkit/workspace:v0.6.2
+  ghcr.io/kloudkit/workspace:v0.7.0
 ```
 
 :::
@@ -113,14 +113,14 @@ Use merge for partial updates.
 ```sh{2} [Inline]
 docker run \
   -e WS_EDITOR_SETTINGS_OVERRIDE='{"editor.fontSize": 16}' \
-  ghcr.io/kloudkit/workspace:v0.6.2
+  ghcr.io/kloudkit/workspace:v0.7.0
 ```
 
 ```sh{2,3} [File]
 docker run \
   -e WS_EDITOR_SETTINGS_OVERRIDE=file:/workspace/.settings.json \
   -v /path/to/my-settings.json:/workspace/.settings.json \
-  ghcr.io/kloudkit/workspace:v0.6.2
+  ghcr.io/kloudkit/workspace:v0.7.0
 ```
 
 :::
@@ -156,7 +156,7 @@ To stop files moving between the editor and your computer, set either variable t
 docker run \
   -e WS_EDITOR_FILE_DOWNLOADS_DISABLE=true \
   -e WS_EDITOR_FILE_UPLOADS_DISABLE=true \
-  ghcr.io/kloudkit/workspace:v0.6.2
+  ghcr.io/kloudkit/workspace:v0.7.0
 ```
 
 Downloads off hides the Explorer's `Download...` action and refuses its command and
@@ -188,7 +188,7 @@ trusted:
 ```sh{2}
 docker run \
   -e WS_EDITOR_TRUSTED_DOMAINS="https://github.com,https://stackoverflow.com" \
-  ghcr.io/kloudkit/workspace:v0.6.2
+  ghcr.io/kloudkit/workspace:v0.7.0
 ```
 
 `https://open-vsx.org` is always trusted; the variable adds to it.
@@ -203,5 +203,5 @@ Pass a number *(`6`)* or a CSS value *(`6px`)*:
 ```sh{2}
 docker run \
   -e WS_EDITOR_SCROLLBAR_SIZE=6 \
-  ghcr.io/kloudkit/workspace:v0.6.2
+  ghcr.io/kloudkit/workspace:v0.7.0
 ```

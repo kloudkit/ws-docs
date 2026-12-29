@@ -71,7 +71,7 @@ List the stores' channels, in priority order, in:
 docker run \
   -e WS_FEATURES_STORES="oci://fs.internal/kloudkit oci://fs.internal/conda-forge" \
   -e WS_FEATURES_ADDITIONAL="gh terraform" \
-  ghcr.io/kloudkit/workspace:v0.6.2
+  ghcr.io/kloudkit/workspace:v0.7.0
 ```
 
 Replace `fs.internal` with the host that runs the store.

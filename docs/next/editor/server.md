@@ -24,7 +24,7 @@ which runs inside the same process.
 Publish the server's port and open it in your browser:
 
 ```sh
-docker run -p 127.0.0.1:8080:8080 ghcr.io/kloudkit/workspace:v0.6.2
+docker run -p 127.0.0.1:8080:8080 ghcr.io/kloudkit/workspace:v0.7.0
 ```
 
 Open `http://localhost:8080`.
@@ -58,7 +58,7 @@ Set the listen address, the port and the folder the editor opens when you start 
 docker run \
   -e WS_SERVER_PORT=9000 \
   -p 127.0.0.1:9000:9000 \
-  ghcr.io/kloudkit/workspace:v0.6.2
+  ghcr.io/kloudkit/workspace:v0.7.0
 ```
 
 The server listens on `0.0.0.0` by default, so a port Docker publishes reaches it.

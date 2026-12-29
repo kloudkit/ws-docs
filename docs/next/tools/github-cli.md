@@ -29,7 +29,7 @@ ws-cli feature install gh
 # Or at boot time
 docker run \
   -e WS_FEATURES_ADDITIONAL="gh" \
-  ghcr.io/kloudkit/workspace:v0.6.2
+  ghcr.io/kloudkit/workspace:v0.7.0
 ```
 
 The `gh` feature installs with [pixi](/tools/features#where-features-come-from), from a
@@ -45,7 +45,7 @@ Provide a GitHub personal access token:
 docker run \
   -e WS_AUTH_GITHUB_TOKEN="<token>" \
   -e WS_FEATURES_ADDITIONAL="gh" \
-  ghcr.io/kloudkit/workspace:v0.6.2
+  ghcr.io/kloudkit/workspace:v0.7.0
 ```
 
 When a new container starts, the workspace installs the boot-time features first,
