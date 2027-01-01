@@ -16,9 +16,9 @@
   },
   "devDependencies": {
     "@catppuccin/vitepress": "^0.1.2",
-    "@fontsource/fira-code": "^5.2.6",
-    "@fontsource/fira-sans": "^5.2.6",
-    "@fontsource/victor-mono": "^5.2.6",
+    "@fontsource/fira-code": "^6.0.0",
+    "@fontsource/fira-sans": "^6.0.0",
+    "@fontsource/victor-mono": "^6.0.0",
     "@types/js-yaml": "^4.0.9",
     "@types/node": "^26.0.0",
     "js-yaml": "^5.0.0",
