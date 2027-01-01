@@ -48,21 +48,21 @@ kloudkit:
       linux-64: "ce46baf9975d10193b7070b2b7406750c3f664181e36df3f3bbb4a00be40dc1b"
       linux-aarch64: "a52a067a56a6e2dc295b250a32692a0fbb5b96b69516a89f38c8dc30dd130921"
   dagger:
-    version: "0.21.12"
+    version: "1.0.1"
     bin: dagger
     test: version
     url: https://github.com/dagger/dagger/releases/download/v{version}/dagger_v{version}_linux_{arch}.tar.gz
     sha256:
-      linux-64: "1c8a2949b461c488506e5e668d6e3a0ff3b90ad588fb151f9a8fe77845bc9d7f"
-      linux-aarch64: "922a6644d91f1e0db6d86bd3ffd6d4ffe9624c1b776d780198dbd5f4fcb2cf9f"
+      linux-64: "786a1e168683b44cbd98f7a1a53f22d5ee8883cdcfcf0bf99b62af702d80349f"
+      linux-aarch64: "0406957995ae64066d90215cb7e8508e42a267c40c49e612753b989560809e4b"
   doctl:
-    version: "2.19.0"
+    version: "2.20.0"
     bin: doctl
     test: version
     url: https://github.com/digitalocean/doctl/releases/download/v{version}/doctl-{version}-linux-{arch}.tar.gz
     sha256:
-      linux-64: "97ec784d7e47b9d773af695b8880128bdc8e799de70084ab1c9a111932b521bc"
-      linux-aarch64: "5c3ed193c8ad4ac85f6e80de1b756511183ea6e0a7f8af66dbfc1465c911c162"
+      linux-64: "02dead5a1aa0322ab2404530d8ec1288c37b95bf88376b27cfe5d0981143b415"
+      linux-aarch64: "08addff99fa25677b3ea5a88e08da3d67e8f2dfc690bd95997cb5f762b06d85d"
   helm-diff:
     version: "3.15.16"
     plugin: diff
@@ -88,10 +88,10 @@ kloudkit:
     url: https://github.com/krakjoe/pcov/archive/refs/tags/v{version}.tar.gz
     sha256: "fdd07cad8e2ff42f0c9f095d84aeef11dab0fde7a008805f61883cbcb1b3f12b"
   talosctl:
-    version: "1.14.8"
+    version: "1.15.0"
     bin: talosctl
     test: version --client
     url: https://github.com/siderolabs/talos/releases/download/v{version}/talosctl-linux-{arch}
     sha256:
-      linux-64: "cb13f4841d9c41763bf5e95a8a069bfac5d5e914bb99d4d0f3d53ce3b63a7ece"
-      linux-aarch64: "8ccbb38dce92262f72f1f520b19c64c1f74cae9f21e3419f86aaf170cb0083b0"
+      linux-64: "609de34d0484df86edd70c75b6718e5de7260f11ca7b55cd68bc629d8fccd8da"
+      linux-aarch64: "039f7b831dabb96a7811d9e7330a974e9cbf16d6e6f81406a54b1a47ec146399"
