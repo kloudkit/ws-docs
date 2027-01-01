@@ -205,7 +205,7 @@ importers:
         version: 26.6.12
       js-yaml:
         specifier: ^5.0.0
-        version: 5.6.0
+        version: 5.7.0
       playwright:
         specifier: 1.66.0
         version: 1.66.0
@@ -1064,8 +1064,12 @@ packages:
     resolution: {integrity: sha512-ZhMwEosbFJkA0YhFnNDgTM4ZxDRsS6HqTo7qsZM08fehyRYIYa0yHu5R6mgo1n/8MgaPBXiPimPD77baVFYg+A==}
     engines: {node: '>=12.13'}
 
-  js-yaml@5.6.0:
-    resolution: {integrity: sha512-fF1WnlbTX3gxmLf3gjj8qXnXFVMA1E7UcYQeUhI+FwyvAVE5kxaGqJWBIqBVyyxItIGfo3wU3xRzBJxR6iSG1g==}
+  js-yaml@5.6.2:
+    resolution: {integrity: sha512-sdRI1lX9CcF2TGbGBgpzy7A4+IBwOKVtasPmXuU/L/vrW2IJABgSUpsZu0+N1OoSSsIgarWLaFCR7VvqQv2/5w==}
+    hasBin: true
+
+  js-yaml@5.7.0:
+    resolution: {integrity: sha512-CA3rknHSGShsUUTKqxYOFiED5LyEVufr5trNeTW7N3Ex+blpzZ4q7z0Ltqal0mZBoJYpWr++A89Rz6JSTPTaEg==}
     hasBin: true
 
   kind-of@6.0.3:
@@ -1439,7 +1443,7 @@ snapshots:
 
   '@11ty/gray-matter@3.0.0':
     dependencies:
-      js-yaml: 5.6.0
+      js-yaml: 5.6.2
       section-matter: 1.0.0
 
   '@algolia/abtesting@1.1.0':
@@ -2153,7 +2157,11 @@ snapshots:
 
   is-what@4.1.16: {}
 
-  js-yaml@5.6.0:
+  js-yaml@5.6.2:
+    dependencies:
+      argparse: 3.0.4
+
+  js-yaml@5.7.0:
     dependencies:
       argparse: 3.0.4
 
