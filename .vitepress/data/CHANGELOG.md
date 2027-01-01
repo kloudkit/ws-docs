@@ -22,6 +22,8 @@
 
 - 🐛 Run boot-time feature installs again: component loggers no longer leave the console non-blocking for Ansible
 - 🐛 Finish `0000-init-directories` cleanly when the server root is not root-owned, so `WS_STARTUP_FAIL_ON_ERROR` boots
+- 🐛 Copy from terminal programs such as Claude Code and OpenCode to the browser clipboard over HTTPS *(ws-server)*
+- 🐛 Keep `DO_NOT_TRACK` under `sudo`, so tools run as root stay opted out of telemetry
 
 ### Breaking
 
